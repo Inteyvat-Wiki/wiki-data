@@ -56,5 +56,21 @@ git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'comm
     assert.equal(item.descriptionRaw, '<i>Original</i>');
     assert.equal(client.windgliders('140001', { matchIds: true, resultLanguage: 'ChineseSimplified' }).name, '测试风之翼');
     assert.equal(db.openSnapshot({ cacheRoot: options.cacheRoot, indexCacheRoot: path.join(root, 'index-cache'), snapshotId: snapshot.snapshotId }).snapshotId, snapshot.snapshotId);
-    console.log('Packed provider extraction, cache reuse, pinned indexes and bilingual queries passed.');
+    assert.equal(typeof snapshot.folderDigest, 'function', 'Packed native snapshots must expose folder content identity');
+    const indexCache = path.join(root, 'index-cache');
+    const indexed = db.buildIndexes(snapshot, {cacheRoot: indexCache});
+    const manifest = snapshot.manifest();
+    const {publish} = require('@inteyvat-wiki/genshin-data-scripts/cache/storage');
+    const next = publish(options.cacheRoot, manifest.files, {...manifest.plan, key: 'b'.repeat(64)}, snapshot);
+    assert.notEqual(next.snapshotId, snapshot.snapshotId);
+    for (const {language, folder} of snapshot.catalog())
+        assert.equal(next.folderDigest(language, folder), snapshot.folderDigest(language, folder));
+    const originalWrite = fs.writeFileSync;
+    try {
+        fs.writeFileSync = () => { throw new Error('Packed warm index reuse attempted a write'); };
+        const reused = db.buildIndexes({...next, getRecord() { throw new Error('Packed warm index reuse read a body'); }}, {cacheRoot: indexCache});
+        assert.deepEqual(reused.indexes, indexed.indexes);
+    } finally { fs.writeFileSync = originalWrite; }
+    assert.equal(client.windgliders('140001', {matchIds: true, resultLanguage: 'English'}).name, 'Fixture Wings');
+    console.log('Packed provider extraction, cache reuse, cross-snapshot folder indexes and bilingual queries passed.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

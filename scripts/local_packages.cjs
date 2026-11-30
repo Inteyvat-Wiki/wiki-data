@@ -7,6 +7,7 @@ const path = require('node:path');
 const http = require('node:http');
 const https = require('node:https');
 const crypto = require('node:crypto');
+const { isDeepStrictEqual } = require('node:util');
 const { createRequire } = require('node:module');
 const { spawn } = require('node:child_process');
 const ROOT = path.resolve(__dirname, '..');
@@ -44,6 +45,7 @@ function parseOptions(argv) {
     for (let i = 0; i < argv.length; i++) {
         const arg = argv[i];
         if (arg === '--help') { options.help = true; continue; }
+        if (arg === '--incremental') { options.incremental = true; continue; }
         if (['pack', 'lock', 'install', 'verify'].includes(arg) && !options.mode) { options.mode = arg; continue; }
         assert(['--source', '--config', '--consumer', '--archives'].includes(arg), `Unknown option: ${arg}`);
         const value = argv[++i];
@@ -56,6 +58,7 @@ function parseOptions(argv) {
         } else if (arg === '--consumer') options.consumers.push(path.resolve(value));
         else options[arg.slice(2)] = path.resolve(value);
     }
+    assert(!options.incremental || options.mode === 'install', '--incremental is only supported by install');
     return options;
 }
 
@@ -67,7 +70,13 @@ function discoverSource(name, root = ROOT) {
     let directory = path.dirname(entry);
     while (directory !== path.dirname(directory)) {
         const file = path.join(directory, 'package.json');
-        if (fs.existsSync(file) && readJSON(file).name === name) return fs.realpathSync(directory);
+        if (fs.existsSync(file) && readJSON(file).name === name) {
+            const source = fs.realpathSync(directory);
+            // A normal installed tarball is a consumer artifact, not a source
+            // checkout: its maintainer build scripts/assets may be excluded.
+            // Existing links may discover their real source outside node_modules.
+            return source.split(/[\\/]/).some(part => part.toLowerCase() === 'node_modules') ? undefined : source;
+        }
         directory = path.dirname(directory);
     }
 }
@@ -276,6 +285,92 @@ function assertArchiveLock(lock, packages) {
     }
 }
 
+// Compare the npm payload, not npm's idea of what was installed. The root
+// node_modules is a separate dependency tree; never traverse or replace it.
+function payload(directory, installed) {
+    const entries = [];
+    function visit(dir, prefix) {
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+            if (!prefix && entry.name.toLowerCase() === 'node_modules') {
+                assert(installed, 'Internal archives must not bundle node_modules');
+                continue;
+            }
+            const key = prefix + entry.name, file = path.join(dir, entry.name);
+            if (entry.isDirectory()) { entries.push([key, 'directory']); visit(file, key + '/'); }
+            else {
+                assert(entry.isFile(), `Refusing non-regular package entry: ${file}`);
+                entries.push([key, digest(fs.readFileSync(file))]);
+            }
+        }
+    }
+    visit(directory, '');
+    return entries.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+}
+
+async function installIncremental(consumer, packages, work) {
+    consumer = fs.realpathSync(consumer);
+    assertManifest(readJSON(path.join(consumer, 'package.json')));
+    const lock = portableLock(readJSON(path.join(consumer, 'package-lock.json')), PUBLIC_REGISTRY);
+    assertArchiveLock(lock, packages);
+    // Use npm's own tarball extractor and the verified local tgz; no registry,
+    // lifecycle scripts, dependency resolution, pruning, or live npm install.
+    const pacote = createRequire(npmCLI())('pacote');
+    const txn = fs.mkdtempSync(path.join(consumer, '.local-packages-'));
+    const moves = [];
+    function move(from, to) { fs.renameSync(from, to); moves.push([from, to]); }
+    let cleanup = true;
+    try {
+        const targets = [];
+        for (const key of Object.keys(lock.packages).filter(lockedLocalName)) {
+            const name = lockedLocalName(key), item = packages.find(p => p.name === name);
+            assert(/^(?:node_modules\/(?:@[\w.-]+\/)?[\w.-]+\/)*node_modules\/(?:@[\w.-]+\/)?[\w.-]+$/.test(key)
+                && !key.split('/').some(p => p === '.' || p === '..'), `Invalid internal package path: ${key}`);
+            const dest = path.join(consumer, key);
+            assert(fs.existsSync(dest) && !path.relative(dest, fs.realpathSync(dest)), `Missing or linked ${key}; use clean install`);
+            const before = payload(dest, true);
+            const stage = path.join(txn, 'new-' + targets.length);
+            await pacote.extract(item.filename, stage, { integrity: item.integrity, cache: path.join(work, 'extract-cache') });
+            const expected = payload(stage, false);
+            const old = readJSON(path.join(dest, 'package.json')), next = readJSON(path.join(stage, 'package.json'));
+            assert.equal(next.name, name);
+            assertManifest(next, true);
+            for (const field of ['name', 'version', 'dependencies', 'optionalDependencies', 'peerDependencies', 'peerDependenciesMeta', 'bin']) {
+                assert.deepEqual(old[field], next[field], `${key}: ${field} changed; use clean install`);
+            }
+            targets.push({ key, dest, stage, before, expected });
+        }
+        const hiddenFile = path.join(consumer, 'node_modules', '.package-lock.json');
+        let newHidden;
+        if (targets.length && fs.existsSync(hiddenFile)) {
+            assert(fs.lstatSync(hiddenFile).isFile(), 'Expected regular hidden lock');
+            const hidden = readJSON(hiddenFile);
+            if (targets.some(({ key }) => !isDeepStrictEqual(hidden.packages[key], lock.packages[key]))) {
+                for (const { key } of targets) hidden.packages[key] = lock.packages[key];
+                newHidden = path.join(txn, 'new-lock.json');
+                writeJSON(newHidden, hidden);
+            }
+        }
+        for (const { key, dest, stage, before, expected } of targets) {
+            if (isDeepStrictEqual(before, expected)) continue;
+            const backup = path.join(txn, 'backup', key);
+            fs.mkdirSync(backup, { recursive: true });
+            for (const [file] of before.filter(([key]) => !key.includes('/'))) move(path.join(dest, file), path.join(backup, file));
+            for (const file of fs.readdirSync(stage)) move(path.join(stage, file), path.join(dest, file));
+            assert.deepEqual(payload(dest, true), expected, `Installed content mismatch: ${key}`);
+        }
+        if (newHidden) { move(hiddenFile, path.join(txn, 'old-lock.json')); move(newHidden, hiddenFile); }
+    } catch (error) {
+        try { for (const [from, to] of moves.reverse()) fs.renameSync(to, from); }
+        catch (rollback) {
+            cleanup = false;
+            throw new AggregateError([error, rollback], `Rollback incomplete; keep backups for recovery: ${txn}`);
+        }
+        throw error;
+    } finally {
+        if (cleanup) fs.rmSync(txn, { recursive: true, force: true });
+    }
+}
+
 async function npmInstall(consumer, registry, work, { ci = false, lockOnly = false, cache = 'install-cache', noPath = false } = {}) {
     assertManifest(readJSON(path.join(consumer, 'package.json')));
     // Explicit flags defeat inherited npm settings. No lifecycle builds in consumers.
@@ -307,15 +402,20 @@ async function generateLock(consumer, registry, work) {
 const HELP = `Pre-publication npm workflow (never publishes):
   npm run packages:local -- pack [--source NAME=PATH ...] [--config FILE]
   npm run packages:local -- lock --consumer PATH [--consumer PATH ...] --archives PATH
-  npm run packages:local -- install --consumer PATH --archives PATH
+  npm run packages:local -- install --consumer PATH --archives PATH [--incremental]
   npm run packages:local -- verify --consumer PATH [--consumer PATH ...] --archives PATH
   npm run check:packages -- [--source NAME=PATH ...] [--config FILE | --archives PATH]
 
 Sources: explicit --source, then JSON packaging.repositories keyed by scoped npm name,
-then installed npm package discovery. Config paths are relative to the config file.
+then existing source-link discovery. Installed distribution tarballs are not source repositories.
+Config paths are relative to the config file.
 INTEYVAT_PACKAGE_CONFIG may select that JSON file. No sibling/machine paths are assumed.
 pack runs real prepack hooks: maintainers need the .NET SDK and contracts build tools.
 install uses npm ci, disables consumer lifecycle builds and leaves package.json unchanged.
+--incremental refreshes existing locked internal packages from verified archives, comparing
+installed files byte-for-byte by SHA-512. It preserves nested node_modules and other packages;
+use clean install for missing packages, changed dependencies or bin layouts. Running processes
+may retain old modules until restarted. Neither mode stops processes or bypasses file locks.
 lock updates only selected package-lock.json files, preserving third-party pins where possible.
 verify runs cold-cache npm ci on isolated copies of the selected manifests and locks.
 Without --consumer, lock/install target this wiki-data checkout. Existing node_modules is
@@ -334,10 +434,11 @@ async function main(argv = process.argv.slice(2)) {
     const work = makeWork();
     const packages = options.archives ? loadArchives(options.archives) : await packPackages(repositories(options), work);
     if (options.mode === 'pack') { console.log(JSON.stringify({ work, archives: path.dirname(packages[0].filename) }, null, 2)); return; }
-    const registry = await startRegistry(packages);
+    const registry = options.incremental ? undefined : await startRegistry(packages);
     try {
         for (const consumer of options.consumers.length ? options.consumers : [ROOT]) {
             if (options.mode === 'lock') await generateLock(consumer, registry, work);
+            else if (options.incremental) await installIncremental(consumer, packages, work);
             else {
                 const lock = readJSON(path.join(consumer, 'package-lock.json'));
                 assert.deepEqual(portableLock(lock, registry.url), lock, 'Lock must already contain portable URLs');
@@ -349,15 +450,15 @@ async function main(argv = process.argv.slice(2)) {
                 }
                 await npmInstall(target, registry, work, { ci: true, cache: options.mode === 'verify' ? path.basename(target) + '-cache' : 'install-cache' });
                 assertInstalled(target);
-                assert.deepEqual(readJSON(path.join(target, 'package-lock.json')), lock, 'npm ci changed the portable lock');
+                assert.deepEqual(readJSON(path.join(target, 'package-lock.json')), lock, 'npm install changed the portable lock');
             }
             console.error(`${options.mode}: ${consumer}`);
         }
-        writeJSON(path.join(work, 'registry-requests.json'), registry.requests);
+        writeJSON(path.join(work, 'registry-requests.json'), registry?.requests || []);
         console.log(JSON.stringify({ work, mode: options.mode, consumers: options.consumers.length ? options.consumers : [ROOT] }, null, 2));
-    } finally { await registry.close(); }
+    } finally { await registry?.close(); }
 }
 
 module.exports = { ROOT, NAMES, VERSIONS, PUBLIC_REGISTRY, readJSON, writeJSON, digest, assertManifest, parseOptions, repositories, discoverSource,
-    makeWork, npmCLI, npmEnvironment, run, packPackages, parsePackOutput, loadArchives, startRegistry, portableLock, assertInstalled, assertArchiveLock, npmInstall, generateLock, HELP, main };
+    makeWork, npmCLI, npmEnvironment, run, packPackages, parsePackOutput, loadArchives, startRegistry, portableLock, assertInstalled, assertArchiveLock, npmInstall, installIncremental, generateLock, HELP, main };
 if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });

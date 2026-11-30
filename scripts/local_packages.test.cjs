@@ -31,6 +31,9 @@ test('options require explicit valid source names; never assume sibling reposito
     assert.throws(() => local.parseOptions(['--source', 'genshin-db=../repo']), /Use --source/);
     assert.throws(() => local.parseOptions(['--consumer']), /Missing/);
     assert.throws(() => local.parseOptions(['--offline']), /Unknown/);
+    assert.equal(local.parseOptions(['install', '--incremental']).incremental, true);
+    assert.throws(() => local.parseOptions(['verify', '--incremental']), /only supported by install/);
+    assert.throws(() => local.parseOptions(['lock', '--incremental']), /only supported by install/);
 });
 
 test('changed unpublished archives fail before install can touch node_modules', () => {
@@ -85,6 +88,20 @@ test('config source paths are relative to JSON and CLI sources take precedence',
     assert.throws(() => local.repositories({ config, sources: { [local.NAMES.db]: path.join(work, 'tools') } }, work), /Wrong repository/);
 });
 
+test('installed distributions are not mistaken for buildable source repositories', () => {
+    const work = local.makeWork();
+    local.writeJSON(path.join(work, 'package.json'), {name: 'installed-consumer', private: true});
+    for (const name of Object.values(local.NAMES)) {
+        const directory = path.join(work, 'node_modules', ...name.split('/'));
+        fs.mkdirSync(directory, {recursive: true});
+        local.writeJSON(path.join(directory, 'package.json'), {name, version: '0.1.0', main: 'index.cjs',
+            scripts: {prepack: 'node missing-maintainer-build.cjs'}});
+        fs.writeFileSync(path.join(directory, 'index.cjs'), 'module.exports = {};');
+        assert.equal(local.discoverSource(name, work), undefined);
+    }
+    assert.throws(() => local.repositories({}, work), /Supply --source.*packaging.repositories/);
+});
+
 test('loopback registry serves exact tarballs and cannot publish or proxy missing org packages', async () => {
     const work = local.makeWork(), filename = path.join(work, 'fixture.tgz');
     fs.writeFileSync(filename, 'tarball fixture');
@@ -123,6 +140,8 @@ test('repacking an unpublished version refreshes lock integrity and cold-cache n
     try {
         const firstLock = await local.generateLock(consumer, registry, work);
         assert.equal(firstLock.packages[`node_modules/${metadata.name}`].integrity, item.integrity);
+        await local.npmInstall(consumer, registry, work, {ci: true});
+        assert.equal(fs.readFileSync(path.join(consumer, 'node_modules', metadata.name, 'index.cjs'), 'utf8'), 'module.exports = "first";\n');
         // Existing GDS/db checkouts may still have npm v2 locks from the unscoped era.
         local.writeJSON(path.join(consumer, 'package-lock.json'), { ...firstLock, lockfileVersion: 2,
             dependencies: { 'genshin-db': { version: 'file:../old-db' } } });
@@ -133,12 +152,93 @@ test('repacking an unpublished version refreshes lock integrity and cold-cache n
         assert.notEqual(firstLock.packages[`node_modules/${metadata.name}`].integrity, item.integrity);
         local.assertArchiveLock(secondLock, [item]);
         assert(!JSON.stringify(secondLock).includes(registry.url));
+        await local.installIncremental(consumer, [item], work);
+        assert.equal(fs.readFileSync(path.join(consumer, 'node_modules', metadata.name, 'index.cjs'), 'utf8'), 'module.exports = "second";\n');
+        assert.deepEqual(local.readJSON(path.join(consumer, 'package-lock.json')), secondLock, 'incremental install preserves exact pins');
         await local.npmInstall(consumer, registry, work, { ci: true, noPath: true, cache: 'fresh-ci-cache' });
         local.assertInstalled(consumer);
         assert.equal(require(path.join(consumer, 'node_modules', metadata.name, 'index.cjs')), 'second');
         assert.deepEqual(local.readJSON(path.join(consumer, 'package.json')), manifest);
         assert.deepEqual(local.readJSON(path.join(consumer, 'package-lock.json')), secondLock);
     } finally { await registry.close(); }
+});
+
+test('incremental CLI repairs stale installed bytes despite matching locks, preserving the nested npm tree', { timeout: 90000 }, async () => {
+    const work = local.makeWork(), archives = path.join(work, 'archives'), consumer = path.join(work, 'consumer');
+    fs.mkdirSync(archives); fs.mkdirSync(consumer);
+    const { tools, contracts, provider, db } = local.NAMES;
+    const deps = { [db]: { [provider]: '0.1.0', 'nested-third': '0.1.0' }, [provider]: { [tools]: '0.1.0' } };
+    const items = [], owned = Object.values(local.NAMES);
+    for (const name of [...owned, 'nested-third', 'outside-third']) {
+        const source = path.join(work, 'source', name), metadata = { name, version: '0.1.0', main: 'index.cjs', dependencies: deps[name] };
+        fs.mkdirSync(source, { recursive: true });
+        local.writeJSON(path.join(source, 'package.json'), metadata);
+        fs.writeFileSync(path.join(source, 'index.cjs'), 'module.exports = "new";\n');
+        fs.writeFileSync(path.join(source, 'added.cjs'), 'new file\n');
+        const [packed] = local.parsePackOutput(await local.run([local.npmCLI(), 'pack', '--ignore-scripts', '--json',
+            '--pack-destination', archives], source, local.npmEnvironment(work)));
+        items.push({ name, metadata, filename: path.join(archives, packed.filename), integrity: packed.integrity, shasum: packed.shasum });
+    }
+    local.writeJSON(path.join(archives, 'packages.json'), items.filter(p => owned.includes(p.name)).map(p => ({ ...p, filename: path.basename(p.filename) })));
+    const registry = await local.startRegistry(items, { proxy: false });
+    const lockFile = path.join(consumer, 'package-lock.json'), hidden = path.join(consumer, 'node_modules/.package-lock.json');
+    try {
+        local.writeJSON(path.join(consumer, 'package.json'), { name: 'isolated', private: true, version: '1.0.0',
+            dependencies: { [db]: '0.1.0', [contracts]: '0.1.0', 'outside-third': '0.1.0' } });
+        fs.writeFileSync(path.join(consumer, '.npmrc'), 'install-strategy=nested\n');
+        await local.npmInstall(consumer, registry, work);
+        local.writeJSON(lockFile, local.portableLock(local.readJSON(lockFile), registry.url));
+    } finally { await registry.close(); }
+    const lock = local.readJSON(lockFile), keys = Object.keys(lock.packages);
+    const rootOf = name => path.join(consumer, keys.find(key => key.endsWith('/' + name)));
+    assert(rootOf('nested-third').startsWith(path.join(rootOf(db), 'node_modules') + path.sep));
+    assert(rootOf(provider).startsWith(path.join(rootOf(db), 'node_modules') + path.sep));
+    for (const name of owned) {
+        const dir = rootOf(name), key = path.relative(consumer, dir).split(path.sep).join('/');
+        assert.equal(local.readJSON(hidden).packages[key].integrity, lock.packages[key].integrity);
+        fs.writeFileSync(path.join(dir, 'index.cjs'), 'module.exports = "old";\n'); // same length
+        fs.writeFileSync(path.join(dir, 'obsolete.cjs'), 'old file\n');
+        fs.unlinkSync(path.join(dir, 'added.cjs'));
+    }
+    for (const name of ['nested-third', 'outside-third']) fs.writeFileSync(path.join(rootOf(name), 'sentinel'), name);
+    const saved = [lockFile, hidden, path.join(consumer, 'package.json')].map(file => fs.readFileSync(file));
+    const install = () => local.main(['install', '--incremental', '--consumer', consumer, '--archives', archives]);
+    // Fail after moving real files, not just during preflight. Roll back every previously visited package.
+    const rename = fs.renameSync, failAt = path.join(rootOf(tools), 'added.cjs');
+    let injected = false;
+    fs.renameSync = (from, to) => {
+        if (!injected && to === failAt) { injected = true; throw new Error('simulated locked file'); }
+        return rename(from, to);
+    };
+    try { await assert.rejects(install, /simulated locked file/); } finally { fs.renameSync = rename; }
+    assert(injected);
+    for (const name of owned) {
+        const dir = rootOf(name);
+        assert.equal(fs.readFileSync(path.join(dir, 'index.cjs'), 'utf8'), 'module.exports = "old";\n');
+        assert(!fs.existsSync(path.join(dir, 'added.cjs')));
+        assert(fs.existsSync(path.join(dir, 'obsolete.cjs')));
+    }
+    assert.deepEqual(fs.readFileSync(hidden), saved[1]);
+    await install();
+    for (const name of owned) {
+        const dir = rootOf(name);
+        assert.equal(require(dir), 'new');
+        assert(fs.existsSync(path.join(dir, 'added.cjs')));
+        assert(!fs.existsSync(path.join(dir, 'obsolete.cjs')));
+    }
+    for (const name of ['nested-third', 'outside-third']) {
+        assert.equal(require(rootOf(name)), 'new');
+        assert.equal(fs.readFileSync(path.join(rootOf(name), 'sentinel'), 'utf8'), name);
+        const key = path.relative(consumer, rootOf(name)).split(path.sep).join('/');
+        assert.deepEqual(local.readJSON(hidden).packages[key], JSON.parse(saved[1]).packages[key]);
+    }
+    assert.deepEqual(fs.readFileSync(lockFile), saved[0]);
+    assert.deepEqual(fs.readFileSync(path.join(consumer, 'package.json')), saved[2]);
+    const file = path.join(rootOf(db), 'index.cjs'), oldTime = new Date('2000-01-01');
+    fs.utimesSync(file, oldTime, oldTime);
+    await install();
+    assert.equal(fs.statSync(file).mtimeMs, +oldTime, 'matching package files must not be rewritten');
+    assert(!fs.readdirSync(consumer).some(name => name.startsWith('.local-packages-')));
 });
 
 test('runtime guard blocks ancestor-module fallback and external fixture reads', async () => {

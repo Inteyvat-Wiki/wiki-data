@@ -107,7 +107,8 @@ async function main() {
     const report = { work, archives: path.dirname(packages[0].filename), packages: packages.map(({ name, files, bytes, integrity }) => ({ name, files, bytes, integrity })),
         commonJS: true, esm: true, browserContractsOnly: true, declarations: true, runtimeOnlyExports, cliHelp: true,
         transitiveRegistryResolution: true, coldCachePortableLockCi: true, isolatedInstall: true, noAncestorModuleFallback: true,
-        localDependencyOverrides: [], consumerBuildHooks: false, packedBridgeWithoutPath: true, packedSnapshotAndQuery: true };
+        localDependencyOverrides: [], consumerBuildHooks: false, packedBridgeWithoutPath: true, packedSnapshotAndQuery: true,
+        packedFolderIndexReuse: true };
     writeJSON(path.join(work, 'report.json'), report);
     console.log(JSON.stringify(report, null, 2));
 }
