@@ -2,6 +2,7 @@
 /** @type {import('./data').TcgDirectory} */
 const data = {
     "card": {
+        // 只决定收录与导出 ID；展示按源卡牌排序字段排列。
         // #region card
         "card-ganyu": "card-1101",                                                                   // 甘雨
         "card-diona": "card-1102",                                                                   // 迪奥娜
@@ -87,6 +88,7 @@ const data = {
         "card-yumemizuki_mizuki": "card-1514",                                                       // 梦见月瑞希
         "card-ifa": "card-1515",                                                                     // 伊法
         "card-jahoda": "card-1516",                                                                  // 雅珂达
+        "card-varka": "card-1517",                                                                   // 法尔伽
         "card-ningguang": "card-1601",                                                               // 凝光
         "card-noelle": "card-1602",                                                                  // 诺艾尔
         "card-zhongli": "card-1603",                                                                 // 钟离
@@ -116,6 +118,40 @@ const data = {
         "cryo_hypostasis": "card-2103",                                                              // 无相之冰
         "frost_operative": "card-2104",                                                              // 愚人众·霜役人
         "wayward_hermetic_spiritspeaker": "card-2105",                                               // 灵觉隐修的迷者
+        "rhodeia_of_loch": "card-2201",                                                              // 纯水精灵·洛蒂娅
+        "mirror_maiden": "card-2202",                                                                // 愚人众·藏镜仕女
+        "abyss_herald_wicked_torrents": "card-2203",                                                 // 深渊使徒·激流
+        "all_devouring_narwhal": "card-2204",                                                        // 吞星之鲸
+        "hydro_hilichurl_rogue": "card-2205",                                                        // 丘丘水行游侠
+        "hydro_tulpa": "card-2206",                                                                  // 水形幻人
+        "consecrated_horned_crocodile": "card-2207",                                                 // 圣骸角鳄
+        "hydro_hypostasis": "card-2208",                                                             // 无相之水
+        "fatui_pyro_agent": "card-2301",                                                             // 愚人众·火之债务处理人
+        "abyss_lector_fathomless_flames": "card-2302",                                               // 深渊咏者·渊火
+        "eremite_scorching_loremaster": "card-2303",                                                 // 镀金旅团·炽沙叙事人
+        "emperor_of_fire_and_iron": "card-2304",                                                     // 铁甲熔火帝皇
+        "lord_of_eroded_primal_fire": "card-2305",                                                   // 蚀灭的源焰之主
+        "goldflame_qucusaur_tyrant": "card-2306",                                                    // 金焰绒翼龙暴君
+        "electro_hypostasis": "card-2401",                                                           // 无相之雷
+        "thunder_manifestation": "card-2402",                                                        // 雷音权现
+        "millennial_pearl_seahorse": "card-2403",                                                    // 千年珍珠骏麟
+        "fatui_electro_cicin_mage": "card-2404",                                                     // 愚人众·雷萤术士
+        "consecrated_scorpion": "card-2405",                                                         // 圣骸毒蝎
+        "abyss_lector_violet_lightning": "card-2406",                                                // 深渊咏者·紫电
+        "maguu_kenki": "card-2501",                                                                  // 魔偶剑鬼
+        "dvalin": "card-2502",                                                                       // 特瓦林
+        "consecrated_flying_serpent": "card-2503",                                                   // 圣骸飞蛇
+        "black_serpent_knight_windcutter": "card-2504",                                              // 黑蛇骑士·斩风之剑
+        "stonehide_lawachurl": "card-2601",                                                          // 丘丘岩盔王
+        "azhdaha": "card-2602",                                                                      // 若陀龙王
+        "golden_wolflord": "card-2603",                                                              // 黄金王兽
+        "black_serpent_knight_rockbreaker_ax": "card-2604",                                          // 黑蛇骑士·摧岩之钺
+        "experimental_field_generator": "card-2605",                                                 // 实验性场力发生装置
+        "jadeplume_terrorshroom": "card-2701",                                                       // 翠翎恐蕈
+        "guardian_of_apeps_oasis": "card-2702",                                                      // 阿佩普的绿洲守望者
+        "eremite_floral_ring_dancer": "card-2703",                                                   // 镀金旅团·叶轮舞者
+        "gluttonous_yumkasaur_mountain_king": "card-2704",                                           // 贪食匿叶龙山王
+        "consecrated_fanged_beast": "card-2705",                                                     // 圣骸牙兽
         "undivided_heart": "card-211011",                                                            // 唯此一心
         "shaken_not_purred": "card-211021",                                                          // 猫爪冰摇
         "cold_blooded_strike": "card-211031",                                                        // 冷血之剑
@@ -168,6 +204,7 @@ const data = {
         "humanitys_name_unfettered": "card-213151",                                                  // 「人之名」解放
         "bringer_of_blessing": "card-213161",                                                        // 通明庇佑
         "adamahs_redemption": "card-213171",                                                         // 红土之逆
+        "ode_to_ascension": "card-213172",                                                           // 升华赞歌
         "stellar_predator": "card-214011",                                                           // 噬星魔鸦
         "phantasmal_nocturne": "card-214012",                                                        // 宵世幻奏
         "awakening": "card-214021",                                                                  // 觉醒
@@ -196,8 +233,8 @@ const data = {
         "conqueror_of_evil_guardian_yaksha": "card-215041",                                          // 降魔·护法夜叉
         "poetics_of_fuubutsu": "card-215051",                                                        // 风物之诗咏
         "gales_of_reverie": "card-215061",                                                           // 梦迹一风
-        "skiving_new_and_improved": "card-215071",                                                   // 偷懒的新方法
         "a_cold_blade_like_a_shadow": "card-215081",                                                 // 如影流露的冷刃
+        "skiving_new_and_improved": "card-215071",                                                   // 偷懒的新方法
         "the_wondrous_path_of_truth": "card-215091",                                                 // 妙道合真
         "they_call_her_cloud_retainer": "card-215101",                                               // 知是留云僊
         "bullet_trick": "card-215111",                                                               // 子弹的戏法
@@ -206,6 +243,8 @@ const data = {
         "your_echo_i_meet_in_dreams": "card-215141",                                                 // 缠忆君影梦相见
         "tactical_warm_compress_bandaging": "card-215151",                                           // 温敷战术包扎
         "backstreet_guile": "card-215161",                                                           // 暗巷的黠慧
+        "for_none_may_take_from_us_our_freedom_of_song": "card-215171",                              // 「因为无人能夺去我们歌唱的自由」
+        "dawns_return": "card-215172",                                                               // 重光临晨
         "strategic_reserve": "card-216011",                                                          // 储之千日，用之一刻
         "i_got_your_back": "card-216021",                                                            // 支援就交给我吧
         "dominance_of_earth": "card-216031",                                                         // 炊金馔玉
@@ -231,14 +270,6 @@ const data = {
         "marcotte_sillage": "card-217101",                                                           // 茉洁香迹
         "o_lips_weave_me_songs_and_psalms": "card-217111",                                           // 「唇啊，为我纺出歌与吟哦」
         "victory_flows_from_the_turning_of_tides": "card-217121",                                    // 决胜于逆转之时
-        "rhodeia_of_loch": "card-2201",                                                              // 纯水精灵·洛蒂娅
-        "mirror_maiden": "card-2202",                                                                // 愚人众·藏镜仕女
-        "abyss_herald_wicked_torrents": "card-2203",                                                 // 深渊使徒·激流
-        "all_devouring_narwhal": "card-2204",                                                        // 吞星之鲸
-        "hydro_hilichurl_rogue": "card-2205",                                                        // 丘丘水行游侠
-        "hydro_tulpa": "card-2206",                                                                  // 水形幻人
-        "consecrated_horned_crocodile": "card-2207",                                                 // 圣骸角鳄
-        "hydro_hypostasis": "card-2208",                                                             // 无相之水
         "cicins_cold_glare": "card-221011",                                                          // 冰萤寒光
         "pain_for_pain": "card-221021",                                                              // 苦痛奉还
         "sternfrost_prism": "card-221031",                                                           // 严霜棱晶
@@ -278,32 +309,6 @@ const data = {
         "spirit_serpents_swirl": "card-227031",                                                      // 灵蛇旋嘶
         "the_all_devourer": "card-227041",                                                           // 饕噬尽吞
         "withered_reeds_eclipse_the_sun": "card-227051",                                             // 亡草蔽日
-        "fatui_pyro_agent": "card-2301",                                                             // 愚人众·火之债务处理人
-        "abyss_lector_fathomless_flames": "card-2302",                                               // 深渊咏者·渊火
-        "eremite_scorching_loremaster": "card-2303",                                                 // 镀金旅团·炽沙叙事人
-        "emperor_of_fire_and_iron": "card-2304",                                                     // 铁甲熔火帝皇
-        "lord_of_eroded_primal_fire": "card-2305",                                                   // 蚀灭的源焰之主
-        "goldflame_qucusaur_tyrant": "card-2306",                                                    // 金焰绒翼龙暴君
-        "electro_hypostasis": "card-2401",                                                           // 无相之雷
-        "thunder_manifestation": "card-2402",                                                        // 雷音权现
-        "millennial_pearl_seahorse": "card-2403",                                                    // 千年珍珠骏麟
-        "fatui_electro_cicin_mage": "card-2404",                                                     // 愚人众·雷萤术士
-        "consecrated_scorpion": "card-2405",                                                         // 圣骸毒蝎
-        "abyss_lector_violet_lightning": "card-2406",                                                // 深渊咏者·紫电
-        "maguu_kenki": "card-2501",                                                                  // 魔偶剑鬼
-        "dvalin": "card-2502",                                                                       // 特瓦林
-        "consecrated_flying_serpent": "card-2503",                                                   // 圣骸飞蛇
-        "black_serpent_knight_windcutter": "card-2504",                                              // 黑蛇骑士·斩风之剑
-        "stonehide_lawachurl": "card-2601",                                                          // 丘丘岩盔王
-        "azhdaha": "card-2602",                                                                      // 若陀龙王
-        "golden_wolflord": "card-2603",                                                              // 黄金王兽
-        "black_serpent_knight_rockbreaker_ax": "card-2604",                                          // 黑蛇骑士·摧岩之钺
-        "experimental_field_generator": "card-2605",                                                 // 实验性场力发生装置
-        "jadeplume_terrorshroom": "card-2701",                                                       // 翠翎恐蕈
-        "guardian_of_apeps_oasis": "card-2702",                                                      // 阿佩普的绿洲守望者
-        "eremite_floral_ring_dancer": "card-2703",                                                   // 镀金旅团·叶轮舞者
-        "gluttonous_yumkasaur_mountain_king": "card-2704",                                           // 贪食匿叶龙山王
-        "consecrated_fanged_beast": "card-2705",                                                     // 圣骸牙兽
         "magic_guide": "card-311101",                                                                // 魔导绪论
         "sacrificial_fragments": "card-311102",                                                      // 祭礼残章
         "skyward_atlas": "card-311103",                                                              // 天空之卷
@@ -398,6 +403,7 @@ const data = {
         "dyed_tassel": "card-312044",                                                                // 被浸染的缨盔
         "gladiators_finale": "card-312045",                                                          // 角斗士的终幕礼
         "recollection_of_days_past": "card-312046",                                                  // 昔时浮想之思
+        "song_of_days_past": "card-312047",                                                          // 昔时之歌
         "broken_rimes_echo": "card-312101",                                                          // 破冰踏雪的回音
         "blizzard_strayer": "card-312102",                                                           // 冰风迷途的勇士
         "wine_stained_tricorne": "card-312201",                                                      // 酒渍船帽
@@ -493,6 +499,7 @@ const data = {
         "bona_and_cocouik": "card-322032",                                                           // 玻娜与「绿松石」
         "lepine_pauline": "card-322033",                                                             // 乐平波琳
         "netochka": "card-322034",                                                                   // 涅朵奇卡
+        "zeitlind": "card-322035",                                                                   // 彩特琳德
         "parametric_transformer": "card-323001",                                                     // 参量质变仪
         "nre": "card-323002",                                                                        // 便携营养袋
         "red_feather_fan": "card-323003",                                                            // 红羽团扇
@@ -515,6 +522,7 @@ const data = {
         "lost_legacies_in_the_sand": "card-330012",                                                  // 「沙中遗事」
         "the_other_side_of_the_frostmoon": "card-330013",                                            // 另一侧的霜月
         "return_of_the_three_moons": "card-330014",                                                  // 三月重临
+        "streaming_song": "card-330015",                                                             // 浮槃之歌
         "elemental_transfiguration_superconduct_blessing": "card-331004",                            // 元素幻变：超导祝佑
         "elemental_transfiguration_vaporize_blessing": "card-331005",                                // 元素幻变：蒸发祝佑
         "elemental_transfiguration_bloom_blessing": "card-331006",                                   // 元素幻变：绽放祝佑
@@ -524,6 +532,7 @@ const data = {
         "elemental_transfiguration_aquabreeze_blessing": "card-331010",                              // 元素幻变：水风祝佑
         "elemental_transfiguration_thunderbloom_blessing": "card-331011",                            // 元素幻变：雷草祝佑
         "elemental_transfiguration_overload_blessing": "card-331012",                                // 元素幻变：超载祝佑
+        "elemental_transfiguration_burning_blessing": "card-331013",                                 // 元素幻变：燃烧祝佑
         "elemental_resonance_woven_ice": "card-331101",                                              // 元素共鸣：交织之冰
         "elemental_resonance_shattering_ice": "card-331102",                                         // 元素共鸣：粉碎之冰
         "elemental_resonance_woven_waters": "card-331201",                                           // 元素共鸣：交织之水
@@ -635,12 +644,17 @@ const data = {
         // #endregion card
     },
     "card_back": {
+        // 只决定收录与导出 ID；展示按源牌背排序字段排列。
         // #region card_back
         "origin": "card_back-339000",                                                                // 原初
         "card_back-mondstadt": "card_back-339001",                                                   // 蒙德
         "card_back-liyue": "card_back-339002",                                                       // 璃月
         "card_back-inazuma": "card_back-339003",                                                     // 稻妻
         "card_back-sumeru": "card_back-339004",                                                      // 须弥
+        "card_back-fontaine": "card_back-339023",                                                    // 枫丹
+        "card_back-natlan": "card_back-339031",                                                      // 纳塔
+        "card_back-nod_krai": "card_back-339042",                                                    // 挪德卡莱
+        "snezhnaya": "card_back-339043",                                                             // 至冬
         "legend": "card_back-339009",                                                                // 传说
         "adept": "card_back-339010",                                                                 // 达人
         "crystal_chunk": "card_back-339011",                                                         // 水晶块
@@ -655,15 +669,13 @@ const data = {
         "dendrobium": "card_back-339020",                                                            // 血斛
         "lazurite_swirl": "card_back-339021",                                                        // 青金的流旋
         "treasures_of_the_deck": "card_back-339022",                                                 // 牌中秘宝
-        "card_back-fontaine": "card_back-339023",                                                    // 枫丹
         "the_fortress_of_meropide": "card_back-339024",                                              // 梅洛彼得堡
+        "fonta": "card_back-339029",                                                                 // 枫达
         "dragonspine_traces": "card_back-339025",                                                    // 龙脊雪山·寻迹
         "dragonspine_crown": "card_back-339026",                                                     // 龙脊雪山·冠冕
         "the_chasm_solid_iron": "card_back-339027",                                                  // 层岩巨渊·坚铁
         "the_chasm_blue_crystal": "card_back-339028",                                                // 层岩巨渊·靛晶
-        "fonta": "card_back-339029",                                                                 // 枫达
         "the_chasm_crown": "card_back-339030",                                                       // 层岩巨渊·冠冕
-        "card_back-natlan": "card_back-339031",                                                      // 纳塔
         "enkanomiya_evernight": "card_back-339032",                                                  // 渊下宫·常夜
         "enkanomiya_crown": "card_back-339033",                                                      // 渊下宫·冠冕
         "fonta_sweet_sakura": "card_back-339034",                                                    // 枫达·轻甜绯樱
@@ -674,11 +686,10 @@ const data = {
         "sea_of_bygone_eras_slumber": "card_back-339039",                                            // 旧日之海·沉眠
         "fonta_lakelight_luminescence": "card_back-339040",                                          // 枫达·明澈湖光
         "sea_of_bygone_eras_crown": "card_back-339041",                                              // 旧日之海·冠冕
-        "card_back-nod_krai": "card_back-339042",                                                    // 挪德卡莱
-        "snezhnaya": "card_back-339043",                                                             // 至冬
         // #endregion card_back
     },
     "card_table": {
+        // 只决定收录与导出 ID；展示按源牌桌排序字段排列。
         // #region card_table
         "card_table-mondstadt": "card_table-339500",                                                 // 蒙德
         "card_table-liyue": "card_table-339501",                                                     // 璃月
@@ -944,6 +955,7 @@ const data = {
         "paban-1": "player-9723",                                                                    // 帕班
         "lectoure-1": "player-9724",                                                                 // 莱克图尔
         "rena-1": "player-9725",                                                                     // 薇娜
+        "player-varka": "player-9612",                                                               // 法尔伽
         // #endregion player
     },
     "stage": {
@@ -2359,6 +2371,19 @@ const data = {
         "clever_stratagems_ruinous_competition-3": "stage-63431",                                    // 巧策进斗·损毁较量
         "clever_stratagems_ruinous_competition-4": "stage-63432",                                    // 巧策进斗·损毁较量
         "clever_stratagems_ruinous_competition-5": "stage-63433",                                    // 巧策进斗·损毁较量
+        "guest_challenge_varka-0": "stage-2971",                                                     // 来客挑战：法尔伽
+        "guest_challenge_varka-1": "stage-2972",                                                     // 来客挑战：法尔伽
+        "guest_challenge_varka-2": "stage-2973",                                                     // 来客挑战：法尔伽
+        "guest_challenge_varka-3": "stage-2974",                                                     // 来客挑战：法尔伽
+        "guest_challenge_varka-4": "stage-2975",                                                     // 来客挑战：法尔伽
+        "endless_swarm_ringed_frosting-v7_2": "stage-63501",                                         // 无量疾战·圆圆霜霆
+        "endless_swarm_searing_chains-v7_2": "stage-63502",                                          // 无量疾战·烈性连锁
+        "endless_swarm_dazzling_display_of_floral_chaos-v7_2": "stage-63503",                        // 无量疾战·乱花迷人眼
+        "endless_swarm_swift_as_the_waves-v7_2": "stage-63504",                                      // 无量疾战·如海浪般疾行
+        "varka_friendly-0": "stage-151701",                                                          // 法尔伽·友好
+        "varka_friendly-1": "stage-151702",                                                          // 法尔伽·友好
+        "varka_friendly-2": "stage-151703",                                                          // 法尔伽·友好
+        "varka_serious": "stage-151704",                                                             // 法尔伽·认真
         // #endregion stage
     },
 };

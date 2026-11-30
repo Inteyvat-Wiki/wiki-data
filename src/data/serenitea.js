@@ -14,6 +14,7 @@ const data = {
         // #endregion realm
     },
     "furniture": {
+        // 只决定收录与导出 ID；摆设按数字源 ID 排序，每个子分类沿用此顺序。
         // #region furniture
         // "wall_1": "furniture-360001",                                                                // (test)墙面1 [不导出：测试条目]
         // "wall_2": "furniture-360002",                                                                // (test)墙面2 [不导出：测试条目]
@@ -130,6 +131,9 @@ const data = {
         "chirping_about_as_birds_do": "furniture-360484",                                            // 「如鸟雀般对鸣」
         "moonlit_splendor_along_every_way": "furniture-360485",                                      // 「月彩满通衢」
         "bright_prospects_brighter_profits": "furniture-360486",                                     // 「钱途闪闪」
+        "dreams_in_the_dancing_light": "furniture-360487",                                           // 「摇光照梦」
+        "night_winds_roam_with_evening_stars": "furniture-360488",                                   // 「夜风与晚星同游」
+        "factory_floor_lamp_reliable_illumination": "furniture-360489",                              // 工厂地灯-「稳固照明」
         "efflorescent_illumination": "furniture-360504",                                             // 「花叶百相之光」
         "annexs_swirling_light": "furniture-360505",                                                 // 「别宫的旋流垂光」
         "lofty_towers_flaming_brazier": "furniture-360506",                                          // 「高塔的励勉燃流」
@@ -394,6 +398,7 @@ const data = {
         "tea_party_carpet_soft_to_the_touch": "furniture-362324",                                    // 茶会地毯-「柔软质感」
         "indoor_rug_frostbloom_beneath_the_ice": "furniture-362325",                                 // 室内地毯-「冰下霜花」
         "indoor_rug_warmth": "furniture-362326",                                                     // 室内地毯-「暖色」
+        "traces_along_the_edges": "furniture-362327",                                                // 「循棱印迹」
         "vibrant_pot_born_in_flames": "furniture-362401",                                            // 炫彩陶罐-「生于烈焰」
         "bipedal_puppet_shaky_quaky": "furniture-362402",                                            // 两足木偶-「摇摇晃晃」
         "quadripedal_puppet_ready_steady": "furniture-362403",                                       // 四足木偶-「稳稳当当」
@@ -403,6 +408,7 @@ const data = {
         "sleepless": "furniture-362407",                                                             // 「夙夜」
         "tall_capped_sentinel": "furniture-362408",                                                  // 「高筒帽兵士」
         "matryoshka_doll_winter_snow_spring_form": "furniture-362409",                               // 套娃玩具-「冬雪春型」
+        "rock_paper_scissors_companion": "furniture-362410",                                         // 「陪伴型猜拳手」
         "trusty_portable_lamp": "furniture-363101",                                                  // 恒亮不熄的提灯
         "liuli_pavilion_sandbearer_floor_lamp": "furniture-363102",                                  // 琉璃亭却砂木立灯
         "tianyuan_lantern_fragrant_brilliance": "furniture-363103",                                  // 天圆灯笼-「明烛兰芳」
@@ -688,6 +694,12 @@ const data = {
         "flowfire_triped_sitting": "furniture-364618",                                               // 流焰三足机·座
         "traveling_horned_owl": "furniture-364619",                                                  // 旅者角鸮号
         "traveling_triped": "furniture-364620",                                                      // 旅者三足机
+        // "furniture-odette": "furniture-368218",                                                   // 奥黛塔 [不导出：角色摆设，已由壶内角色栏目展示]
+        // "furniture-alyosha": "furniture-368219",                                                  // 阿罗夏 [不导出：角色摆设，已由壶内角色栏目展示]
+        // "furniture-vesna": "furniture-368220",                                                    // 薇斯纳 [不导出：角色摆设，已由壶内角色栏目展示]
+        // "furniture-vodyanitsa": "furniture-368221",                                               // 沃雅妮莎 [不导出：角色摆设，已由壶内角色栏目展示]
+        // "furniture-valeriy": "furniture-368222",                                                  // 瓦列里 [不导出：角色摆设，已由壶内角色栏目展示]
+        // "furniture-mitya": "furniture-368223",                                                    // 米提亚 [不导出：角色摆设，已由壶内角色栏目展示]
         "jade_eyed_cat": "furniture-369101",                                                         // 翠目猫
         "northland_hound": "furniture-369102",                                                       // 北地犬
         "forest_boar": "furniture-369103",                                                           // 野林猪
@@ -825,6 +837,7 @@ const data = {
         "red_bellied_plover": "furniture-369235",                                                    // 赤腹兰鸻
         "severelk": "furniture-369236",                                                              // 雪驼鹿
         "fuzzbadger": "furniture-369237",                                                            // 茸茸獾
+        "tiny_ironquill": "furniture-369238",                                                        // 小小硬猬兽
         "straw_hut": "furniture-370101",                                                             // 干草庐屋
         "straw_depot": "furniture-370102",                                                           // 干草货站
         "liyue_house_solitary_retreat": "furniture-370103",                                          // 璃月民居-「餐松饮涧」
@@ -1121,6 +1134,11 @@ const data = {
         "echoes_in_the_storm": "furniture-371057",                                                   // 「回响于暴风雪」
         "the_warming_hearth_fire": "furniture-371058",                                               // 「温暖炉火」
         "a_gift_in_celebration": "furniture-371059",                                                 // 「缘于朝贺的赠礼」
+        "flowing_sweetness": "furniture-371060",                                                     // 「流转的甘醇」
+        "converging_terrace": "furniture-371061",                                                    // 「会聚的阶台」
+        "shade_beneath_the_breeze": "furniture-371062",                                              // 「纳风的棚荫」
+        "unarranged_meeting": "furniture-371063",                                                    // 「无约的相会」
+        "help_from_heart_to_heart": "furniture-371064",                                              // 「心连心的相助」
         "bird_and_blossom_design_fountain": "furniture-371101",                                      // 花鸟喷泉
         "hilichurl_spiral_watchtower": "furniture-371102",                                           // 丘丘螺旋瞭望塔
         "hilichurl_straw_hut": "furniture-371103",                                                   // 丘丘简易草棚
@@ -1836,6 +1854,7 @@ const data = {
         "couriers_system_of_sort_and_dispatch": "furniture-373516",                                  // 「讯使的分拣专输」
         "moonlit_quietude": "furniture-373517",                                                      // 「月下静读」
         "small_standing_glass_display_case": "furniture-373518",                                     // 立式小型透明展示柜
+        "tavern_cabinet_the_art_of_display": "furniture-373519",                                     // 酒馆立柜-「陈列哲学」
         "pool_of_sapphire_grace": "furniture-373601",                                                // 「灵沼云池」
         "shaded_clarity": "furniture-373602",                                                        // 「澄波游影」
         "molten_lava_pool": "furniture-373603",                                                      // 「熔流岩池」
@@ -1933,6 +1952,10 @@ const data = {
         "cherish_the_present": "furniture-373942",                                                   // 「珍惜当下」
         "an_unmelted_home": "furniture-373943",                                                      // 「未融的居所」
         "open_wide": "furniture-373944",                                                             // 「张大嘴巴！」
+        "tavern_signboard_daily_menu": "furniture-373945",                                           // 酒馆招牌-「每日菜单」
+        "tavern_barrel_stout_storage": "furniture-373946",                                           // 酒馆酒桶-「扎实留存」
+        "steady_steps": "furniture-373947",                                                          // 「稳步的踏阶」
+        "warmth_within_the_grain_trough": "furniture-373948",                                        // 「蕴热的谷槽」
         "snowman_torso_sitting_pretty": "furniture-374001",                                          // 雪人躯干-「乖乖坐」
         "snowman_torso_bunny_jump": "furniture-374002",                                              // 雪人躯干-「兔子跳」
         "snowman_torso_egg_fortress_classic": "furniture-374003",                                    // 雪人躯干-「经典蛋堡」
@@ -2028,6 +2051,7 @@ const data = {
         "town_railing_convenient_bench": "furniture-374129",                                         // 城镇栏杆-「便捷座椅」
         "town_railing_blue_blue_waves": "furniture-374130",                                          // 城镇栏杆-「蓝蓝波涛」
         "temple_openwork_railing": "furniture-374131",                                               // 「神殿的镂空低栏」
+        "factory_railing_clear_demarcation": "furniture-374132",                                     // 工厂护栏-「明确界定」
         "smooth_wooden_bench": "furniture-374201",                                                   // 平整的木制长凳
         "smooth_stone_bench": "furniture-374202",                                                    // 平整的石制长凳
         "googol_chair": "furniture-374203",                                                          // 古高尔椅子
@@ -2053,6 +2077,8 @@ const data = {
         "echoes_of_silence": "furniture-374223",                                                     // 「寂静的回响」
         "station_bench_reading_between_trains": "furniture-374224",                                  // 车站长椅-「隙间读报」
         "the_lingering_warmth_of_the_wait": "furniture-374225",                                      // 「等待的余温」
+        "tavern_stool_steady_landing": "furniture-374226",                                           // 酒馆坐凳-「平稳着陆」
+        "stable_support": "furniture-374227",                                                        // 「稳固的支撑」
         "two_story_hilichurl_sentry_tower": "furniture-374301",                                      // 丘丘双层警戒台
         "doorless_pine_cupboard": "furniture-374302",                                                // 开放式松木橱柜
         "heavy_fir_forging_table": "furniture-374303",                                               // 重型杉木锻造桌
@@ -2087,6 +2113,7 @@ const data = {
         "warm_and_cozy": "furniture-374332",                                                         // 「暖意可亲」
         "sand_table_advance_demo": "furniture-374333",                                               // 作战沙盘-「预先演示」
         "useless_advice": "furniture-374334",                                                        // 「无用的忠告」
+        "draped_satin": "furniture-374335",                                                          // 「垂织柔缎」
         "wine_shop_display_counter_to_your_hearts_content": "furniture-374401",                      // 酒肆货柜-「会须百杯饮」
         "crude_double_decker_pallet": "furniture-374402",                                            // 抗浪结构双层货盘
         "cradle_of_flowers": "furniture-374403",                                                     // 「花海的摇篮」
@@ -2162,6 +2189,9 @@ const data = {
         "portable_small_heating_device": "furniture-374664",                                         // 便携小型供暖装置
         "prime_ice_ore_neatly_arrayed": "furniture-374665",                                          // 臻冰矿材-「陈列规整」
         "small_gauge_panel_control_console": "furniture-374666",                                     // 小型「仪盘」控制台
+        "measure_of_the_flow": "furniture-374667",                                                   // 「析流的尺度」
+        "watchful_fieldkeeper": "furniture-374668",                                                  // 「守望的巡田者」
+        "tavern_counter_arc_of_encounters": "furniture-374669",                                      // 酒馆吧台-「相逢弧度」
         "favonian_goodies": "furniture-374700",                                                      // 「西风呼呼义卖铺」
         "shop_frame_valberry_red": "furniture-374701",                                               // 坊店棚屋-「落落莓红」
         "shop_frame_dandelion_green": "furniture-374702",                                            // 坊店棚屋-「蒲公英绿」
@@ -2281,7 +2311,6 @@ const data = {
         "warding_figure_silver_swallow_evil_bane": "furniture-374851",                               // 驱邪藤人-「银燕祛秽」
         "where_fish_swim_and_waters_sing": "furniture-374852",                                       // 「游鱼与水中歌」
         "oddowl": "furniture-374853",                                                                // 「怪怪角鸮」
-        "liyue_estate_exquisite_mansion": "furniture-3750102",                                       // 璃月古宅-「画阁朱楼」
         "mondstadt_mansion_windward_manor": "furniture-375101",                                      // 蒙德宅邸-「向风的庄园」
         "inazuman_walled_house_refined_estate": "furniture-375103",                                  // 稻妻垣屋-「雅练上邸」
         "sumeru_mansion_meditative_retreat": "furniture-375104",                                     // 须弥穹居-「静虑寓所」
@@ -2407,6 +2436,10 @@ const data = {
         "ruby_starbloom_fish": "furniture-379060",                                                   // 赤甜星花鱼
         "frostpetal_starbloom_fish": "furniture-379061",                                             // 青仙星花鱼
         "iridescent_starbloom_fish": "furniture-379062",                                             // 虹晶星花鱼
+        "the_truth_hidden_in_shadow": "furniture-463311",                                            // 「匿于暗处的真相」
+        "matryoshka_doll_serene_repose": "furniture-463312",                                         // 套娃玩具-「静穆合眸」
+        "matryoshka_doll_steadfast_gaze": "furniture-463313",                                        // 套娃玩具-「凝眸注视」
+        "liyue_estate_exquisite_mansion": "furniture-3750102",                                       // 璃月古宅-「画阁朱楼」
         // #endregion furniture
     },
     "suite": {
@@ -2526,126 +2559,129 @@ const data = {
     },
     "companion": {
         // #region companion
-        "kamisato_ayaka": "companion-9002",                                                          // 神里绫华
-        "jean": "companion-9003",                                                                    // 琴
-        "lisa": "companion-9006",                                                                    // 丽莎
-        "yelan": "companion-9008",                                                                   // 夜兰
-        "kuki_shinobu": "companion-9009",                                                            // 久岐忍
-        "barbara": "companion-9014",                                                                 // 芭芭拉
-        "kaeya": "companion-9015",                                                                   // 凯亚
-        "diluc": "companion-9016",                                                                   // 迪卢克
-        "razor": "companion-9020",                                                                   // 雷泽
+        // 按角色目录排列；没有对应角色页的条目保留在末尾。
         "amber": "companion-9021",                                                                   // 安柏
-        "venti": "companion-9022",                                                                   // 温迪
+        "kaeya": "companion-9015",                                                                   // 凯亚
+        "lisa": "companion-9006",                                                                    // 丽莎
+        "barbara": "companion-9014",                                                                 // 芭芭拉
+        "razor": "companion-9020",                                                                   // 雷泽
         "xiangling": "companion-9023",                                                               // 香菱
         "beidou": "companion-9024",                                                                  // 北斗
         "xingqiu": "companion-9025",                                                                 // 行秋
-        "xiao": "companion-9026",                                                                    // 魈
         "ningguang": "companion-9027",                                                               // 凝光
-        "klee": "companion-9029",                                                                    // 可莉
-        "zhongli": "companion-9030",                                                                 // 钟离
         "fischl": "companion-9031",                                                                  // 菲谢尔
         "bennett": "companion-9032",                                                                 // 班尼特
-        "tartaglia": "companion-9033",                                                               // 达达利亚
         "noelle": "companion-9034",                                                                  // 诺艾尔
-        "qiqi": "companion-9035",                                                                    // 七七
         "chongyun": "companion-9036",                                                                // 重云
-        "ganyu": "companion-9037",                                                                   // 甘雨
-        "albedo": "companion-9038",                                                                  // 阿贝多
-        "diona": "companion-9039",                                                                   // 迪奥娜
+        "sucrose": "companion-9043",                                                                 // 砂糖
+        "jean": "companion-9003",                                                                    // 琴
+        "diluc": "companion-9016",                                                                   // 迪卢克
+        "qiqi": "companion-9035",                                                                    // 七七
         "mona": "companion-9041",                                                                    // 莫娜
         "keqing": "companion-9042",                                                                  // 刻晴
-        "sucrose": "companion-9043",                                                                 // 砂糖
+        "venti": "companion-9022",                                                                   // 温迪
+        "klee": "companion-9029",                                                                    // 可莉
+        "diona": "companion-9039",                                                                   // 迪奥娜
+        "tartaglia": "companion-9033",                                                               // 达达利亚
         "xinyan": "companion-9044",                                                                  // 辛焱
-        "rosaria": "companion-9045",                                                                 // 罗莎莉亚
+        "zhongli": "companion-9030",                                                                 // 钟离
+        "albedo": "companion-9038",                                                                  // 阿贝多
+        "ganyu": "companion-9037",                                                                   // 甘雨
+        "xiao": "companion-9026",                                                                    // 魈
         "hu_tao": "companion-9046",                                                                  // 胡桃
-        "kaedehara_kazuha": "companion-9047",                                                        // 枫原万叶
+        "rosaria": "companion-9045",                                                                 // 罗莎莉亚
         "yanfei": "companion-9048",                                                                  // 烟绯
-        "yoimiya": "companion-9049",                                                                 // 宵宫
-        "thoma": "companion-9050",                                                                   // 托马
         "eula": "companion-9051",                                                                    // 优菈
-        "raiden_shogun": "companion-9052",                                                           // 雷电将军
+        "kaedehara_kazuha": "companion-9047",                                                        // 枫原万叶
+        "kamisato_ayaka": "companion-9002",                                                          // 神里绫华
         "sayu": "companion-9053",                                                                    // 早柚
-        "sangonomiya_kokomi": "companion-9054",                                                      // 珊瑚宫心海
-        "gorou": "companion-9055",                                                                   // 五郎
-        "kujou_sara": "companion-9056",                                                              // 九条裟罗
-        "arataki_itto": "companion-9057",                                                            // 荒泷一斗
-        "yae_miko": "companion-9058",                                                                // 八重神子
-        "shikanoin_heizou": "companion-9059",                                                        // 鹿野院平藏
-        "kirara": "companion-9061",                                                                  // 绮良良
+        "yoimiya": "companion-9049",                                                                 // 宵宫
         "aloy": "companion-9062",                                                                    // 埃洛伊
-        "shenhe": "companion-9063",                                                                  // 申鹤
+        "kujou_sara": "companion-9056",                                                              // 九条裟罗
+        "raiden_shogun": "companion-9052",                                                           // 雷电将军
+        "sangonomiya_kokomi": "companion-9054",                                                      // 珊瑚宫心海
+        "thoma": "companion-9050",                                                                   // 托马
+        "gorou": "companion-9055",                                                                   // 五郎
+        "arataki_itto": "companion-9057",                                                            // 荒泷一斗
         "yun_jin": "companion-9064",                                                                 // 云堇
+        "shenhe": "companion-9063",                                                                  // 申鹤
+        "yae_miko": "companion-9058",                                                                // 八重神子
         "kamisato_ayato": "companion-9066",                                                          // 神里绫人
+        "yelan": "companion-9008",                                                                   // 夜兰
+        "kuki_shinobu": "companion-9009",                                                            // 久岐忍
+        "shikanoin_heizou": "companion-9059",                                                        // 鹿野院平藏
         "collei": "companion-9067",                                                                  // 柯莱
-        "dori": "companion-9068",                                                                    // 多莉
         "tighnari": "companion-9069",                                                                // 提纳里
-        "nilou": "companion-9070",                                                                   // 妮露
-        "cyno": "companion-9071",                                                                    // 赛诺
+        "dori": "companion-9068",                                                                    // 多莉
         "candace": "companion-9072",                                                                 // 坎蒂丝
+        "cyno": "companion-9071",                                                                    // 赛诺
+        "nilou": "companion-9070",                                                                   // 妮露
         "nahida": "companion-9073",                                                                  // 纳西妲
         "layla": "companion-9074",                                                                   // 莱依拉
-        "companion_9075": "companion-9075",                                                          // #{REALNAME[ID(1)|HOSTONLY(true)]}
         "faruzan": "companion-9076",                                                                 // 珐露珊
+        "companion_9075": "companion-9075",                                                          // #{REALNAME[ID(1)|HOSTONLY(true)]}
         "yaoyao": "companion-9077",                                                                  // 瑶瑶
         "alhaitham": "companion-9078",                                                               // 艾尔海森
         "dehya": "companion-9079",                                                                   // 迪希雅
         "mika": "companion-9080",                                                                    // 米卡
         "kaveh": "companion-9081",                                                                   // 卡维
         "baizhu": "companion-9082",                                                                  // 白术
+        "kirara": "companion-9061",                                                                  // 绮良良
         "lynette": "companion-9083",                                                                 // 琳妮特
         "lyney": "companion-9084",                                                                   // 林尼
         "freminet": "companion-9085",                                                                // 菲米尼
-        "wriothesley": "companion-9086",                                                             // 莱欧斯利
         "neuvillette": "companion-9087",                                                             // 那维莱特
+        "wriothesley": "companion-9086",                                                             // 莱欧斯利
         "charlotte": "companion-9088",                                                               // 夏洛蒂
         "furina": "companion-9089",                                                                  // 芙宁娜
-        "chevreuse": "companion-9090",                                                               // 夏沃蕾
         "navia": "companion-9091",                                                                   // 娜维娅
+        "chevreuse": "companion-9090",                                                               // 夏沃蕾
         "gaming": "companion-9092",                                                                  // 嘉明
         "xianyun": "companion-9093",                                                                 // 闲云
         "chiori": "companion-9094",                                                                  // 千织
-        "sigewinne": "companion-9095",                                                               // 希格雯
         "arlecchino": "companion-9096",                                                              // 阿蕾奇诺
         "sethos": "companion-9097",                                                                  // 赛索斯
         "clorinde": "companion-9098",                                                                // 克洛琳德
+        "sigewinne": "companion-9095",                                                               // 希格雯
         "emilie": "companion-9099",                                                                  // 艾梅莉埃
         "kachina": "companion-9100",                                                                 // 卡齐娜
-        "kinich": "companion-9101",                                                                  // 基尼奇
         "mualani": "companion-9102",                                                                 // 玛拉妮
+        "kinich": "companion-9101",                                                                  // 基尼奇
         "xilonen": "companion-9103",                                                                 // 希诺宁
-        "chasca": "companion-9104",                                                                  // 恰斯卡
         "ororon": "companion-9105",                                                                  // 欧洛伦
-        "mavuika": "companion-9106",                                                                 // 玛薇卡
+        "chasca": "companion-9104",                                                                  // 恰斯卡
         "citlali": "companion-9107",                                                                 // 茜特菈莉
+        "mavuika": "companion-9106",                                                                 // 玛薇卡
         "lan_yan": "companion-9108",                                                                 // 蓝砚
         "yumemizuki_mizuki": "companion-9109",                                                       // 梦见月瑞希
         "iansan": "companion-9110",                                                                  // 伊安珊
         "varesa": "companion-9111",                                                                  // 瓦雷莎
-        "escoffier": "companion-9112",                                                               // 爱可菲
         "ifa": "companion-9113",                                                                     // 伊法
-        "skirk": "companion-9114",                                                                   // 丝柯克
+        "escoffier": "companion-9112",                                                               // 爱可菲
         "dahlia": "companion-9115",                                                                  // 塔利雅
+        "skirk": "companion-9114",                                                                   // 丝柯克
         "ineffa": "companion-9116",                                                                  // 伊涅芙
         "lauma": "companion-9119",                                                                   // 菈乌玛
-        "flins": "companion-9120",                                                                   // 菲林斯
         "aino": "companion-9121",                                                                    // 爱诺
+        "flins": "companion-9120",                                                                   // 菲林斯
         "nefer": "companion-9122",                                                                   // 奈芙尔
-        "durin": "companion-9123",                                                                   // 杜林
         "jahoda": "companion-9124",                                                                  // 雅珂达
+        "durin": "companion-9123",                                                                   // 杜林
+        "illuga": "companion-9127",                                                                  // 叶洛亚
         "columbina": "companion-9125",                                                               // 哥伦比娅
         "zibai": "companion-9126",                                                                   // 兹白
-        "illuga": "companion-9127",                                                                  // 叶洛亚
         "varka": "companion-9128",                                                                   // 法尔伽
-        "lohen": "companion-9129",                                                                   // 洛恩
         "linnea": "companion-9130",                                                                  // 莉奈娅
-        "nicole": "companion-9131",                                                                  // 尼可
         "prune": "companion-9132",                                                                   // 布伦妮
+        "nicole": "companion-9131",                                                                  // 尼可
+        "lohen": "companion-9129",                                                                   // 洛恩
         "sandrone": "companion-9133",                                                                // 桑多涅
-        "odette": "companion-9134",                                                                  // 奥黛塔
         "alyosha": "companion-9135",                                                                 // 阿罗夏
+        "odette": "companion-9134",                                                                  // 奥黛塔
         "vesna": "companion-9136",                                                                   // 薇斯纳
         "vodyanitsa": "companion-9137",                                                              // 沃雅妮莎
+        "companion-valeriy": "companion-9138",                                                       // 瓦列里
+        "companion-mitya": "companion-9139",                                                         // 米提亚
         "paimon": "companion-9900",                                                                  // 派蒙
         // #endregion companion
     },

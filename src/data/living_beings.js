@@ -1,4 +1,5 @@
-// 以下区段保留原始分类，便于维护；实际导出分类由源数据决定。
+// 目录仅决定收录；分类和显示顺序由生物志图鉴决定。
+// 以下区段和条目顺序与图鉴保持一致，便于维护。
 /** @type {import('./data').LivingBeingDirectory} */
 const data = {
     "enemy": [
@@ -31,10 +32,10 @@ const data = {
         "pyro_specter",                                                 // 火飘浮灵
         "hydro_specter",                                                // 水飘浮灵
         "anemo_specter",                                                // 风飘浮灵
-        "geo_specter",                                                  // 岩飘浮灵
         "electro_specter",                                              // 雷飘浮灵
         "dendro_specter",                                               // 草飘浮灵
         "cryo_specter",                                                 // 冰飘浮灵
+        "geo_specter",                                                  // 岩飘浮灵
         "tainted_watersplitting_phantasm",                              // 浊水粉碎幻灵
         "tainted_waterspouting_phantasm",                               // 浊水喷吐幻灵
         "hydro_tulpa",                                                  // 水形幻人
@@ -46,6 +47,7 @@ const data = {
         "icy_crystal_frostnight_scion",                                 // 凌晶·霜夜灵嗣
         "gilded_sunshard_frostnight_scion",                             // 金礞·霜夜灵嗣
         "frostnight_herra",                                             // 霜夜巡天灵主
+        "icebound_reflection",                                          // 冰结镜映体
         // #endregion enemy_elemental
 
         // #region enemy_hilichurl
@@ -54,8 +56,8 @@ const data = {
         "hilichurl_berserker",                                          // 冲锋丘丘人
         "wooden_shield_hilichurl_guard",                                // 木盾丘丘人
         "ice_shield_hilichurl_guard",                                   // 冰盾丘丘人
-        "hilichurl_shooter",                                            // 射手丘丘人
         "rock_shield_hilichurl_guard",                                  // 岩盾丘丘人
+        "hilichurl_shooter",                                            // 射手丘丘人
         "pyro_hilichurl_shooter",                                       // 火箭丘丘人
         "electro_hilichurl_shooter",                                    // 雷箭丘丘人
         "cryo_hilichurl_shooter",                                       // 冰箭丘丘人
@@ -77,8 +79,8 @@ const data = {
         "dendro_samachurl",                                             // 草丘丘萨满
         "cryo_samachurl",                                               // 冰丘丘萨满
         "geo_samachurl",                                                // 岩丘丘萨满
-        "anemo_hilichurl_rogue",                                        // 丘丘风行游侠
         "hydro_hilichurl_rogue",                                        // 丘丘水行游侠
+        "anemo_hilichurl_rogue",                                        // 丘丘风行游侠
         // #endregion enemy_hilichurl
 
         // #region enemy_abyss
@@ -329,6 +331,31 @@ const data = {
         "radiant_glacial_wolf",                                         // 蕴光凛狼
         "radiant_moonfly",                                              // 蕴光月幻蝶
         "radiant_moongecko",                                            // 蕴光月守宫
+        "volkodlak_raider",                                             // 兽怪捷掠者
+        "volkodlak_sharpshooter",                                       // 兽怪瞄击者
+        "volkodlak_lobber",                                             // 兽怪投掷者
+        "volkodlak_basher",                                             // 兽怪敲打者
+        "leomastiff_guard",                                             // 狮獒护卫
+        "longeared_striker",                                            // 长耳强袭者
+        "channel_contact",                                              // 渠道联络人
+        "fanged_zealot",                                                // 牙兽狂徒
+        "voywolf_hunter",                                               // 嗥狼追猎者
+        "wavebinder",                                                   // 浪涛锚定者
+        "glaciomancer",                                                 // 凝冰秘法师
+        "glacial_warden",                                               // 凝冰戍卫
+        "guardian_blade_of_drifting_snow",                              // 游雪的护刃
+        "winged_halberdknight",                                         // 持戟羽骑士
+        "winged_soarer_knight",                                         // 舞空羽骑士
+        "juvenile_tree_segment",                                        // 幼嫩的分节树
+        "rugged_elder_leshy",                                           // 苍遒的木灵长
+        "immortal_construct",                                           // 不灭衍生造物
+        "chimeric_armored_beast",                                       // 嵌合鍪甲兽
+        "chimeric_burrowbeast",                                         // 嵌合梭地兽
+        "chimeric_winged_elephant",                                     // 嵌合翼象兽
+        "chimeric_horned_bear",                                         // 嵌合角熊
+        "chimeric_winged_lion",                                         // 嵌合翼骏狮
+        "chimeric_crocohoof",                                           // 嵌合鳄蹄兽
+        "chimeric_skorp",                                               // 嵌合蝎尾怪
         // #endregion enemy_others
 
         // #region enemy_boss
@@ -394,6 +421,8 @@ const data = {
         "flowfire_bird",                                                // 浮燃鸟
         "dualblaze_longplume_ibis",                                     // 双辉长翎鹮
         "puffin",                                                       // 海崖鹦
+        "nochhornowl",                                                  // 夜角鸮
+        "redbellied_plover",                                            // 赤腹兰鸻
         // #endregion animal_bird
 
         // #region animal_beast
@@ -417,6 +446,7 @@ const data = {
         "lady_poodle",                                                  // 淑女犬
         "guard_poodle",                                                 // 卫兵犬
         "gentleman_poodle",                                             // 绅士犬
+        "morozhound",                                                   // 雪地犬
         "sapphire",                                                     // 蓝宝石
         "jadeeyed_cat",                                                 // 翠目猫
         "gray_snow_cat",                                                // 灰雪猫
@@ -439,9 +469,11 @@ const data = {
         "flying_serpent",                                               // 飞蛇
         "desert_sumpter_beast",                                         // 骆骆驮兽
         "shaggy_sumpter_beast",                                         // 牦牦驮兽
+        "white_sumpter_beast",                                          // 白驮兽
         "tent_tortoise",                                                // 玳龟
         "jadestone_turtle",                                             // 玉璜龟
         "ancient_glazeback_turtle",                                     // 琉背古彩龟
+        "shaleshell",                                                   // 页岩龟
         "leisurely_otter",                                              // 悠悠海獭
         "flufffleece_goat",                                             // 柔柔羊
         "cacaua_goat",                                                  // 苦苦羊
@@ -453,9 +485,14 @@ const data = {
         "longnecked_rhino",                                             // 长颈角犀
         "flying_squirrel",                                              // 飞鼯
         "chic_badger",                                                  // 帔髦獾
+        "fuzzbadger",                                                   // 茸茸獾
         "rimehorn_deer",                                                // 凛角鹿
+        "severelk",                                                     // 雪驼鹿
         "blunthorn_rhino",                                              // 钝角犀
         "palefurred_wolf",                                              // 苍绒狼
+        "polyarbear",                                                   // 极地熊
+        "fluffahog",                                                    // 软猬兽
+        "tiny_ironquill",                                               // 小小硬猬兽
         // #endregion animal_beast
 
         // #region animal_fish
@@ -515,6 +552,12 @@ const data = {
         "neon_mauler_shark",                                            // 虹光凶凶鲨
         "azuregaze_crystaleye",                                         // 蓝昼明眼鱼
         "nightgaze_crystaleye",                                         // 夜色明眼鱼
+        "charcoal_snowfin",                                             // 炭灰雪圆鳍
+        "cream_snowfin",                                                // 奶油雪圆鳍
+        "moonlight_snowfin",                                            // 月光雪圆鳍
+        "ruby_starbloom_fish",                                          // 赤甜星花鱼
+        "frostpetal_starbloom_fish",                                    // 青仙星花鱼
+        "iridescent_starbloom_fish",                                    // 虹晶星花鱼
         // #endregion animal_fish
 
         // #region animal_others
@@ -555,6 +598,8 @@ const data = {
         "phlogiston_aphid",                                             // 燃素蜜虫
         "moonglow_firefly",                                             // 月萤虫
         "crystal_beetle",                                               // 固晶甲虫
+        "ledobug",                                                      // 冰魄虫
+        "kristall_bug",                                                 // 晶矿虫
         "atapetra_conch",                                               // 古石螺
         "rock_crab",                                                    // 岩居蟹
         // #endregion animal_others

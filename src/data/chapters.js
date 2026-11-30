@@ -143,6 +143,30 @@ const data = {
         "of_myriad_paths_flux_and_dissolution": [
             "of_myriad_paths_flux_and_dissolution",                             // 空月之歌 第十幕 | 道成千壑，因果异灭
         ],
+
+        // @version 7.0
+        "everwinter_without_mercy": [
+            "everwinter_without_mercy",                                         // 第七章 第一幕 | 无神怜爱的雪国
+        ],
+        "wraiths_nocturne": [
+            "wraiths_nocturne",                                                 // 第七章 第二幕 | 死魂灵的夜曲
+        ],
+
+        // @version 7.1
+        "white_night_like_a_dream_upon_waking": [
+            "white_night_like_a_dream_upon_waking",                             // 第七章 第三幕 | 白夜似梦初醒
+        ],
+        "a_rekviem_for_the_underworld": [
+            "a_rekviem_for_the_underworld",                                     // 第七章 第四幕 | 往冥府的安魂歌
+        ],
+
+        // @version 7.2
+        "hour_of_ruin": [
+            "hour_of_ruin",                                                     // 第七章 第五幕 | 坏灭肇始之时
+        ],
+        "a_yesterday_sent_from_beyond": [
+            "a_yesterday_sent_from_beyond",                                     // 第七章 第六幕 | 寄自彼岸的昨日
+        ],
     },
     "story_quests": {
         "lepus_chapter": [
@@ -627,6 +651,15 @@ const data = {
             "those_we_have_lost",                                               // 映夏！归乡？千灵节！ 第二幕 | 那些我们所失去的
             "those_we_have_kept",                                               // 映夏！归乡？千灵节！ 第三幕 | 那些我们所留驻的
         ],
+
+        // @version 7.1
+        "silverwing_in_pursuit_of_the_moon": [
+            "another_auspicious_moonlit_night_rolls_around",                    // 又是一年明月夜
+            "as_one_might_stride_betwixt_the_clouds",                           // 银翎溯月，玄鸟结璘·其一 | 若有人兮云之际，舞袂翩兮扬玉霓
+            "on_white_wings_pierce_through_cloud_and_fog",                      // 银翎溯月，玄鸟结璘·其二 | 乘白凤兮翦雾縠，揽龙鹰兮结血珠
+            "having_met_you_my_heart_is_gladdened",                             // 银翎溯月，玄鸟结璘·其三 | 既见君兮予所欢，愿随风兮鸣银鸾
+            "next_years_moon_just_as_bright",                                   // 来年今日月亦明
+        ],
     },
     "world_quests": {
         "ritou_travel_permit": [
@@ -828,6 +861,42 @@ const data = {
             "pioneers",                                                         // 望月·第一幕 | 先驱
             "visitors_from_the_stars",                                          // 望月·第二幕 | 天外来客
             "project_moongazer",                                                // 望月·第三幕 | 望月者计划
+        ],
+
+        // @version 7.0
+        "variations_on_belyi_and_chernyi": [
+            "variations_on_belyi_and_chernyi",                                  // 白与黑的变奏舞
+        ],
+        "her_palace_collapses_into_the_blizzard": [
+            "hesperides_of_love_and_hate",                                      // 爱憎的赫斯珀利德斯
+            "in_the_dwelling_of_life",                                           // 在生命的寓所
+            "on_one_side_a_palace_on_the_other_a_tomb",                          // 一边是宫殿一边是陵阙
+            "her_palace_collapses_into_the_blizzard",                            // 她的宫殿正坍塌向风雪
+        ],
+        "mean_streets_of_the_despicable": [
+            "mean_streets_of_the_despicable",                                     // 卑劣者的穷街陋巷
+        ],
+
+        // @version 7.1
+        "upstream_variations": [
+            "upstream_variations",                                              // 溯流的变奏曲
+        ],
+        "the_anomaly": [
+            "the_anomaly",                                                      // 异象
+        ],
+        "food_street_must_be_saved": [
+            "food_street_must_be_saved",                                        // 为了拯救美食街！
+        ],
+        "swords_and_secrets": [
+            "swords_and_secrets",                                               // 风仙亦是仙，古剑通幽玄！
+        ],
+
+        // @version 7.2
+        "an_ancient_song_of_flowing_crystal_and_stone_chests": [
+            "the_crystal_city_in_the_gorges_depths",                            // 晶流与石箱的古歌谣 第一章 | 长峡深处的晶石城
+            "first_let_the_earth_open_its_maw",                                 // 晶流与石箱的古歌谣 第二章 | 先使大地张开裂口
+            "ancient_streets_where_sorrows_linger",                             // 晶流与石箱的古歌谣 第三章 | 遗留悲响的旧街
+            "a_mirror_that_reflects_the_foe",                                   // 晶流与石箱的古歌谣 终章 | 映向仇雠的镜影
         ],
     },
 };

@@ -1,3 +1,5 @@
+// 本目录只决定收录，不决定书籍系列及卷册的展示顺序；展示按源图鉴排序和系列关联生成。
+// 更新工具按相同显示顺序插入新增卷册，不依赖本文件的位置来决定展示顺序。
 /** @type {import('./data').NameList} */
 const data = [
     "teyvat_travel_guide_mondstadt",                                             // 提瓦特游览指南·蒙德篇
@@ -22,11 +24,14 @@ const data = [
     "diary_of_roald_the_adventurer_qingyun_peak_jueyun_karst",                   // 冒险家罗尔德的日志·绝云间·庆云顶
     "diary_of_roald_the_adventurer_qingxu_pool",                                 // 冒险家罗尔德的日志·青墟浦
     "diary_of_roald_the_adventurer_dragonspine",                                 // 冒险家罗尔德的日志·龙脊雪山
+    "diary_of_roald_the_adventurer_ritou",                                       // 冒险家罗尔德的日志·离岛
+    "diary_of_roald_the_adventurer_tsurumi_island",                              // 冒险家罗尔德的日志·鹤观
     "letter_for_dongdong",                                                       // 给东东的信
     "someones_diary_i_yaoguang_shoal",                                           // 谁人的日志·其一·瑶光滩
     "someones_diary_ii_guili_plains",                                            // 谁人的日志·其二·归离原
     "someones_diary_iii_jueyun_karst",                                           // 谁人的日志·其三·绝云间
     "someones_diary_iv_liyue_harbor",                                            // 谁人的日志·其四·璃月港
+    "someones_diary_v_jinren_island",                                            // 谁人的日志·其五·刃连岛
     "records_of_jueyun_stone_beasts",                                            // 绝云记闻·石兽
     "records_of_jueyun_palace_beneath_the_sea",                                  // 绝云记闻·海神宫
     "records_of_jueyun_wuwang",                                                  // 绝云记闻·无妄
@@ -73,12 +78,11 @@ const data = [
     "string_of_pearls_iii",                                                      // 连心珠·卷三
     "string_of_pearls_iv",                                                       // 连心珠·卷四
     "string_of_pearls_v",                                                        // 连心珠·卷五
+    "string_of_pearls_ii-01",                                                    // 连心珠·卷二
+    "string_of_pearls_iii-01",                                                   // 连心珠·卷三
     "the_saga_of_hamavaran_preface",                                             // 哈玛瓦兰战记·前言
     "the_saga_of_hamavaran_i",                                                   // 哈玛瓦兰战记·一
     "the_saga_of_hamavaran_ii",                                                  // 哈玛瓦兰战记·二
-    "diary_of_roald_the_adventurer_ritou",                                       // 冒险家罗尔德的日志·离岛
-    "someones_diary_v_jinren_island",                                            // 谁人的日志·其五·刃连岛
-    "diary_of_roald_the_adventurer_tsurumi_island",                              // 冒险家罗尔德的日志·鹤观
     "treasured_tales_of_the_chouken_shinkageuchi_i",                             // 珍说澄研真影打·卷一
     "the_serpent_and_drakes_of_tokoyokoku",                                      // 常世国龙蛇传
     "before_sun_and_moon",                                                       // 日月前事
@@ -134,6 +138,11 @@ const data = [
     "moongazers_engraving_ii",                                                   // 望月者的摹刻·卷二
     "general_history_of_snezhnaya_i",                                            // 至冬国通史·卷一
     "general_history_of_snezhnaya_ii",                                           // 至冬国通史·卷二
+    "general_history_of_snezhnaya_supplement_i",                                 // 至冬国通史补编·卷一
+    "general_history_of_snezhnaya_supplement_ii",                                // 至冬国通史补编·卷二
+    "general_history_of_snezhnaya_supplement_iii",                               // 至冬国通史补编·卷三
+    "belyi_and_chernyi",                                                         // 白与黑
+    "heart_of_the_abyssal_beast",                                                // 渊兽之心
     "veras_melancholy_i",                                                        // 少女薇拉的忧郁·卷一
     "veras_melancholy_ii",                                                       // 少女薇拉的忧郁·卷二
     "veras_melancholy_iii",                                                      // 少女薇拉的忧郁·卷三
@@ -196,6 +205,8 @@ const data = [
     "the_pale_princess_and_the_six_pygmies_vii",                                 // 白之公主与六侏儒·卷七
     "legend_of_the_lone_sword_i",                                                // 荒山孤剑录·一
     "legend_of_the_lone_sword_ii",                                               // 荒山孤剑录·二
+    "legend_of_the_lone_sword_iii",                                              // 荒山孤剑录·三
+    "legend_of_the_lone_sword_iv",                                               // 荒山孤剑录·四
     "travelers_notes",                                                           // 旅行者的笔记
     "travelers_notes-01",                                                        // 旅行者的笔记
     "travelers_notes-02",                                                        // 旅行者的笔记
@@ -204,10 +215,6 @@ const data = [
     "legend_of_the_geo_archon_the_groundbreaker",                                // 岩神传说：开拓之神
     "legend_of_the_geo_archon_god_of_wealth",                                    // 岩神传说：财神
     "legend_of_the_geo_archon_god_of_history",                                   // 岩神传说：历史之神
-    "string_of_pearls_ii-01",                                                    // 连心珠·卷二
-    "string_of_pearls_iii-01",                                                   // 连心珠·卷三
-    "legend_of_the_lone_sword_iii",                                              // 荒山孤剑录·三
-    "legend_of_the_lone_sword_iv",                                               // 荒山孤剑录·四
     "toki_alley_tales_prologue",                                                 // 鹮巷物语·序
     "toki_alley_tales_i",                                                        // 鹮巷物语·一
     "toki_alley_tales_ii",                                                       // 鹮巷物语·二

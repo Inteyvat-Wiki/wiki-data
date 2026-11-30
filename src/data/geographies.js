@@ -246,6 +246,36 @@ const data = {
         "hall_of_resounding_valor",                                     // 战歌回荡的厅堂
         "wonderland_in_the_rabbit_hole",                                // 兔子洞里的仙境
         // #endregion viewpoint:nod-krai
+
+        // #region viewpoint:snezhnaya
+        "a_city_forged_of_towering_kristall",                           // 耸立晶石所铸的城市
+        "a_peak_thrust_skyward_like_a_wing",                            // 如翼挥向天空之峰
+        "an_emerald_amid_the_pale_snowland",                            // 苍白雪原上的碧玉
+        "chasm_ascent_junction",                                        // 峡间升降的枢纽
+        "city_of_the_ancient_kristallblight",                           // 古老晶灾之城
+        "hollow_of_scaled_kristall",                                    // 晶如鳞石的空窟
+        "palace_of_deathly_reflections",                                // 镜映死相之宫
+        "sanctum_once_lit_by_the_kristall_tree",                        // 晶树一度映照的净土
+        "the_harbor_that_never_freezes",                                // 永不冻结之港
+        "where_ice_picks_clink",                                        // 冰镐叮当作响之处
+        "where_kristall_roots_run_deep",                                // 晶石如林生长之地
+        "a_lonely_mansion_against_the_whiteout",                        // 风雪山中之馆
+        "borderlands_town",                                             // 连接边地的小镇
+        "cavern_of_melodic_tides",                                      // 潮汐如歌的洞窟
+        "central_railway_hub",                                          // 铁路汇集的中枢
+        "citadel_of_fools",                                             // 愚人们的卫城
+        "everburning_hearth_core",                                      // 永恒燃烧的炉心
+        "faes_hidden_settlement",                                       // 小妖精们的聚落
+        "fiery_plumage_valley",                                         // 叶如火羽的山谷
+        "glacial_palace_of_the_polestar",                               // 极星的冰雪之宫
+        "prime_ice_excavation_site",                                    // 臻冰发掘所
+        "snowentombed_crownlands",                                      // 雪葬王冕之地
+        "where_dancers_and_singers_weave_their_dreams",                 // 舞者与歌者织梦之地
+        "where_frost_entombs_all_sorrows",                              // 将悲哀冰封之处
+        "where_slope_meets_captured_lightning",                         // 远雷如冰凝结的山麓
+        "where_the_first_dawn_breaks",                                  // 曙光重新升起之处
+        "where_warriors_sing_the_sea_shanties",                         // 唱响渔歌的勇士乡
+        // #endregion viewpoint:snezhnaya
     ],
     "dungeon": [
         // #region dungeon:others
@@ -342,6 +372,12 @@ const data = {
         "moonchilds_treasures",                                         // 月童的库藏
         "false_moon_institute",                                         // 赝月的研究所
         // #endregion dungeon:nod-krai
+
+        // #region dungeon:snezhnaya
+        "inverted_glacier",                                             // 逆悬的冰河
+        "relics_of_the_fallen_grace",                                   // 荒坠的圣迹
+        "scars_of_cursed_obsession",                                    // 妄念的创痕
+        // #endregion dungeon:snezhnaya
     ],
 };
 
