@@ -37,6 +37,11 @@
         "player": "玩家",
         "scene": "场景",
         "homeworld_new_talk": "新话题状态",
+        "open_state": "功能开放状态",
+        "step_state": "任务步骤状态",
+        "gadget_state": "机关状态",
+        "event_item_submit_state": "活动物品提交状态",
+        "event_item_lock_state": "活动物品锁定状态",
         "event": "事件",
         "vehicle": "载具",
         "activity": "活动",
@@ -77,6 +82,7 @@
     },
     "ingame": {
         "chapter_name": {
+            "her_palace_collapses_into_the_blizzard": "她的宫殿正坍塌向风雪",
             "muskets_and_roses": "蔷薇与铳枪",
             "homeward_he_who_caught_the_wind": "捕风的归客",
             "questioning_melusine_and_answering_machine": "问题美露莘与答案机器人",

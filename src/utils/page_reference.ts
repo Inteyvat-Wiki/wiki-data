@@ -9,6 +9,8 @@ import npc_list from '~/data/npcs';
 import task_list from '~/data/tasks';
 import quest_item_list from '~/data/quest_items';
 import book_list from '~/data/books';
+import outfit_list from '~/data/outfits';
+import { parse_source_alias, type SourceAliasKind } from './source_alias';
 
 const source_pages = new Map<string, Map<number, string[]>>();
 
@@ -21,18 +23,26 @@ export function source_page_ids(category: string): Map<number, string[]> {
         const ids = result.get(source_id) || [];
         if (!ids.includes(id)) result.set(source_id, [...ids, id]);
     };
-    const walk = (value: unknown) => {
+    const walk = (value: unknown, kind: SourceAliasKind) => {
         if (!value || typeof value !== 'object') return;
         for (const [id, alias] of Object.entries(value)) {
             if (typeof alias === 'string') {
-                const source_id = alias.match(/^(?:Quest|QuestItem|Book)\s+(\d+)$/)?.[1];
-                if (source_id) add(Number(source_id), id);
-            } else walk(alias);
+                const source = parse_source_alias(alias);
+                if (source?.kind === kind) add(source.id, id);
+            } else walk(alias, kind);
         }
     };
-    if (category === 'task') walk(task_list);
-    else if (category === 'quest_item') walk(quest_item_list);
-    else if (category === 'book') walk(book_list);
+    if (category === 'task') walk(task_list, 'Quest');
+    else if (category === 'quest_item') walk(quest_item_list, 'QuestItem');
+    else if (category === 'book') walk(book_list, 'Book');
+    else if (category === 'outfit') {
+        // External outfit references use AvatarCostume IDs, not the independent
+        // weapon-skin or glider ID namespaces sharing this Wiki category.
+        for (const [id, value] of Object.entries(outfit_list.character)) {
+            if (typeof value === 'number') add(value, id);
+            else for (const [item, source_id] of Object.entries(value)) add(source_id, item);
+        }
+    }
     else if (category === 'npc') {
         for (const [id, alias] of Object.entries(npc_list)) add(NpcData.get_npc(alias, 'zh_hans').id, id);
     } else if (category === 'character') {

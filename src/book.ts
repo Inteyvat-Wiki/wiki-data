@@ -90,11 +90,10 @@ export function get_book_groups(books: BookSource[] = book_list.map((filename: s
     return groups;
 }
 
-const page_entries = grouped_entries(get_book_groups().map(({ id, items }) => ({
-    id, items, grouped: true,
-})));
-
 export function get_book_list(lang: Lang): BookPages {
+    const page_entries = grouped_entries(get_book_groups().map(({ id, items }) => ({
+        id, items, grouped: true,
+    })));
     return page_entries.map(entry => {
         const id = entry.items.at(-1)!;
         const book_data = BookData.get_book(id, lang);

@@ -1,4 +1,5 @@
 
+import { furnitureRoles } from './furniture_roles';
 import type { Character, Weapon, MapRecord } from '@inteyvat-wiki/genshin-db';
 import type { MapCatalogueKind, MapRegion } from '@inteyvat-wiki/wiki-contracts/map';
 import { map_area_polygon } from './map_areas';
@@ -163,7 +164,7 @@ const map_catalogue_fields: Record<string, string[]> = {
         'asset_name', 'root_name', 'area_ids', 'scene_id', 'group_id', 'layer_id', 'floor_id', 'display_geometry', 'image_file', 'image_sha256', 'image_width', 'image_height', 'render_order', 'area_variants', 'limit_region_id', 'mask', 'rim', 'shader_profile', 'parts'],
     boundary_geometry: ['polygons', 'active_reference'],
     layer_region: ['group_id', 'layer_id', 'scene_id', 'shapes', 'polygons', 'footprints', 'bounds_validation'],
-    viewpoint: ['viewpoint_id', 'scene_id', 'world_area_id', 'group_id', 'config_id', 'gadget_id', 'image_name', 'show_only_unlocked', 'disused'],
+    viewpoint: ['viewpoint_id', 'scene_id', 'world_area_id', 'group_id', 'config_id', 'gadget_id', 'image_name', 'show_only_unlocked', 'disused', 'position'],
     npc_instance: ['npc_id', 'instance_id', 'scene_id', 'position', 'rotation', 'group_id', 'room_id', 'suite_ids', 'conditions', 'condition_logic', 'hide_name', 'invisible'],
     ability_map: ['ability_name', 'variant', 'source_path', 'modifier', 'prefab_name', 'activation', 'operation', 'parameters'],
     map_trigger: ['source_kind', 'operation', 'scene_tag_id', 'source_path', 'quest_id', 'is_add', 'dialogue_id', 'parameters', 'state_id', 'gadget_id', 'level_tag_id', 'slots'],
@@ -284,8 +285,11 @@ function convert_limit_outline(record: MapRecord): MapRegion {
 
 /** Check source evolution even for omitted metadata; only explicitly constructed fields can leave this boundary. */
 function convert_map_record_source(record: MapRecord): ConvertedMapRecord {
-    const source = map_source_object(record, ['schema', 'id', 'kind', 'name', 'description', 'texts', 'relations', 'data', 'source', 'diagnostics', 'version'], 'map record');
+    const source = map_source_object(record, ['schema', 'id', 'kind', 'name', 'description', 'texts', 'relations', 'data', 'source', 'diagnostics',
+        'version', 'introducedVersion', 'updatedVersion'], 'map record');
     if (source.schema !== 1) throw new Error(`Unsupported map source schema: ${source.schema}`);
+    for (const field of ['introducedVersion', 'updatedVersion'])
+        if (source[field] != null && typeof source[field] !== 'string') throw new Error(`Invalid map record version: ${field}`);
     const provenance = map_source_object(source.source, ['file', 'id', 'hashes', 'fields'], 'map provenance');
     map_source_string(provenance.id); map_source_string(provenance.file);
     map_source_list(provenance.hashes).forEach(map_source_string); map_source_list(provenance.fields).forEach(map_source_string);
@@ -391,7 +395,7 @@ function convert_map_record_source(record: MapRecord): ConvertedMapRecord {
             if (data.mask) { const mask = data.mask as Record<string, unknown>; map_source_number(mask.image_width); map_source_number(mask.image_height); }
             if (data.rim) map_source_list((data.rim as Record<string, unknown>).triangles);
             break;
-        case 'viewpoint': boolean('show_only_unlocked', 'disused'); break;
+        case 'viewpoint': boolean('show_only_unlocked', 'disused'); position(); break;
         case 'npc_instance':
             numeric('npc_id'); boolean('hide_name', 'invisible'); position();
             if (data.conditions) for (const group of map_source_list(data.conditions)) for (const value of map_source_list(group)) {
@@ -470,6 +474,15 @@ function convert_boundary_parts(record: MapRecord) {
 }
 
 export const ConvertRaw = {
+    get_subtitle_event: (key: string) => mapped_key({ start: 'start', finish: 'finish', failed: 'failed' }, key, 'subtitle event'),
+    get_subtitle_role: (key: string) => mapped_key({ npc: 'npc', text: 'text', black_screen: 'black_screen' }, key, 'subtitle role'),
+    get_subtitle_scope: (key: string) => mapped_key({ quest: 'quest', npc: 'npc' }, key, 'subtitle scope'),
+    get_subtitle_action: (key: string) => mapped_key({
+        create: 'create', trigger: 'trigger', clear_task: 'clear_task', clear_npc: 'clear_npc',
+    }, key, 'subtitle action'),
+    get_subtitle_callback_kind: (key: string) => mapped_key({
+        delay: 'delay', safe_call: 'safe_call', narration_finish: 'narration_finish',
+    }, key, 'subtitle callback kind'),
     get_map_boundary_parts: convert_boundary_parts,
     get_map_limit_outline: convert_limit_outline,
     get_map_record: convert_map_record_source,
@@ -505,12 +518,7 @@ export const ConvertRaw = {
         WEAPON_SWORD_ONE_HAND: 'sword', WEAPON_CLAYMORE: 'claymore', WEAPON_POLE: 'polearm',
         WEAPON_BOW: 'bow', WEAPON_CATALYST: 'catalyst',
     }, key, 'outfit weapon type'),
-    get_furniture_role: (key: string) => mapped_key({
-        '': 'entry', NPC: 'character', Paimon: 'character', VirtualFurnitrue: 'virtual', FurnitureSuite: 'suite_placeholder',
-        BlockDependent: 'entry', Apartment: 'entry', FarmField: 'entry', TeleportPoint: 'entry', Fishpond: 'entry',
-        Fish: 'entry', LavaFish: 'entry', CustomBaseFurnitrue: 'entry', CustomNodeFurnitrue: 'entry', GroupFurnitrue: 'entry',
-        CoopPictureFrame: 'entry', ChangeBgmFurniture: 'entry', ServerGadget: 'entry', Fishtank: 'entry', LavaFishpond: 'entry',
-    }, key, 'furniture role'),
+    get_furniture_role: (key: string) => mapped_key(furnitureRoles, key, 'furniture role'),
     get_tutorial_category: (key: string): TutorialCategory => mapped_key({
         CODEX_ELEMENT: 'element', CODEX_ENEMY: 'enemy', CODEX_SYSTEM: 'system', CODEX_ADVENTURE: 'adventure',
         TUTORIAL_ACTIVITY: 'activity', TUTORIAL_OTHER: 'other',
@@ -717,8 +725,8 @@ export const ConvertRaw = {
     },
 
     get_element: (element: Character['elementType']): ElementType | undefined => {
-
-        const element_map: Partial<Record<Character['elementType'], ElementType>> = {
+        if (element === 'ELEMENT_NONE') return undefined;
+        const element_map = {
             'ELEMENT_ANEMO': 'anemo',
             'ELEMENT_CRYO': 'cryo',
             'ELEMENT_DENDRO': 'dendro',
@@ -726,9 +734,19 @@ export const ConvertRaw = {
             'ELEMENT_GEO': 'geo',
             'ELEMENT_HYDRO': 'hydro',
             'ELEMENT_PYRO': 'pyro',
-        }
+        } as const satisfies Record<Exclude<Character['elementType'], 'ELEMENT_NONE'>, ElementType>;
+        return mapped_key(element_map, element, 'character element');
+    },
 
-        return element_map[element];
+    get_character_element: (element: Character['elementType'], catalogue_key: string): ElementType => {
+        const value = ConvertRaw.get_element(element);
+        if (value) return value;
+        // Element-less source records have separate, manually maintained variant
+        // pages. Validate that explicit suffix; never turn an unknown source enum
+        // or an arbitrary character name into a plausible Wiki element.
+        return mapped_key({anemo: 'anemo', cryo: 'cryo', dendro: 'dendro', electro: 'electro',
+            geo: 'geo', hydro: 'hydro', pyro: 'pyro'} as const,
+        catalogue_key.slice(catalogue_key.lastIndexOf('_') + 1), 'character element variant');
     },
 
     get_weapon_type: (weapon: Weapon['weaponType']): WeaponType => {
@@ -741,7 +759,7 @@ export const ConvertRaw = {
             'WEAPON_SWORD_ONE_HAND': 'sword',
         } as const satisfies Record<Weapon['weaponType'], WeaponType>;
 
-        return weapon_map[weapon];
+        return mapped_key(weapon_map, weapon, 'weapon type');
     },
 
     is_precent_stat_type: (stat: Character['substatType']) => {

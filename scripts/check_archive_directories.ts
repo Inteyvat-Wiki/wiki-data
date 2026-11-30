@@ -41,7 +41,7 @@ for (const category of Object.keys(archive_directories) as DirectoryCategory[]) 
         }
         for (const id of [1022,1330,2575,2773,2855,2856]) assert(directory_id('misc', `tutorial-${id}`), 'shared formal tutorials and quest materials must stay');
     }
-    const excluded = category === 'misc' ? new Set() : get_archive_excluded_ids(category,source);
+    const excluded = category === 'misc' ? new Set() : get_archive_excluded_ids(category, source, new Set(entries.map(entry => entry.source_id)));
     assert(entries.every(entry => source.some((record:any) => record.id === entry.source_id) && !excluded.has(entry.source_id)));
     const aliases = JSON.parse(fs.readFileSync(`${input}/common/${category}/source_ids.json`,'utf8'));
     assert.deepEqual(aliases,Object.fromEntries(entries.map(entry=>[entry.source_id,entry.id])));

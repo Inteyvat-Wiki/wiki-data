@@ -5,6 +5,7 @@ import { ConvertRaw } from "~/utils/convert_raw";
 import { Lang, t } from "~/utils/i18n";
 import { Character, CharacterPages } from "~/types/character";
 import character_list from "~/data/characters";
+import { character_parameter_text } from '~/utils/character_text';
 
 const character_ascension_list: { min: number; max: number; step: number }[] = [
     { min: 1, max: 20, step: 1 },
@@ -72,6 +73,12 @@ export function get_character(name: string, lang: Lang): Character {
             if (!skill) {
                 continue;
             }
+            if (typeof skill.name !== 'string' || typeof skill.descriptionRaw !== 'string') {
+                throw new Error(`Incomplete talent ${skill.id} for ${name}/${lang}; rebuild the upstream snapshot`);
+            }
+            // Source-only movement skills may have no text in this language.
+            // Their IDs/parameters remain upstream; there is no readable card to publish.
+            if (!skill.name && !skill.descriptionRaw) continue;
 
             res.push({
                 id: skill.id,
@@ -174,7 +181,8 @@ export function get_character(name: string, lang: Lang): Character {
                 title: voiceover.title,
                 type: 'dialog',
                 content: voiceover.description,
-                tips: voiceover.hasUnlockConditions ? voiceover.unlockConditions.map(condition => condition.unlockText) : [],
+                tips: voiceover.hasUnlockConditions ? voiceover.unlockConditions.flatMap(condition =>
+                    typeof condition.unlockText === 'string' && condition.unlockText ? [condition.unlockText] : []) : [],
             });
         }
         for (let voiceover of voiceovers_data.actionLines) {
@@ -182,7 +190,8 @@ export function get_character(name: string, lang: Lang): Character {
                 title: voiceover.title,
                 type: 'action',
                 content: voiceover.description,
-                tips: voiceover.hasUnlockConditions ? voiceover.unlockConditions.map(condition => condition.unlockText) : [],
+                tips: voiceover.hasUnlockConditions ? voiceover.unlockConditions.flatMap(condition =>
+                    typeof condition.unlockText === 'string' && condition.unlockText ? [condition.unlockText] : []) : [],
             });
         }
 
@@ -193,8 +202,8 @@ export function get_character(name: string, lang: Lang): Character {
         name: character_data.name,
         icon: ConvertRaw.get_images_url(character_data.images.filename_icon, `character/${name}/${name}_icon`),
         splash: ConvertRaw.get_images_url(character_data.images.filename_gachaSplash, `character/${name}/${name}_splash`),
-        element: ConvertRaw.get_element(character_data.elementType) || name.slice(name.lastIndexOf('_') + 1) as any,
-        weapon: ConvertRaw.get_weapon_type(character_data.weaponType) as any,
+        element: ConvertRaw.get_character_element(character_data.elementType, name),
+        weapon: ConvertRaw.get_weapon_type(character_data.weaponType),
         star: character_data.rarity,
         info: [
             {
@@ -215,21 +224,28 @@ export function get_character(name: string, lang: Lang): Character {
         voiceovers: get_character_voiceovers(),
         images: [],
     }
+    const text = character_parameter_text(res);
+    for (const section of [res.info, res.skills, res.talents, res.constellations, res.link_description, res.images])
+        for (const entry of section) if (entry.description) entry.description = text(entry.description);
+    for (const entry of [...res.stories, ...res.voiceovers]) {
+        entry.content = text(entry.content);
+        entry.tips = entry.tips.map(text);
+    }
     return res;
 }
 
 export function get_character_list(lang: Lang): CharacterPages {
     const res: CharacterPages = [];
 
-    for (let name of character_list) {
+    for (const name of [...character_list].reverse()) {
         const character_data = CharacterData.get_character(name, lang);
         if (character_data) {
             res.push(create_page({
                 id: name,
                 name: character_data.name,
                 icon: ConvertRaw.get_images_url(character_data.images.filename_icon, `character/${name}/${name}_icon`),
-                element: ConvertRaw.get_element(character_data.elementType) || name.slice(name.lastIndexOf('_') + 1) as any,
-                weapon: ConvertRaw.get_weapon_type(character_data.weaponType) as any,
+                element: ConvertRaw.get_character_element(character_data.elementType, name),
+                weapon: ConvertRaw.get_weapon_type(character_data.weaponType),
                 star: character_data.rarity,
             }));
         }

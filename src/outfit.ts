@@ -6,7 +6,9 @@ import type { Lang } from './utils/i18n';
 import { OutfitData, type OutfitSourceRecord } from './utils/data';
 import { ConvertRaw } from './utils/convert_raw';
 import { create_page, export_category, named_entries, type PageEntry } from './utils/page';
-import { PageReferences } from './utils/page_reference';
+import { PageReferences, source_page_ids } from './utils/page_reference';
+import { character_display_positions } from './utils/character_order';
+import { compare_source_positions } from './utils/archive_order';
 import outfit_directory from '~/data/outfits';
 import type { OutfitDirectory } from '~/data/data';
 
@@ -15,6 +17,7 @@ export type OutfitAsset = { id: string; name: string; kind: OutfitImage['kind'] 
 type ConversionOptions = {
     output: string;
     character: (source_id: number) => OutfitCharacter | null;
+    character_order?: ReadonlyMap<number, number>;
     image?: (name: string, relative: string) => string | null;
 };
 
@@ -62,7 +65,19 @@ export function convert_outfit_records(records: OutfitSourceRecord[], directory:
                 throw new Error(`Invalid outfit directory entry: ${id}`);
             }
         }
-        pages.push(...named_entries(entries));
+        let ordered = entries;
+        if (key === 'character' && options.character_order) {
+            const order = options.character_order;
+            const position = (value: number | Record<string, number>) => {
+                const source_id = typeof value === 'number' ? value : Object.values(value)[0];
+                const record = indexes.get(`character:${source_id}`);
+                const rank = record?.folder === 'outfits' ? order.get(record.data.characterId) : undefined;
+                return rank === undefined ? undefined : [rank];
+            };
+            ordered = Object.fromEntries(Object.entries(entries).sort((a, b) =>
+                compare_source_positions(position(a[1]), position(b[1]))));
+        }
+        pages.push(...named_entries(ordered));
         const selected = Object.entries(entries).flatMap(([id, value]) =>
             typeof value === 'number' ? [[id, value] as const] : Object.entries(value));
         for (const [id, source_id] of selected) {
@@ -109,7 +124,7 @@ export function gen_outfit(lang: Lang, directory: string) {
     const output = path.resolve(directory, '../..');
     const references = new PageReferences(output);
     const result = convert_outfit_records(OutfitData.get_records(lang), outfit_directory, {
-        output, character: id => {
+        output, character_order: character_display_positions(source_page_ids('character').keys()), character: id => {
             const page = references.resolve('character', id, lang);
             return page ? { id: page.id, name: page.name } : null;
         },

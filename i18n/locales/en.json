@@ -16,11 +16,13 @@
         "description": "Description"
     },
     "material": {
+        "type": "Type",
         "description": "Description",
         "base_food": "Base Dish",
         "belong_character": "Belonging Character"
     },
     "living-being": {
+        "type": "Type",
         "description": "Description"
     },
     "quest_item": {
@@ -51,6 +53,11 @@
         "player_level": "Adventure Rank",
         "scene_level": "World level tag",
         "weapon_arkhe": "Arkhe alignment",
+        "open_state": "Feature unlock state",
+        "step_state": "Quest step state",
+        "gadget_state": "Gadget state",
+        "event_item_submit_state": "Event item submission state",
+        "event_item_lock_state": "Event item lock state",
         "has_item": "Has item",
         "male_player": "Uses Aether",
         "daytime": "Daytime",
@@ -75,6 +82,7 @@
     },
     "ingame": {
         "chapter_name": {
+            "her_palace_collapses_into_the_blizzard": "Her Palace Collapses Into the Blizzard",
             "muskets_and_roses": "Roses and Muskets",
             "homeward_he_who_caught_the_wind": "Homeward, He Who Caught the Wind",
             "questioning_melusine_and_answering_machine": "Questioning Melusine and Answering Machine",

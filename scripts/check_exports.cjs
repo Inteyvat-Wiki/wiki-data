@@ -4,10 +4,9 @@
 // Inspect published files only. Do not import generators, catalogues, or providers.
 const fs = require('node:fs');
 const path = require('node:path');
-const { CONTENT_CATEGORIES } = require('@inteyvat-wiki/wiki-contracts/registry');
+const { CONTENT_CATEGORIES, DEEP_CONTENT_GUARDS } = require('@inteyvat-wiki/wiki-contracts/registry');
 const { isWikiId } = require('@inteyvat-wiki/wiki-contracts/ids');
 const { isPageDataTrait } = require('@inteyvat-wiki/wiki-contracts/common');
-const { isOutfitItem, isOutfitPage } = require('@inteyvat-wiki/wiki-contracts/outfit');
 
 const LANGUAGES = Object.freeze(['zh_hans', 'en']);
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -28,7 +27,7 @@ function selectCategories(selection) {
 
 /** Returns all discovered errors without creating, repairing, or deleting files.
  * Generic documents are checked as JSON objects, not guessed category schemas.
- * Outfit documents/pages additionally use the complete published-shape guards.
+ * Character, weapon and outfit documents/pages use complete published-shape guards.
  */
 function validateExports(output = 'data', options = {}) {
     const categories = selectCategories(options.categories);
@@ -42,7 +41,7 @@ function validateExports(output = 'data', options = {}) {
         errors: [],
         notes: [
             'Maps are NOT validated here (separate protocol). Run npm run check:maps:export -- <output>.',
-            'Checks cover content indexes, item files, page contracts/membership, bilingual identity, and alias targets. Only outfits receive deep document validation; menus, images, and other nested document shapes are outside this check.',
+            `Checks cover content indexes, item files, page contracts/membership, bilingual identity, and alias targets. Deep document validation: ${Object.keys(DEEP_CONTENT_GUARDS).join(', ')}. Menus, images, and other nested document shapes are outside this check.`,
         ],
     };
     function error(code, file, message) {
@@ -116,7 +115,8 @@ function validateExports(output = 'data', options = {}) {
             const document = readJson(file);
             if (document === undefined) continue;
             if (!isRecord(document)) error('invalid_item', file, 'Expected one JSON document object');
-            else if (category === 'outfit' && !isOutfitItem(document)) error('invalid_outfit_item', file, 'Does not satisfy isOutfitItem');
+            else if (DEEP_CONTENT_GUARDS[category] && !DEEP_CONTENT_GUARDS[category].document(document))
+                error(`invalid_${category}_item`, file, 'Does not satisfy the shared document guard');
             else published.add(id);
         }
         if (ids) for (const id of ids) {
@@ -141,9 +141,8 @@ function validateExports(output = 'data', options = {}) {
                 error('invalid_page', file, `pages[${index}] does not satisfy isPageDataTrait (including safe IDs)`);
                 continue;
             }
-            if (category === 'outfit' && !isOutfitPage(page)) {
-                error('invalid_outfit_page', file, `Page ${page.id} does not satisfy isOutfitPage`);
-            }
+            if (DEEP_CONTENT_GUARDS[category] && !DEEP_CONTENT_GUARDS[category].page(page))
+                error(`invalid_${category}_page`, file, `Page ${page.id} does not satisfy the shared page guard`);
             pages.set(page.id, page);
             for (const field of ['items', 'related_items']) {
                 if (new Set(page[field]).size !== page[field].length) {

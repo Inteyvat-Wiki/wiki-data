@@ -1,5 +1,6 @@
 import { Language, type ArchiveRecord, type MiscRecord, type QueryFunction, type Outfit, type WeaponSkin, type WindGlider } from '@inteyvat-wiki/genshin-db';
 import genshindb from './genshin';
+import { parse_source_alias } from './source_alias';
 import { Lang } from '~/utils/i18n';
 
 const language_map: Record<Lang, Language> = {
@@ -161,12 +162,6 @@ export const WeaponData = {
         return res;
     },
 
-    get_material: (name: string, lang: Lang) => {
-        name = normalize_alias_query(name);
-        let res = genshindb.materials(name, alias_query_options(lang));
-        if (!res) throw new Error(`Material ${name} not found in genshindb`);
-        return res;
-    },
 }
 
 export const ArtifactData = {
@@ -181,10 +176,21 @@ export const ArtifactData = {
 
 export const MaterialData = {
 
+    find_material: (id: number, lang: Lang) => {
+        const item = genshindb.materials(String(id), id_query_options(lang));
+        return item?.id === id ? item : undefined;
+    },
+
     get_material: (name: string, lang: Lang) => {
         name = normalize_alias_query(name);
         let res = genshindb.materials(name, alias_query_options(lang));
         if (!res) throw new Error(`Material ${name} not found in genshindb`);
+        return res;
+    },
+
+    get_material_by_id: (id: number, lang: Lang) => {
+        const res = genshindb.materials(String(id), id_query_options(lang));
+        if (!res) throw new Error(`Material ID ${id} not found in genshindb (${lang})`);
         return res;
     },
 
@@ -231,6 +237,7 @@ export const GeographyData = {
 }
 
 export const MapData = {
+    get_record: (id: string, lang: Lang) => genshindb.maps(id, id_query_options(lang)),
 
     get_maplayer: (name: string, lang: Lang) => {
         name = normalize_alias_query(name);
@@ -277,8 +284,11 @@ export const ChapterData = {
 export const TaskData = {
 
     get_task: (name: string, lang: Lang) => {
-        let res = genshindb.tasks(name, alias_query_options(lang));
-        if (!res) throw new Error(`Task ${name} not found in genshindb`);
+        const key = parse_source_alias(name);
+        if (key?.kind !== 'Quest') throw new Error(`Invalid task alias: ${name}`);
+        const alias = `Quest ${key.id}, File ${key.file ?? key.id}`;
+        const res = genshindb.tasks(alias, { ...alias_query_options(lang), matchNames: false, matchAltNames: false });
+        if (!res || res.id !== key.id || res.alias !== alias) throw new Error(`Task ${name} not found in genshindb`);
         return res;
     },
 }

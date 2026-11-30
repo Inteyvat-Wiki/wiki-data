@@ -10,6 +10,7 @@ import { ConvertRaw } from '~/utils/convert_raw';
 import { apply_page_groups, achievement_page_groups } from '~/utils/page_groups';
 import { archive_directories, directory_id, select_directory_records, directory_common, type ExportDirectory } from '~/utils/archive_directory';
 import { convert_archive_images } from '~/utils/archive_images';
+import { archive_source_positions, sort_archive_selection } from '~/utils/archive_order';
 
 const project = path.resolve(__dirname, '..');
 let output = path.join(project, 'data');
@@ -34,12 +35,12 @@ export function convert_misc_records(records: MiscRecord[], lang: Lang, director
             throw new Error(`Invalid genshin-db misc identity: ${record.id}/${record.type}`);
         }
     }
-    const selected = select_directory_records(records, directory);
+    const selected = sort_archive_selection(select_directory_records(records, directory), archive_source_positions('misc', records));
     const selected_ids = new Map(selected.map(entry => [entry.source_id, entry.id]));
     const pages = new Map(selected.map(({id, record}) => [id, record.show]));
     const source_ids = new Map(selected.map(({id, source_id}) => [id, source_id]));
     const files = selected.map(({id, record}) => {
-        const { id: source_id, order, show, version, ...source } = structuredClone(record);
+        const { id: source_id, order, sortOrder, show, introducedVersion, updatedVersion, ...source } = structuredClone(record);
         const type = ConvertRaw.get_archive_type('misc', source.type);
         const diagnostics = [...(source.diagnostics || [])];
         const references = [...(source.source.references || [])];
@@ -82,8 +83,12 @@ export function convert_misc_records(records: MiscRecord[], lang: Lang, director
             ...(source.message_thread ? { message_thread: { initial: [...source.message_thread.initial], nodes: source.message_thread.nodes.map(node => {
                 const image = node.image && images.find(image => image.name === node.image!.name && image.kind === ConvertRaw.get_archive_image_kind(node.image!.kind));
                 if (node.image && !image) throw new Error(`Missing Graeae image reference: ${id}/${node.id}`);
-                const { image: source_image, ...content } = node;
-                return { ...content, kind: ConvertRaw.get_message_kind(node.kind), ...(image ? { image: { ...image } } : {}) };
+                return { id: node.id, kind: ConvertRaw.get_message_kind(node.kind), text: node.text,
+                    ...(node.preview !== undefined ? { preview: node.preview } : {}),
+                    ...(node.speaker !== undefined ? { speaker: node.speaker } : {}), next: [...node.next],
+                    ...(node.requires !== undefined ? { requires: node.requires } : {}),
+                    ...(node.location !== undefined ? { location: node.location } : {}),
+                    ...(image ? { image: { ...image } } : {}) };
             }) } } : {}),
             ...(source.loading_situations ? { loading_situations: source.loading_situations.map((value): LoadingSituation => {
                 const action = ConvertRaw.get_loading_action(value.action);

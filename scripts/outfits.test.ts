@@ -49,6 +49,18 @@ test('missing images and unpublished characters do not create false URLs', () =>
     assert.deepEqual(outfit_image_requests(glider()), [{name:'UI_Wing',kind:'icon'}]);
 });
 
+test('character outfits follow character order without changing intra-character or weapon order', () => {
+    const outfit = (id: number, characterId: number): OutfitSourceRecord => {
+        const record = costume();
+        if (record.folder !== 'outfits') throw new Error('Invalid fixture');
+        return {folder: record.folder, data: {...record.data, id, characterId}};
+    };
+    const result = convert_outfit_records([outfit(10, 100), outfit(1, 200), outfit(2, 200), outfit(11, 300), weapon()],
+        {character: { first: 10, unknown: 11, second: 2, third: 1 }, weapon: {star_omen: 380001}, glider: {}},
+        {...options, character_order: new Map([[200, 0], [100, 1]])});
+    assert.deepEqual(result.list.map(page => page.id), ['second', 'third', 'first', 'unknown', 'star_omen']);
+});
+
 test('default outfits have no placeholder card and source-less stories remain absent', () => {
     const record = costume();
     assert.equal(record.folder, 'outfits');

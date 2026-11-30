@@ -32,16 +32,17 @@ npm run test:archives
 npm run test:subtitles
 ```
 
-源表/TextMap/BinOutput 的位置由该仓库 `config.json` 的 `GenshinData_folder` 决定。
-Lua 输入取 `GENSHIN_LUA_PATH`、`Lua_folder` 或默认 `.cache/lua`，不再取 wiki-data
-的 `src/lua`；不提交游戏输入。显式字幕导出在输入缺失/为空时报错，普通全量导出在
-Lua 目录缺失时提示并保留已有字幕数据，不以空结果静默覆盖。Lua 仅静态解析。
+以上是上游独立研究用入口，不是部署必需的手动搬运步骤。常规导出由
+`wiki-data.config.json` 指定 `source.root`、`resources.luaRoot` 及资源缓存，通过
+genshin-db 的公开准备接口调用 GenshinData-scripts。源码目录与缓存均不从相邻仓库猜测。
+字幕只静态解析 Lua；输入缺失、为空或解析失败都停止准备，不把旧字幕拼入新版本快照。
 
-在 genshin-db 中运行：
+genshin-db 只维护快照查询索引；wiki-data 的统一初始化会准备/打开快照并固定查询客户端，
+不需要手动复制提取结果或单独运行旧 `makeIndex`。具体路径与缓存规则见[快照接口](data-provider.md)。
 
-```text
-npm run makeIndex -- --folders serenitea tcg miliastra tasksubtitles --languages ChineseSimplified English
-```
+Interaction 的对话编号由 GenshinData-scripts 在提取时写入 `dialogIds`（无对话时为 `[]`），
+genshin-db 只索引此字段。固定到不含该字段的旧快照仍可按 Interaction 文件名读取；若需按对话编号查找，
+应使用新版提取器重新准备含 `interactions` 的快照。仅删除索引或直接修改旧快照都不能补出编号。
 
 新增查询入口为 `serenitea`、`tcg`、`miliastra`、`tasksubtitles`，均接入常规索引、
 类型声明及标准文件夹打包流程。例如：
@@ -56,7 +57,8 @@ genshindb.tasksubtitles('2017', { matchIds: true, matchNames: false });
 
 三类栏目保留稳定源 ID、源顺序、真实文本、资源名、原始外部关系和原始对白。
 资源/外部关系不包含 Wiki 地址。任务字幕按原始主任务 ID 查询，`step` 及事件键中的
-步骤字段是原始子任务 ID，不是网站步骤号。每个对象使用标准 TextMap 版本跟踪。
+步骤字段是原始子任务 ID，不是网站步骤号。对象的出现/更新版本由源身份及关联文本/文档的历史确定，
+不再使用旧 TextMap 频次启发式。
 
 ## wiki-data 的职责
 

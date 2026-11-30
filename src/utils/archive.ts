@@ -10,9 +10,11 @@ import { archive_directories, directory_id, select_directory_records } from '~/u
 import { ConvertRaw } from '~/utils/convert_raw';
 import { image_basename } from '~/utils/images';
 import { ArchiveData } from '~/utils/data';
-import { PageReferences } from '~/utils/page_reference';
+import { PageReferences, source_page_ids } from '~/utils/page_reference';
 import { apply_page_groups, hall_page_groups } from '~/utils/page_groups';
 import { convert_archive_images } from '~/utils/archive_images';
+import { archive_source_positions, sort_archive_selection } from '~/utils/archive_order';
+import { character_display_positions, companion_character_id } from '~/utils/character_order';
 
 const project = path.resolve(__dirname, '../..');
 let output = path.join(project, 'data');
@@ -67,27 +69,38 @@ export function convert_archive_talk(source: ArchiveSourceTalk, lang: Lang): Arc
 }
 
 export function get_archive_excluded_ids(category: ArchiveCategory,
-    records: readonly Pick<ArchiveRecord, 'id' | 'type' | 'relations' | 'furniture_type'>[]): Set<string> {
+    records: readonly Pick<ArchiveRecord, 'id' | 'type' | 'relations' | 'furniture_type'>[],
+    selectedIds?: ReadonlySet<string>): Set<string> {
     if (category !== 'serenitea') return new Set();
     // HomeWorldNPC's explicit furniture relation identifies character furnishings.
     // Never use translated names, ID ranges or a second read of the raw game tables.
     const character_furniture = new Set(records.filter(record => record.type === 'companion')
         .flatMap(record => record.relations.filter(relation => relation.category === category && relation.role === 'component')
             .map(relation => relation.id)));
-    return new Set(records.filter(record => record.type === 'host'
+    return new Set(records.filter(record => (!selectedIds || selectedIds.has(record.id)) && (record.type === 'host'
         || record.type === 'furniture' && (character_furniture.has(record.id)
-            || ['virtual', 'suite_placeholder'].includes(ConvertRaw.get_furniture_role(record.furniture_type ?? '')))).map(record => record.id));
+            || ['character', 'virtual', 'suite_placeholder'].includes(ConvertRaw.get_furniture_role(record.furniture_type ?? ''))))).map(record => record.id));
 }
 
 export function get_archive_export<C extends ArchiveCategory>(category: C, lang: Lang): ArchiveExport<C> {
     const records = ArchiveData.get_records(category, lang);
-    const excluded = get_archive_excluded_ids(category, records);
-    const selected = select_directory_records(records, archive_directories[category]);
+    const positions = archive_source_positions(category, records);
+    const selection = select_directory_records(records, archive_directories[category]);
+    const excluded = get_archive_excluded_ids(category, records, new Set(selection.map(entry => entry.source_id)));
+    if (category === 'serenitea' && selection.some(entry => entry.type === 'companion')) {
+        const order = character_display_positions(source_page_ids('character').keys());
+        for (const {record} of selection) if (record.type === 'companion') {
+            const id = companion_character_id(record.relations);
+            const rank = id === undefined ? undefined : order.get(id);
+            if (rank !== undefined) positions.set(record.id, [rank]);
+        }
+    }
+    const selected = sort_archive_selection(selection, positions);
     for (const entry of selected) if (excluded.has(entry.source_id)) throw new Error(`Excluded source remains in export directory: ${entry.id}`);
     const selected_ids = new Map(selected.map(entry => [entry.source_id, entry.id]));
     const files = selected.map(({ id, record }) => {
         // genshin-db caches query results. Never attach Wiki URLs or mutate its source records.
-        const { id: source_id, order, show, version, ...data } = structuredClone(record);
+        const { id: source_id, order, sortOrder, show, introducedVersion, updatedVersion, ...data } = structuredClone(record);
         const type = ConvertRaw.get_archive_type(category, data.type);
         const card_type = data.card_type && { id: ConvertRaw.get_card_type(data.card_type.id), name: data.card_type.name };
         const tags = data.tags?.map(tag => ({ ...tag, id: ConvertRaw.get_card_tag(tag.id) }));
@@ -108,16 +121,12 @@ export function get_archive_export<C extends ArchiveCategory>(category: C, lang:
             // Stage deck composition stays in genshin-db, not in Wiki reference pages.
             if (category === 'tcg' && data.type === 'stage' && relation.category === 'tcg'
                 && ['player_card', 'opponent_card'].includes(relation.role)) return [];
-            if (relation.category === category && excluded.has(relation.id)) {
-                const reference = `${category}:${relation.id}:${relation.role}`;
-                if (!(data.source.references ||= []).includes(reference)) data.source.references.push(reference);
-                return [];
-            }
             if (Object.hasOwn(archive_directories, relation.category)) {
                 const target = relation.category === category ? selected_ids.get(relation.id) : directory_id(relation.category, relation.id);
                 if (target) return [{ category:category_key, id:target, name:relation.name, role,
                     ...(relation.count !== undefined ? {count:relation.count} : {}) }];
-                (data.source.references ||= []).push(`${relation.category}:${relation.id}:${relation.role}`);
+                const reference = `${relation.category}:${relation.id}:${relation.role}`;
+                if (!(data.source.references ||= []).includes(reference)) data.source.references.push(reference);
                 return [];
             }
             if (relation.source_id === undefined) return [{ category: category_key, id: relation.id, name: relation.name, role,
@@ -136,6 +145,7 @@ export function get_archive_export<C extends ArchiveCategory>(category: C, lang:
             ...(data.diagnostics ? { diagnostics: data.diagnostics } : {}),
             ...(data.classifications ? { classifications: data.classifications.map(value => ({
                 id: value.id, group_id: value.group_id, group_name: value.group_name, name: value.name,
+                ...(value.order !== undefined ? { order: value.order } : {}),
             })) } : {}),
             ...(card_type ? { card_type } : {}),
             ...(tags ? { tags: tags.map(tag => ({ id: tag.id, name: tag.name,

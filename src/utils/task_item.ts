@@ -1,33 +1,28 @@
-import { QuestItemData } from '~/utils/data';
+import { QuestItemData, MaterialData } from '~/utils/data';
 import { ConvertRaw } from '~/utils/convert_raw';
 import type { Lang } from '~/utils/i18n';
 import type { TaskItemOperation, TaskOperation } from '~/types/task';
-import quest_item_index from '~/data/quest_items';
+import { source_page_ids } from '~/utils/page_reference';
+import { get_output_root } from '~/utils/output';
 
-const item_pages = new Map<number, string>();
-for (const [key, value] of Object.entries(quest_item_index)) {
-    const entries = typeof value === 'string' ? [[key, value]] : Object.entries(value);
-    for (const [page, alias] of entries) {
-        const match = /^QuestItem (\d+)$/.exec(alias);
-        if (match) item_pages.set(Number(match[1]), page);
-    }
-}
-
-type ItemInfo = { name?: string, icon?: string, page?: string };
-const item_cache = new Map<Lang, Map<number, ItemInfo>>();
+type ItemInfo = Pick<TaskItemOperation['items'][number], 'name' | 'icon' | 'page'>;
+const item_cache = new Map<string, Map<number, ItemInfo>>();
 
 function get_item_info(id: number, lang: Lang): ItemInfo {
-    let cache = item_cache.get(lang);
-    if (!cache) item_cache.set(lang, cache = new Map());
+    const cache_key = `${get_output_root()}:${lang}`;
+    let cache = item_cache.get(cache_key);
+    if (!cache) item_cache.set(cache_key, cache = new Map());
     const cached = cache.get(id);
     if (cached) return cached;
-    const data = QuestItemData.find_quest_item(id, lang);
-    const page = item_pages.get(id);
+    const quest_item = QuestItemData.find_quest_item(id, lang);
+    const data = quest_item || MaterialData.find_material(id, lang);
+    const category: NonNullable<ItemInfo['page']>['category'] = quest_item ? 'quest_item' : 'material';
+    const page = data && source_page_ids(category).get(id)?.[0];
     const info: ItemInfo = {
         ...(data?.name ? { name: data.name } : {}),
-        ...(page ? { page } : {}),
+        ...(page ? { page: { category, id: page } } : {}),
         ...(data?.images?.filename_icon ? {
-            icon: ConvertRaw.get_images_url(data.images.filename_icon, `quest_item/${page || id}/${page || id}_icon`),
+            icon: ConvertRaw.get_images_url(data.images.filename_icon, `${category}/${page || id}/${page || id}_icon`),
         } : {}),
     };
     cache.set(id, info);

@@ -135,8 +135,17 @@ function get_select(action: RawAction, dialog_ids: Set<number>, group_ids: Set<n
 function get_source_condition(condition: any): SourceTaskCondition {
     const type = String(condition?._type || '');
     const params = Array.isArray(condition?._param) ? condition._param : [];
-    const step_id = /^QUEST_COND_.*STATE/.test(type) ? Number(params[0]) : NaN;
+    // Match the extractor's explicit quest-step predicates. Open, gadget and
+    // event states carry different parameters and are not timeline references.
+    const is_step_state = /^QUEST_COND_(?:QUEST_)?STATE_(?:NOT_)?EQUAL$/.test(type);
+    const step_id = is_step_state ? Number(params[0]) : NaN;
     const state = Number(params[1]);
+    if (is_step_state && (!params.slice(0, 2).every((value: unknown) =>
+        typeof value === 'number' || typeof value === 'string' && /^\d+$/.test(value.trim()))
+        || params.length < 2 || !Number.isSafeInteger(step_id) || step_id <= 0
+        || !Object.hasOwn(quest_state_names, state))) {
+        throw new Error(`Invalid interaction quest-state condition: ${type}`);
+    }
 
     return {
         type,

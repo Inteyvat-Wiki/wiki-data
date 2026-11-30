@@ -1,4 +1,5 @@
 import { create_page, export_category, named_entries } from '~/utils/page';
+import { catalogue_periods, newest_period_first } from '~/utils/catalogue_periods';
 
 import { QuestItemData } from "~/utils/data";
 import { ConvertRaw } from "~/utils/convert_raw";
@@ -51,11 +52,12 @@ export function get_quest_item(id: string, name: string, lang: Lang): QuestItem 
 }
 
 const source_index: Record<string, string | Record<string, string>> = quest_item_list;
-const page_entries = named_entries(source_index);
 const source_names: Record<string, string> = Object.fromEntries(Object.entries(source_index).flatMap(([id, value]) =>
     typeof value === 'string' ? [[id, value]] : Object.entries(value)));
 
 export function get_quest_item_list(lang: Lang): QuestItemPages {
+    const periods = catalogue_periods('quest_items');
+    const page_entries = named_entries(Object.fromEntries(newest_period_first(Object.entries(source_index), ([id]) => periods.get(id))));
     return page_entries.map(entry => {
         const id = entry.items.at(-1)!;
         const data = QuestItemData.get_quest_item(source_names[id], lang);

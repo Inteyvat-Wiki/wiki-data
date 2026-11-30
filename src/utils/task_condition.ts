@@ -93,6 +93,13 @@ function add_boolean_conditions(
 
 // ---- 条件类型注册表 ----
 
+// Archive dialogue conditions retain raw parameters, while task extraction may
+// also provide step_id/state. Both representations describe the same predicate.
+add_number_conditions(['QUEST_COND_STATE_EQUAL', 'QUEST_COND_QUEST_STATE_EQUAL'],
+    'step_state', 'step', [0], [0], 1, 'step_state');
+add_number_conditions(['QUEST_COND_STATE_NOT_EQUAL', 'QUEST_COND_QUEST_STATE_NOT_EQUAL'],
+    'step_state', 'step', [0], [0], 1, 'step_state', 'not_equal');
+
 add_number_conditions(['QUEST_COND_QUEST_GLOBAL_VAR_EQUAL'], 'global_variable', 'variable', [0], [0], 1, 'global_variable');
 add_number_conditions(['QUEST_COND_QUEST_GLOBAL_VAR_NOT_EQUAL'], 'global_variable', 'variable', [0], [0], 1, 'global_variable', 'not_equal');
 add_number_conditions(['QUEST_COND_QUEST_GLOBAL_VAR_GREATER'], 'global_variable', 'variable', [0], [0], 1, 'global_variable', 'greater');
@@ -120,6 +127,11 @@ add_number_conditions(['QUEST_COND_CITY_LEVEL_EQUAL_GREATER'], 'city_level', 'ci
 add_number_conditions(['QUEST_COND_PLAYER_LEVEL_EQUAL_GREATER'], 'player_level', 'player', [], [], 0, 'player_level', 'greater_equal');
 add_number_conditions(['QUEST_COND_SCENE_LEVEL_TAG_EQ'], 'scene_level', 'scene', [], [], 0, 'scene_level');
 add_number_conditions(['QUEST_COND_WEAPON_IS_ARKHE_OUSIA_OR_PNEUMA'], 'weapon_arkhe', 'weapon', [0], [0], 1, 'weapon_arkhe');
+add_number_conditions(['QUEST_COND_OPEN_STATE_EQUAL'], 'open_state', 'event', [0], [0], 1, 'open_state');
+add_number_conditions(['QUEST_COND_GROUP_GADGET_STATE_EQUALS'], 'group_gadget_state', 'event', [0, 1], [0, 1], 2, 'gadget_state');
+add_number_conditions(['QUEST_COND_GADGET_TALK_STATE_EQUAL'], 'gadget_talk_state', 'event', [0, 1], [0, 1], 2, 'gadget_state');
+add_number_conditions(['QUEST_COND_EVENT_ITEM_SUBMIT_STATE_EQUAL'], 'event_item_submit_state', 'event', [0], [0], 1, 'event_item_submit_state');
+add_number_conditions(['QUEST_COND_EVENT_ITEM_LOCK_STATE_EQUAL'], 'event_item_lock_state', 'event', [0, 1], [0, 1], 2, 'event_item_lock_state');
 
 add_boolean_conditions(['QUEST_COND_PACK_HAVE_ANY_ITEM'], 'has_any_item', 'item', [0], [0], 'has_item', 1);
 add_boolean_conditions(['QUEST_COND_PACK_HAVE_ITEM_WITH_ID'], 'has_item', 'item', [0], [0], 'has_item', 1);
@@ -198,6 +210,17 @@ function get_condition_title(
     return values.join(' / ') || t(`task_condition.${schema.object}`, lang);
 }
 
+function condition_number(condition: SourceTaskCondition, index: number, allow_boolean = false): number {
+    const raw = condition.params[index];
+    const decimal = typeof raw === 'string' && /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(raw.trim());
+    const value = Number(raw);
+    if (!(typeof raw === 'number' || decimal || allow_boolean && typeof raw === 'boolean')
+        || !Number.isFinite(value) || Number.isInteger(value) && !Number.isSafeInteger(value)) {
+        throw new Error(`Invalid numeric task condition parameter: ${condition.type} params[${index}]=${String(raw)}`);
+    }
+    return value;
+}
+
 function get_value_condition(
     condition: SourceTaskCondition,
     references: Map<number, TaskStepReference>,
@@ -216,7 +239,7 @@ function get_value_condition(
     if (schema.type === 'number') return {
         ...base,
         type: 'number',
-        value: Number(condition.params[schema.value_index]) || 0,
+        value: condition_number(condition, schema.value_index),
         comparison: schema.comparison,
     };
     return {
@@ -224,7 +247,7 @@ function get_value_condition(
         type: 'boolean',
         value: schema.value_index === undefined
             ? schema.value
-            : Boolean(Number(condition.params[schema.value_index])),
+            : Boolean(condition_number(condition, schema.value_index, true)),
     };
 }
 
@@ -232,7 +255,8 @@ function get_task_state(state: string): TaskState {
     if (state === 'QUEST_STATE_UNFINISHED') return 'ongoing';
     if (state === 'QUEST_STATE_FINISHED') return 'finished';
     if (state === 'QUEST_STATE_FAILED') return 'failed';
-    return 'unstarted';
+    if (state === 'QUEST_STATE_NONE' || state === 'QUEST_STATE_UNSTARTED') return 'unstarted';
+    throw new Error(`Unhandled task state: ${state}`);
 }
 
 // ---- 条件组表达式：后缀表达式（与前端 evaluate_task_conditions 一致）----
@@ -256,6 +280,13 @@ function join_stacked_conditions(groups: ConditionGroup[], operator: ConditionOp
 
 // 原始 logic（LOGIC_*）语义与后缀表达式不同，需要按组合方式重新拼接
 function build_expression(logic: string, groups: ConditionGroup[]): TaskConditionToken[] {
+    // The source omits its default AND value. Every nonempty enum must be
+    // explicitly supported; a new value must not silently change meaning.
+    if (!['', 'LOGIC_AND', 'LOGIC_OR', 'LOGIC_NOT', 'LOGIC_A_OR_ETCAND', 'LOGIC_A_AND_ETCOR',
+        'LOGIC_A_OR_B_OR_ETCAND', 'LOGIC_A_AND_B_AND_ETCOR', 'LOGIC_A_AND_B_OR_ETCAND'].includes(logic)) {
+        throw new Error(`Unhandled task condition logic: ${logic}`);
+    }
+    if (logic === 'LOGIC_NOT' && groups.length !== 1) throw new Error('LOGIC_NOT requires one condition');
     if (groups.length === 0) return [];
     if (groups.length === 1) {
         return logic === 'LOGIC_NOT' ? [...groups[0]!, 'not'] : groups[0]!;
@@ -293,25 +324,30 @@ export function get_task_conditions(
 
     for (const condition of source.conditions) {
         if (condition.step_id === undefined) {
-            // 非步骤条件：跳过步骤状态类（无法语义化），其余转数值/布尔条件
-            if (/^QUEST_COND_.*STATE/.test(condition.type)) continue;
+            // Open, gadget and event states are independent conditions, not
+            // unresolved quest steps. They must not disappear from a group.
             groups.push([get_value_condition(condition, references, lang)]);
             continue;
         }
+
+        // A stale/misclassified upstream object must not turn an arbitrary
+        // STATE predicate into a quest timeline relation.
+        const step_comparisons: Record<string, TaskComparison> = {
+            QUEST_COND_STATE_EQUAL: 'equal', QUEST_COND_QUEST_STATE_EQUAL: 'equal',
+            QUEST_COND_STATE_NOT_EQUAL: 'not_equal', QUEST_COND_QUEST_STATE_NOT_EQUAL: 'not_equal',
+        };
+        if (!Object.hasOwn(step_comparisons, condition.type)) {
+            throw new Error(`Unhandled task step condition: ${condition.type}; rebuild the upstream task snapshot`);
+        }
+        const comparison = step_comparisons[condition.type]!;
+        const state = condition.state === undefined ? undefined : get_task_state(condition.state);
 
         // 步骤条件：优先解析为本任务内部步骤，其次外部任务步骤
         const own_reference = own_references.get(condition.step_id);
         const reference = own_reference || references.get(condition.step_id);
         if (!reference) {
             // 未导出的步骤保留原始状态数字，交给通用数值条件控件处理。
-            groups.push([{
-                id: JSON.stringify(['step_state', String(condition.step_id)]),
-                title: String(condition.step_id),
-                subtitle: condition.type,
-                type: 'number',
-                value: Number(condition.params[1]) || 0,
-                comparison: condition.type.includes('NOT_EQUAL') ? 'not_equal' : 'equal',
-            }]);
+            groups.push([get_value_condition(condition, references, lang)]);
             continue;
         }
 
@@ -323,9 +359,9 @@ export function get_task_conditions(
             type: 'step' as const,
             task,
             step: reference.step,
-            ...(condition.state ? { state: get_task_state(condition.state) } : {}),
+            ...(state === undefined ? {} : { state }),
         };
-        groups.push(condition.type.includes('NOT_EQUAL') ? [operand, 'not'] : [operand]);
+        groups.push(comparison === 'not_equal' ? [operand, 'not'] : [operand]);
     }
 
     return build_expression(source.logic, groups);

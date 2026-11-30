@@ -1,9 +1,10 @@
 import { create_page, export_category } from '~/utils/page';
+import { catalogue_periods, earliest_period, newest_period_first } from '~/utils/catalogue_periods';
 
 import { ChapterData } from "~/utils/data";
 import { ConvertRaw } from "~/utils/convert_raw";
 import { Lang, ta, te } from "~/utils/i18n";
-import { get_task_id_map } from "~/task";
+import { get_task_id_map, get_task_period } from "~/task";
 import chapter_group_index from "~/data/chapters";
 import type {
     ChapterGroup,
@@ -18,7 +19,7 @@ type ChapterGroupEntry = {
 };
 
 const index = chapter_group_index;
-const entries: ChapterGroupEntry[] = Object.entries(index).flatMap(([type, groups]) =>
+const entries_by_type: ChapterGroupEntry[][] = Object.entries(index).map(([type, groups]) =>
     Object.entries(groups).map(([id, chapters]) => ({
         id,
         type: type as ChapterGroupType,
@@ -64,11 +65,11 @@ function get_group_name(id: string, chapters: ReturnType<typeof ChapterData.get_
     return chapters[0]?.name ?? id;
 }
 
-function get_chapter_group(entry: ChapterGroupEntry, lang: Lang): ChapterGroup {
+function get_chapter_group(entry: ChapterGroupEntry, lang: Lang) {
     const chapters = entry.chapters.map(id => ChapterData.get_chapter(id, lang));
     const task_ids = get_task_id_map();
 
-    return {
+    const data: ChapterGroup = {
         id: entry.id,
         type: entry.type,
         name: get_group_name(entry.id, chapters, lang),
@@ -89,6 +90,11 @@ function get_chapter_group(entry: ChapterGroupEntry, lang: Lang): ChapterGroup {
             };
         }),
     };
+    // Group a story by its beginning, preserving the maintained chapter and task order inside it.
+    const version = catalogue_periods('chapters', entry.type).get(entry.id)
+        ?? earliest_period(data.chapters.flatMap(chapter => chapter.tasks.map(get_task_period)))
+        ?? earliest_period(chapters.map(chapter => 'introducedVersion' in chapter ? chapter.introducedVersion : undefined));
+    return { id: entry.id, data, version };
 }
 
 function group_page(group: ChapterGroup) {
@@ -102,11 +108,19 @@ function group_page(group: ChapterGroup) {
     });
 }
 
+function chapter_groups_for_export(lang: Lang) {
+    return entries_by_type.map(entries => entries.map(entry => get_chapter_group(entry, lang)));
+}
+
+function chapter_group_pages(groups: ReturnType<typeof chapter_groups_for_export>): ChapterGroupPages {
+    return groups.flatMap(group => newest_period_first(group, entry => entry.version).map(entry => group_page(entry.data)));
+}
+
 export function get_chapter_groups(lang: Lang): ChapterGroupPages {
-    return entries.map(entry => group_page(get_chapter_group(entry, lang)));
+    return chapter_group_pages(chapter_groups_for_export(lang));
 }
 
 export function gen_chapter_group(lang: Lang, path: string) {
-    const objects = entries.map(entry => ({ id: entry.id, data: get_chapter_group(entry, lang) }));
-    export_category(path, objects.map(object => group_page(object.data)), objects);
+    const groups = chapter_groups_for_export(lang);
+    export_category(path, chapter_group_pages(groups), groups.flat());
 }

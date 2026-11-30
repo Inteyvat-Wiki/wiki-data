@@ -1,6 +1,8 @@
 import { get_key_map, map_ids, get_source_dialog, get_talk_dialogs } from '~/utils/dialogue';
 import type { SourceDialog } from '~/utils/dialogue';
 import { create_page, export_category } from '~/utils/page';
+import { catalogue_periods, newest_period_first } from '~/utils/catalogue_periods';
+import { coordinate_location } from '~/utils/map_page_locations';
 
 import { TaskData } from "~/utils/data";
 import { Lang, t } from "~/utils/i18n";
@@ -68,12 +70,19 @@ type SourceTask = {
     talks: SourceTaskTalk[],
 };
 
-const entries = Object.entries(task_index).flatMap(([type, tasks]) =>
+const entries_by_type = Object.entries(task_index).map(([type, tasks]) =>
     Object.entries(tasks).map(([id, source]) => ({ id, type: type as TaskType, source })));
+const entries = entries_by_type.flat();
+const task_types = new Map(entries.map(({ id, type }) => [id, type]));
 const source_names = [...new Set(entries.map(entry => entry.source))];
 const task_cache = new Map<Lang, Map<string, SourceTask>>();
 const quest_item_tasks_cache = new Map<Lang, Map<number, Set<string>>>();
 let task_id_map: Map<number, string> | undefined;
+
+export function get_task_period(id: string): string | undefined {
+    const type = task_types.get(id);
+    return type === undefined ? undefined : catalogue_periods('tasks', type).get(id);
+}
 
 function get_item_operations(operations: any[] = [], lang: Lang): TaskItemOperation[] {
     return operations.map(operation => get_task_item_operation({
@@ -123,13 +132,14 @@ function get_source_talk(talk: any): SourceTaskTalk {
         if (typeof point.sceneId !== 'number' || !Array.isArray(point.position) || point.position.length !== 3) {
             return [];
         }
-        const position = point.position.map(Number);
-        if (!position.every(Number.isFinite)) return [];
+        if (!point.position.every(Number.isFinite)) return [];
+        const position: [number, number, number] = [point.position[0], point.position[1], point.position[2]];
 
         return [{
             scene_id: point.sceneId,
+            ...coordinate_location(point.sceneId, position[0], position[2]),
             ...(typeof point.pointId === 'number' ? { point_id: point.pointId } : {}),
-            position: position as [number, number, number],
+            position,
         }];
     });
 
@@ -151,8 +161,17 @@ function get_source_talk(talk: any): SourceTaskTalk {
     };
 }
 
+function ordered_steps(data: ReturnType<typeof TaskData.get_task>) {
+    // Stable sort: equal order retains the source array order.
+    return [...data.steps].sort((a, b) => a.order - b.order);
+}
+
+function reference_step(step: ReturnType<typeof TaskData.get_task>['steps'][number]): ReferenceStep {
+    return { id: step.id, description: step.description, hidden: get_hidden(step.listShowType) === true };
+}
+
 function get_source_task(source: string, lang: Lang): SourceTask | undefined {
-    const data: any = TaskData.get_task(source, lang);
+    const data = TaskData.get_task(source, lang);
     const hidden = get_hidden(data.showType);
     if (hidden === undefined) return undefined;
 
@@ -160,18 +179,13 @@ function get_source_task(source: string, lang: Lang): SourceTask | undefined {
         console.warn(`[task] $UNRELEASED title: ${source} (${data.id}) ${data.name}`);
     }
 
-    const steps = [...data.steps]
-        .map((step: any, index: number) => ({ step, index }))
-        .sort((left, right) => left.step.order - right.step.order || left.index - right.index)
-        .map(({ step }) => ({
-            operations: get_item_operations(step.itemOperations, lang),
-            id: step.id,
-            hidden: get_hidden(step.listShowType) === true,
-            description: step.description,
-            talks: get_step_talks(step),
-            finish_conditions: get_source_conditions({ conditions: step.finishConditions }).conditions,
-            fail_conditions: get_source_conditions({ conditions: step.failConditions }).conditions,
-        }));
+    const steps = ordered_steps(data).map(step => ({
+        ...reference_step(step),
+        operations: get_item_operations(step.itemOperations, lang),
+        talks: get_step_talks(step),
+        finish_conditions: get_source_conditions({ conditions: step.finishConditions }).conditions,
+        fail_conditions: get_source_conditions({ conditions: step.failConditions }).conditions,
+    }));
 
     return {
         operations: get_item_operations(data.itemOperations, lang),
@@ -222,22 +236,24 @@ export function get_task_ids(): string[] {
 }
 
 // step 条件的引用信息：任务名 + 步骤描述，生成条件的 title/subtitle
-function get_step_reference(task_id: string, task: SourceTask, step: SourceTaskStep, key: number, lang: Lang): TaskStepReference {
+type ReferenceStep = Pick<SourceTaskStep, 'id' | 'hidden' | 'description'>;
+type ReferenceTask = Pick<SourceTask, 'hidden' | 'name'> & { steps: ReferenceStep[] };
+function get_step_reference(task_id: string, task: ReferenceTask, step: ReferenceStep, key: number, lang: Lang, omitHiddenText = false): TaskStepReference {
     return {
         task: task_id,
         step: key,
-        title: task.name || task_id || t('task_condition.task', lang),
-        subtitle: step.description || String(key),
+        title: (!task.hidden && task.name) || (omitHiddenText ? '' : task_id || t('task_condition.task', lang)),
+        subtitle: (step.hidden && omitHiddenText ? '' : step.description) || (omitHiddenText ? '' : String(key)),
     };
 }
 
-function get_step_references(tasks: Map<string, SourceTask>, lang: Lang): Map<number, TaskStepReference> {
+function get_step_references(read: (source: string) => ReferenceTask | undefined, lang: Lang, omitHiddenText = false): Map<number, TaskStepReference> {
     const references = new Map<number, TaskStepReference>();
     for (const entry of entries) {
-        const task = tasks.get(entry.source);
+        const task = read(entry.source);
         if (!task) continue;
         task.steps.forEach((step, index) => {
-            references.set(step.id, get_step_reference(entry.id, task, step, index + 1, lang));
+            references.set(step.id, get_step_reference(entry.id, task, step, index + 1, lang, omitHiddenText));
         });
     }
     return references;
@@ -348,7 +364,7 @@ function get_task(
 
 export function get_task_export(lang: Lang): TaskExport {
     const source_tasks = get_source_tasks(lang);
-    const references = get_step_references(source_tasks, lang);
+    const references = get_step_references(source => source_tasks.get(source), lang);
     const available_entries = entries.filter(entry => source_tasks.has(entry.source));
 
     const files = available_entries.map(entry => ({
@@ -379,7 +395,9 @@ export function get_task_export(lang: Lang): TaskExport {
 
     return {
         files,
-        list: available_entries.map(entry => {
+        list: entries_by_type.flatMap(group => newest_period_first(
+            group.filter(entry => source_tasks.has(entry.source)), entry => get_task_period(entry.id),
+        )).map(entry => {
             const task = source_tasks.get(entry.source)!;
             return create_page({
                 id: entry.id,
@@ -404,31 +422,13 @@ export function gen_task(lang: Lang, path: string) {
 }
 
 export function get_task_step_references(lang: Lang, options: { omitHiddenText?: boolean } = {}): Map<number, TaskStepReference> {
-    const cached=task_cache.get(lang);
-    if(cached) {
-        const references=get_step_references(cached,lang);
-        if(options.omitHiddenText) for(const entry of entries) {
-            const task=cached.get(entry.source); if(!task) continue;
-            for(const step of task.steps) {
-                const ref=references.get(step.id); if(!ref) continue;
-                ref.title=task.hidden?'':task.name||'';
-                ref.subtitle=step.hidden?'':step.description||'';
-            }
-        }
-        return references;
-    }
-    // Reference-only consumers need the maintained route and step order, not dialogue/item conversion.
-    const references=new Map<number,TaskStepReference>();
-    for(const entry of entries) {
-        const data:any=TaskData.get_task(entry.source,lang), hidden=get_hidden(data.showType);
-        if(hidden===undefined) continue;
-        const steps=[...data.steps].map((step:any,index:number)=>({step,index}))
-            .sort((left,right)=>left.step.order-right.step.order||left.index-right.index);
-        steps.forEach(({step},index)=>references.set(step.id,{task:entry.id,step:index+1,
-            title:options.omitHiddenText ? (!hidden&&data.name||'') : (!hidden&&data.name||entry.id||t('task_condition.task',lang)),
-            // Match get_source_task: only an explicit hidden flag suppresses text.
-            // An omitted show-type field also occurs on ordinary named quest steps.
-            subtitle:options.omitHiddenText ? (get_hidden(step.listShowType)!==true&&step.description||'') : (step.description||String(index+1))}));
-    }
-    return references;
+    const cached = task_cache.get(lang);
+    // Cold reference-only queries do not need to convert dialogues or item operations.
+    return get_step_references(source => {
+        if (cached) return cached.get(source);
+        const data = TaskData.get_task(source, lang);
+        const hidden = get_hidden(data.showType);
+        if (hidden === undefined) return;
+        return { hidden, name: data.name, steps: ordered_steps(data).map(reference_step) };
+    }, lang, options.omitHiddenText);
 }

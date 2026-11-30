@@ -5,8 +5,11 @@ import { ConvertRaw } from "~/utils/convert_raw";
 import { Lang, t } from "~/utils/i18n";
 import { Material, MaterialPages } from "@inteyvat-wiki/wiki-contracts/material";
 import material_list from "~/data/materials";
+import { sort_material_entries } from '~/utils/material_order';
 
-const show_full_description: string[] = (() => {
+let full_description_types: string[] | undefined;
+function get_full_description_types(): string[] {
+    if (full_description_types) return full_description_types;
     let res: string[] = [];
 
     for (let type in material_list) {
@@ -28,8 +31,8 @@ const show_full_description: string[] = (() => {
         }
     }
 
-    return res;
-})();
+    return full_description_types = res;
+}
 
 export function get_material(name: string, lang: Lang, type: string): Material | null {
     if (type == 'food') {
@@ -114,17 +117,17 @@ export function get_material(name: string, lang: Lang, type: string): Material |
             star: material_data.rarity || null,
             type: type as Material['type'],
             info: [
-                {
+                ...(material_data.typeText ? [{
                     title: t(`material.type`, lang),
                     description: material_data.typeText,
                     type: 'description' as const,
-                },
+                }] : []),
                 {
                     title: t('material.description', lang),
                     description: material_data.description,
                     type: 'description' as const,
                 },
-                ...(show_full_description.includes(type) ? [{
+                ...(get_full_description_types().includes(type) ? [{
                     title: null,
                     description: !material_data.fullDescription ? material_data.description : material_data.fullDescription,
                     type: 'text' as const,
@@ -140,7 +143,20 @@ const page_entries = typed_entries(material_list);
 const object_entries = page_entries.filter(entry => entry.items.length === 1 && entry.id === entry.items[0]);
 
 export function get_material_list(lang: Lang): MaterialPages {
-    return page_entries.map(entry => {
+    const orders = new Map<string, number | undefined>();
+    const foods = new Map<string, ReturnType<typeof MaterialData.get_food>>();
+    const food = (id: string) => {
+        if (!foods.has(id)) foods.set(id, MaterialData.get_food(id, lang));
+        return foods.get(id)!;
+    };
+    const entries = sort_material_entries(page_entries, (type, id) => {
+        // Ordinary dishes have no MaterialCodex order. Use the shared inventory
+        // rank for all foods, not the specialty-only archive order or mixed IDs.
+        if (type === 'food') return food(id).sortRank;
+        if (!orders.has(id)) orders.set(id, MaterialData.get_material(id, lang).sortOrder);
+        return orders.get(id);
+    }, (type, id) => type === 'food' && food(id).foodtype === 'SPECIALTY' ? 1 : 0);
+    return entries.map(entry => {
         const id = entry.items.at(-1)!;
         const data = get_material(id, lang, entry.type!);
         if (!data) throw new Error(`Material not found: ${id}`);

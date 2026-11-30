@@ -20,11 +20,28 @@ function outfit() {
     return { name: 'Outfit', type: 'glider', description: '', story: null, sources: [],
         character: null, weapon_type: null, is_default: false, icon: null, images: [] };
 }
+function document(category, name) {
+    if (category === 'outfit') return outfit();
+    if (category === 'character') return {name, icon: '', splash: '', element: 'pyro', weapon: 'bow', star: 4,
+        info: [], stats: {hp: [], atk: [], def: [], substats: []}, skills: [], talents: [], constellations: [],
+        link_description: [], stories: [], voiceovers: [], images: []};
+    if (category === 'weapon') return {name, icon: '', awaken_icon: '', type: 'sword', star: 1,
+        stats: {base: [], substats_name: null, substats: null}, effect: null, description: '', story: [], refine_material: null};
+    if (['book', 'quest_item', 'material', 'living_being'].includes(category)) return {name, icon: '', star: null,
+        type: category === 'material' ? 'wood' : category === 'living_being' ? 'animal_bird' : null, info: []};
+    return {name, opaque: {raw_conditions: ['not interpreted']}};
+}
 function page(id, category) {
     const result = { id, name: id, icon: null, star: null, show: true, items: [id], related_items: [] };
     if (category === 'outfit') Object.assign(result, {
         type: 'glider', description: '', character: null, weapon_type: null, is_default: false,
     });
+    if (category === 'character') Object.assign(result, {icon: '', star: 4, element: 'pyro', weapon: 'bow'});
+    if (category === 'weapon') Object.assign(result, {icon: '', star: 1, type: 'sword'});
+    if (['book', 'quest_item', 'material', 'living_being'].includes(category)) result.icon = '';
+    if (category === 'book') result.set = '';
+    if (category === 'material') result.type = 'wood';
+    if (category === 'living_being') result.type = 'animal_bird';
     return result;
 }
 function fixture(t, categories = ['outfit']) {
@@ -38,12 +55,37 @@ function fixture(t, categories = ['outfit']) {
         for (const lang of LANGUAGES) {
             write(root, `${lang}/${category}/pages.json`, ids.map(id => page(id, category)));
             for (const id of ids) write(root, `${lang}/${category}/items/${id}.json`,
-                category === 'outfit' ? outfit() : { name: id, opaque: { raw_conditions: ['not interpreted'] } });
+                document(category, id));
         }
     }
     return root;
 }
 const subset = root => validateExports(root, { categories: ['outfit'] });
+
+test('common item categories reject missing section text and invalid directory metadata', t => {
+    for (const category of ['book', 'quest_item', 'material', 'living_being']) {
+        const root = fixture(t, [category]);
+        write(root, `en/${category}/items/first.json`, {...document(category, 'Item'), info: [{type: 'description', title: 'Type'}]});
+        write(root, `en/${category}/pages.json`, [{...page('first', category), icon: null}, page('second.v1', category)]);
+        const report = validateExports(root, {categories: [category]});
+        hasError(report, `invalid_${category}_item`);
+        hasError(report, `invalid_${category}_page`);
+    }
+});
+
+test('incomplete character/weapon documents and unknown page enums cannot pass export validation', t => {
+    for (const category of ['character', 'weapon']) {
+        const root = fixture(t, [category]);
+        write(root, `en/${category}/items/first.json`, {name: 'Broken'});
+        const invalidPage = page('first', category);
+        if (category === 'character') invalidPage.element = 'amber';
+        else invalidPage.type = 'future';
+        write(root, `en/${category}/pages.json`, [invalidPage, page('second.v1', category)]);
+        const report = validateExports(root, {categories: [category]});
+        hasError(report, `invalid_${category}_item`);
+        hasError(report, `invalid_${category}_page`);
+    }
+});
 function hasError(report, code, suffix) {
     assert(report.errors.some(error => error.code === code && (!suffix || error.path.endsWith(suffix))), JSON.stringify(report.errors));
 }
@@ -221,7 +263,8 @@ test('nested directories and non-JSON files cannot masquerade as item files', t 
 test('validator imports only contracts/builtins and accesses only the selected export, read-only', t => {
     const root = fixture(t);
     const allowed = new Set(['node:path', '@inteyvat-wiki/wiki-contracts/registry', '@inteyvat-wiki/wiki-contracts/ids',
-        '@inteyvat-wiki/wiki-contracts/common', '@inteyvat-wiki/wiki-contracts/outfit']);
+        '@inteyvat-wiki/wiki-contracts/common', '@inteyvat-wiki/wiki-contracts/outfit',
+        '@inteyvat-wiki/wiki-contracts/character', '@inteyvat-wiki/wiki-contracts/weapon']);
     const readonlyFs = new Proxy({}, { get(_target, method) {
         assert(['lstatSync', 'readFileSync', 'readdirSync'].includes(method), `Unexpected filesystem access: ${String(method)}`);
         return (file, ...args) => {

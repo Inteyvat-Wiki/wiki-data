@@ -1,4 +1,5 @@
 import { create_page, export_category } from '~/utils/page';
+import { catalogue_periods, newest_period_first } from '~/utils/catalogue_periods';
 
 import { DocumentData } from "~/utils/data";
 import { ConvertRaw } from "~/utils/convert_raw";
@@ -21,14 +22,11 @@ export function get_readable(id: string, name: string, lang: Lang): Readable {
 }
 
 export function get_readable_list(lang: Lang): ReadablePages {
-    const res: ReadablePages = [];
-
-    for (let id in readable_list) {
-        const document_data = DocumentData.get_document(readable_list[id], lang);
-        res.push(create_page({ id, name: document_data.name }));
-    }
-
-    return res;
+    const periods = catalogue_periods('readables');
+    return newest_period_first(Object.entries(readable_list), ([id]) => periods.get(id)).map(([id, name]) => {
+        const document_data = DocumentData.get_document(name, lang);
+        return create_page({ id, name: document_data.name });
+    });
 }
 
 export function gen_readable(lang: Lang, path: string) {

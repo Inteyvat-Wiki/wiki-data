@@ -1,11 +1,10 @@
 import { create_page, export_category } from '~/utils/page';
 
-import { WeaponData } from "~/utils/data";
+import { MaterialData, WeaponData } from "~/utils/data";
 import { ConvertRaw } from "~/utils/convert_raw";
-import { Lang, t } from "~/utils/i18n";
+import { Lang } from "~/utils/i18n";
 import { Weapon, WeaponPages } from "~/types/weapon";
 import weapon_list from "~/data/weapons";
-import weapon_refine_material_list from "~/data/weapon_refine_materials";
 
 const weapon_max_acsension = {
     1: 4,
@@ -72,16 +71,16 @@ export function get_weapon(name: string, lang: Lang): Weapon {
     }
 
     function get_weapon_refine_material() {
-        const material_name = weapon_refine_material_list[name];
-        if (!material_name) {
+        const material_id = weapon_data.refinementMaterialId;
+        if (material_id === undefined) {
             return null;
         }
 
-        const material_data = WeaponData.get_material(material_name, lang);
+        const material_data = MaterialData.get_material_by_id(material_id, lang);
 
         return {
             name: material_data.name,
-            icon: ConvertRaw.get_images_url(material_data.images.filename_icon, `weapon/${name}/${material_name}_icon`),
+            icon: ConvertRaw.get_images_url(material_data.images.filename_icon, `weapon/${name}/refine_material_icon`),
             description: material_data.description,
         };
     }
@@ -104,14 +103,14 @@ export function get_weapon(name: string, lang: Lang): Weapon {
 export function get_weapon_list(lang: Lang): WeaponPages {
     const res: WeaponPages = [];
 
-    for (let name of weapon_list) {
+    for (const name of [...weapon_list].reverse()) {
         const weapon_data = WeaponData.get_weapon(name, lang);
         if (weapon_data) {
             res.push(create_page({
                 id: name,
                 name: weapon_data.name,
                 icon: ConvertRaw.get_images_url(weapon_data.images.filename_icon, `weapon/${name}/${name}_icon`),
-                type: ConvertRaw.get_weapon_type(weapon_data.weaponType) as any,
+                type: ConvertRaw.get_weapon_type(weapon_data.weaponType),
                 star: weapon_data.rarity,
             }));
         }

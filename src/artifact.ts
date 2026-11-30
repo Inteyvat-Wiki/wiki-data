@@ -47,7 +47,7 @@ export function get_artifact(name: string, lang: Lang): Artifact {
 export function get_artifact_list(lang: Lang): ArtifactPages {
     const res: ArtifactPages = [];
 
-    for (let name of artifact_list) {
+    for (const name of [...artifact_list].reverse()) {
         const artifact_data = ArtifactData.get_artifact(name, lang);
         if (artifact_data) {
             res.push(create_page({

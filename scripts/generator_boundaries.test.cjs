@@ -29,10 +29,211 @@ const writes = [];
 const page = load('src/utils/page.ts', { 'node:fs': {
     mkdirSync() {}, writeFileSync(file, data) { writes.push([file, data]); }, readdirSync() { return []; },
 } });
-const { ConvertRaw, mapped_key } = load('src/utils/convert_raw.ts', { './images': {
+const materialOrder = load('src/utils/material_order.ts');
+const { ConvertRaw, mapped_key } = load('src/utils/convert_raw.ts', { './furniture_roles': load('src/utils/furniture_roles.ts'), './images': {
     images: { fromName: () => null, fromPath: () => null, failures: new Set() }, prefer_image() {},
-}, './map_areas': load('src/utils/map_areas.ts'), './map_state_replay': load('src/utils/map_state_replay.ts') });
+}, './map_areas': load('src/utils/map_areas.ts', { './map_text': load('src/utils/map_text.ts') }),
+   './map_state_replay': load('src/utils/map_state_replay.ts') });
 const archiveImages = load('src/utils/archive_images.ts', { './convert_raw': { ConvertRaw } });
+const archiveOrder = load('src/utils/archive_order.ts');
+
+test('missing material type labels are omitted without synthesizing a source classification', () => {
+    let typeText;
+    const material = load('src/material.ts', {
+        '~/utils/page': page, '~/utils/material_order': materialOrder,
+        '~/utils/data': {MaterialData: {get_material: () => ({name: 'Trove', description: 'Original text', fullDescription: '',
+            typeText, images: {filename_icon: 'UI_Trove'}})}},
+        '~/utils/convert_raw': {ConvertRaw: {get_images_url: () => ''}},
+        '~/utils/i18n': {t: key => key}, '~/data/materials': {chest: ['trove']},
+    });
+    for (typeText of [undefined, '']) {
+        assert.deepEqual(material.get_material('trove', 'en', 'chest').info,
+            [{title: 'material.description', description: 'Original text', type: 'description'}]);
+    }
+    typeText = 'Chest';
+    assert.deepEqual(material.get_material('trove', 'en', 'chest').info[0],
+        {title: 'material.type', description: 'Chest', type: 'description'});
+});
+
+test('English and Chinese export labels contain the same keys', () => {
+    function keys(value, prefix = '') {
+        return Object.entries(value).flatMap(([key, item]) => typeof item === 'string'
+            ? [`${prefix}${key}`] : keys(item, `${prefix}${key}.`)).sort();
+    }
+    const locale = code => JSON.parse(fs.readFileSync(path.join(root, `i18n/locales/${code}.json`), 'utf8'));
+    assert.deepEqual(keys(locale('en')), keys(locale('zh_hans')));
+});
+
+test('task item operations resolve ordinary materials and category-qualified maintained pages', () => {
+    let output = 'first';
+    const calls = [];
+    const material = {id: 100061, name: 'Raw Meat', images: {filename_icon: 'UI_ItemIcon_100061'}};
+    const quest = {id: 300001, name: 'Quest item', images: {filename_icon: 'UI_ItemIcon_300001'}};
+    const module = load('src/utils/task_item.ts', {
+        '~/utils/data': {QuestItemData: {find_quest_item: id => id === quest.id ? quest : undefined},
+            MaterialData: {find_material: (id, lang) => id === material.id ? {...material, name: `${material.name}/${lang}`} : undefined}},
+        '~/utils/convert_raw': {ConvertRaw: {get_images_url: (name, target) => {calls.push([output, name, target]); return `/${output}/${target}.png`;}}},
+        '~/utils/output': {get_output_root: () => output},
+        '~/utils/page_reference': {source_page_ids: category => new Map(category === 'material'
+            ? [[material.id, ['raw_meat']]] : [[quest.id, ['quest_item']]])},
+    });
+    const source = {type: 'item', action: 'remove', items: [{id: material.id, count: 3}, {id: 999, count: null}],
+        choices: [{id: quest.id}]};
+    const before = JSON.stringify(source), result = module.get_task_item_operation(source, 'en');
+    assert.deepEqual(result.items[0], {id: 100061, count: 3, name: 'Raw Meat/en',
+        page: {category: 'material', id: 'raw_meat'}, icon: '/first/material/raw_meat/raw_meat_icon.png'});
+    assert.deepEqual(result.items[1], {id: 999, count: null});
+    assert.deepEqual(result.choices[0].page, {category: 'quest_item', id: 'quest_item'});
+    assert.equal(module.get_task_item_operation(source, 'zh_hans').items[0].name, 'Raw Meat/zh_hans');
+    const size = calls.length; module.get_task_item_operation(source, 'en'); assert.equal(calls.length, size);
+    output = 'second';
+    assert.equal(module.get_task_item_operation(source, 'en').items[0].icon, '/second/material/raw_meat/raw_meat_icon.png');
+    assert.equal(JSON.stringify(source), before);
+});
+
+test('outfit page references use maintained character-costume IDs, including grouped items', () => {
+    const module = load('src/utils/page_reference.ts', {
+        './source_alias': load('src/utils/source_alias.ts'),
+        'node:fs': {existsSync: () => true, readFileSync: () => JSON.stringify([
+            {id: 'amber_costume', name: 'Costume'}, {id: 'second_costume', name: 'Second'},
+        ])},
+        '~/utils/data': {}, '~/utils/page': page,
+        '~/data/characters': [], '~/data/materials': {}, '~/data/npcs': {}, '~/data/tasks': {},
+        '~/data/quest_items': {}, '~/data/books': {},
+        '~/data/outfits': {character: {amber_costume: 200201, paired: {second_costume: 200202, omitted_costume: 200203}},
+            weapon: {wrong_namespace: 200201}, glider: {wrong_glider: 200202}},
+    });
+    const references = new module.PageReferences('/fixture');
+    assert.deepEqual(references.resolve('outfit', 200201, 'en'), {category: 'outfit', id: 'amber_costume', name: 'Costume'});
+    assert.deepEqual(references.resolve('outfit', 200202, 'en'), {category: 'outfit', id: 'second_costume', name: 'Second'});
+    assert.equal(references.resolve('outfit', 200203, 'en'), null, 'not published in this output');
+    assert.equal(references.resolve('outfit', 999, 'en'), null);
+});
+
+test('task lookups verify both identities even if the provider returns a fuzzy candidate', () => {
+    const canonical = { id: 351, alias: 'Quest 351, File 351' };
+    const variant = { id: 351, alias: 'Quest 351, File 16072349837766113727' };
+    const { TaskData } = load('src/utils/data.ts', {
+        './source_alias': load('src/utils/source_alias.ts'),
+        '@inteyvat-wiki/genshin-db': { Language: {} },
+        './genshin': { tasks: (key, options) => {
+            assert.equal(options.matchNames, false);
+            return key === variant.alias ? variant : canonical;
+        } },
+    });
+    assert.equal(TaskData.get_task('Quest 351', 'en'), canonical);
+    assert.equal(TaskData.get_task(variant.alias, 'en'), variant);
+    assert.throws(() => TaskData.get_task('Quest 45100', 'en'), /not found/);
+    assert.throws(() => TaskData.get_task('Quest 351, File 16072349837766113728', 'en'), /not found/);
+});
+
+test('cold and warm task references agree on hidden text, missing text and tied step order', () => {
+    const tasks = { visible: { showType: 'QUEST_SHOW', name: 'Visible', steps: [
+        { id: 20, order: 2, description: 'Shown' }, { id: 10, order: 1, description: 'Secret', listShowType: 'QUEST_HIDDEN' },
+        { id: 21, order: 2, description: '' },
+    ], talks: [] }, hidden: { showType: 'QUEST_HIDDEN', name: 'Hidden', steps: [{ id: 30, order: 1, description: 'Step' }], talks: [] } };
+    const api = load('src/task.ts', {
+        '~/utils/data': { TaskData: { get_task: key => tasks[key] } },
+        '~/data/tasks': { world_quests: { visible_page: 'visible', hidden_page: 'hidden' } },
+        '~/utils/dialogue': {}, '~/utils/page': {}, '~/utils/catalogue_periods': {}, '~/utils/map_page_locations': {},
+        '~/utils/i18n': {}, '~/utils/task_condition': {}, '~/utils/task_narration': {}, '~/utils/task_bubble': {}, '~/utils/task_item': {},
+    });
+    const refs = omitHiddenText => [...api.get_task_step_references('zh_hans', { omitHiddenText }).values()]
+        .map(({ step, title, subtitle }) => [step, title, subtitle]);
+    const full = refs(false), stripped = refs(true);
+    assert.deepEqual(full, [[1, 'Visible', 'Secret'], [2, 'Visible', 'Shown'], [3, 'Visible', '3'], [1, 'hidden_page', 'Step']]);
+    assert.deepEqual(stripped, [[1, 'Visible', ''], [2, 'Visible', 'Shown'], [3, 'Visible', ''], [1, '', 'Step']]);
+    api.get_task_ids();
+    assert.deepEqual(refs(false), full);
+    assert.deepEqual(refs(true), stripped);
+});
+
+test('source page references retain exact Quest/File identities without using a file ID as a quest ID', () => {
+    const module = load('src/utils/page_reference.ts', {
+        './source_alias': load('src/utils/source_alias.ts'),
+        'node:fs': {existsSync: () => true, readFileSync: () => JSON.stringify([
+            {id: 'final_judgment', name: 'Final Judgment'}, {id: 'variant', name: 'Variant'}, {id: 'short', name: 'Short'},
+        ])},
+        '~/utils/data': {}, '~/utils/page': page,
+        '~/data/characters': [], '~/data/materials': {}, '~/data/npcs': {},
+        '~/data/tasks': {world: {final_judgment: 'Quest 76096, File 76096', variant: 'Quest 7031, File 16072349837766113727',
+            short: 'Quest 1', wrong_kind: 'Book 2', malformed: 'Quest 3, File unknown'}},
+        '~/data/quest_items': {}, '~/data/books': {}, '~/data/outfits': {character: {}},
+    });
+    const references = new module.PageReferences('/fixture');
+    assert.deepEqual(references.resolve('task', 76096, 'en'), {category: 'task', id: 'final_judgment', name: 'Final Judgment'});
+    assert.equal(references.resolve('task', 7031, 'en').id, 'variant');
+    assert.equal(references.resolve('task', 1, 'en').id, 'short');
+    assert.equal(references.resolve('task', 2, 'en'), null);
+    assert.equal(references.resolve('task', 3, 'en'), null);
+    assert.equal(references.resolve('task', Number('16072349837766113727'), 'en'), null);
+});
+
+test('character parameter references are resolved during export, including integer format suffixes', () => {
+    const { character_parameter_text } = load('src/utils/character_text.ts');
+    const source = { skills: [{sub_ids: [11, 12], params: {param1: [0.3, 0.5]}}],
+        talents: [{id: 21, params: {param1: 40000, param2: 6500, param3: 3500, param4: 1.6}}] };
+    const before = JSON.stringify(source), text = character_parameter_text(source);
+    assert.equal(text('{PARAM#P21|1S1:I}/{PARAM#P21|2S1:I}/{PARAM#P21|3S1:I}'), '40000/6500/3500');
+    assert.equal(text('{PARAM#P11|1S100}%/{PARAM#P12|1S100}%'), '30%/50%');
+    assert.equal(text('{PARAM#P21|4S1:I}'), '2');
+    assert.equal(text('{NICKNAME} {LINK#N1}text{/LINK}'), '{NICKNAME} {LINK#N1}text{/LINK}');
+    for (const token of ['{PARAM#P21|1S1:X}', '{PARAM#P99|1S1}', '{PARAM#P21|99S1}', '{PARAM#future}'])
+        assert.throws(() => text(token), /character parameter/);
+    assert.equal(JSON.stringify(source), before);
+});
+
+test('task subtitles explicitly convert published fields, reject new enums/fields and preserve source objects', () => {
+    const line = {content: 'Hello', role: 'npc', speaker: 'Fixture', next_dialogs: [{dialog: 2}], duration: 2};
+    const note = {type: 'narration', step: 12301, event: 'start', source: 'fixture',
+        conditions: [{type: 'boolean', id: 'check', title: 'Check', subtitle: '', value: false}],
+        after: 'finish:12301:1', delay: 0, dialogs: {'1': line}};
+    const speech = {type: 'speech_bubble', step: 12301, event: 'finish', source: 'fixture', api: 'CreateSpeechBubbleTask',
+        scope: 'quest', conditions: [], action: 'create', npc_id: 1, dialog_id: 2, dialog: line, text_sources: ['fixture'],
+        parameters: [1, false, null, {reference: 'input'}, {unknown: true}], callbacks: [{source: 'fixture', method: 'Delay', argument: 0, kind: 'delay'}]};
+    const record = {id: 123, name: 'Fixture', narrations: {'start:12301:1': note}, bubbles: {'finish:12301:2': speech}};
+    const get = value => load('src/utils/task_subtitles.ts', {'./convert_raw': {ConvertRaw}, './genshin': {
+        Language: {English: 'English'}, tasksubtitles: () => [value],
+    }}).get_task_subtitles(123, new Map([[12301, 1]]), 'en');
+    const before = JSON.stringify(record), result = get(record);
+    assert.equal(result.narrations['start:1:1'].after, 'finish:1:1');
+    assert.equal(result.bubbles['finish:1:2'].step, 1);
+    assert.deepEqual(result.bubbles['finish:1:2'].parameters, speech.parameters);
+    result.bubbles['finish:1:2'].parameters[3].reference = 'changed';
+    assert.equal(JSON.stringify(record), before);
+    for (const change of [
+        value => value.narrations['start:12301:1'].event = 'future',
+        value => value.narrations['start:12301:1'].extra = true,
+        value => value.narrations['start:12301:1'].dialogs['1'].next_dialogs[0].raw = true,
+        value => value.bubbles['finish:12301:2'].dialog.role = 'future',
+        value => value.bubbles['finish:12301:2'].scope = 'future',
+        value => value.bubbles['finish:12301:2'].action = 'future',
+        value => value.bubbles['finish:12301:2'].parameters[3].raw = true,
+        value => value.bubbles['finish:12301:2'].callbacks[0].kind = 'future',
+    ]) {
+        const changed = structuredClone(record); change(changed);
+        assert.throws(() => get(changed), /Unmapped.*subtitle/);
+    }
+});
+
+test('NPC birth points do not publish uninterpreted source condition objects', () => {
+    const npc = load('src/npc.ts', {
+        '~/utils/map_page_locations': {npc_birth_location: () => ({map_link: '[[iw:map/teyvat?x=1&z=3]]'})},
+        '~/data/npcs': {}, '~/utils/page': page, '~/utils/data': {NpcData: {}}, '~/utils/i18n': {},
+        '~/utils/dialogue': {get_key_map: () => new Map(), get_source_dialog: value => value,
+            get_talk_dialogs: () => ({}), map_ids: ids => ids},
+        '~/utils/task_condition': {get_task_conditions: () => []},
+        '~/task': {get_task_step_references: () => new Map(), get_task_id_map: () => new Map()},
+    });
+    const source = {id: 123, name: 'Fixture', talks: [], entryTalks: [], diagnostics: [],
+        birthPoints: [{sceneId: 3, id: 42, position: [1, 2, 3], source: 'fixture.json',
+            rawConditions: [[{$type: 'obfuscated.source.Type', condType: 'UNKNOWN', paramList: [1, 2]}]]}]};
+    const before = JSON.stringify(source);
+    const result = npc.get_npc(source, 'en');
+    assert.deepEqual(result.birth_points, [{scene_id: 3, id: 42, position: [1, 2, 3], source: 'fixture.json', map_link:'[[iw:map/teyvat?x=1&z=3]]'}]);
+    assert(!JSON.stringify(result).includes('raw_conditions'));
+    assert.equal(JSON.stringify(source), before, 'Raw evidence stays upstream and unchanged');
+});
 let records = [];
 const directories = {
     archive_directories: { tcg: {}, serenitea: {}, miliastra: {}, misc: {} },
@@ -49,11 +250,54 @@ const archive = load('src/utils/archive.ts', {
     '~/utils/convert_raw': { ConvertRaw }, '~/utils/images': { image_basename: name => name },
     '~/utils/data': { ArchiveData: { get_records: () => records } },
     '~/utils/page_reference': references, '~/utils/page_groups': grouping, '~/utils/archive_images': archiveImages,
+    '~/utils/archive_order': archiveOrder,
+    '~/utils/character_order': load('src/utils/character_order.ts'),
+});
+
+test('classic lists export newest first without changing their maintained directories', () => {
+    const catalogue = ['first', 'second', 'latest'];
+    const methods = { character: 'get_character', weapon: 'get_weapon', artifact: 'get_artifact' };
+    const sample = { name: 'Sample', images: {}, elementType: 'ELEMENT_PYRO', weaponType: 'WEAPON_BOW', rarity: 4, rarityList: [4, 5] };
+    for (const [type, getter] of Object.entries(methods)) {
+        const dataType = `${type[0].toUpperCase()}${type.slice(1)}Data`;
+        const exporter = load(`src/${type}.ts`, {
+            '~/utils/character_text': load('src/utils/character_text.ts'),
+            '~/utils/page': page,
+            '~/utils/data': { [dataType]: { [getter]: () => sample } },
+            '~/utils/convert_raw': { ConvertRaw },
+            '~/utils/i18n': { t: key => key },
+            '~/data/characters': catalogue, '~/data/weapons': catalogue, '~/data/artifacts': catalogue,
+        });
+        assert.deepEqual(exporter[`get_${type}_list`]('en').map(entry => entry.id), ['latest', 'second', 'first']);
+        assert.deepEqual(catalogue, ['first', 'second', 'latest']);
+    }
 });
 const misc = load('src/misc.ts', {
     '~/utils/data': { MiscData: { get_records: () => records } }, '~/utils/page': page,
     '~/utils/archive': archive, '~/utils/page_reference': references, '~/utils/convert_raw': { ConvertRaw },
-    '~/utils/page_groups': grouping, '~/utils/archive_directory': directories, '~/utils/archive_images': archiveImages,
+    '~/utils/page_groups': load('src/utils/page_groups.ts', {'~/utils/page': page, '~/data/miliastra_hall_groups': []}),
+    '~/utils/archive_directory': directories, '~/utils/archive_images': archiveImages,
+    '~/utils/archive_order': archiveOrder,
+});
+
+test('misc sorts achievements and collections by source position without splitting stage pages', () => {
+    const item = (type, id, sortOrder, relations = []) => ({type, id: `${type}-${id}`, sortOrder, order: 0, show: true,
+        name: `${type} ${id}`, description: `${id}`, sections: [], images: [], relations, source: {id: `${id}`, table: 'fixture', hashes: []}});
+    const stage = (id, role) => ({category: 'misc', id: `achievement-${id}`, name: `${id}`, role});
+    const input = [item('achievement', 40), item('achievement', 35, 2), item('achievement', 30, 4, [stage(20, 'previous_stage')]),
+        item('achievement', 20, 1, [stage(30, 'next_stage')]), item('achievement', 15, 2),
+        item('achievement_group', 1, 2), item('achievement_group', 0, 1), item('namecard', 9, 10), item('namecard', 8, 1)];
+    for (const lang of ['zh_hans', 'en']) {
+        const result = misc.convert_misc_records(input, lang, {});
+        assert.deepEqual(result.list.filter(page => page.show).map(page => page.source_id), [
+            'achievement-20', 'achievement-15', 'achievement-35', 'achievement-40', 'achievement_group-0', 'achievement_group-1', 'namecard-9', 'namecard-8',
+        ]);
+        const first = result.list[0];
+        assert.deepEqual(first.items, ['fixture_achievement_20', 'fixture_achievement_30']);
+        assert.equal(first.description, '20\n30');
+        assert.equal(result.list.find(page => page.source_id === 'achievement-30').show, false);
+        assert(!JSON.stringify(result).includes('sortOrder'));
+    }
 });
 
 test('compile-only negative cases and precise return types (no emitted files)', () => {
@@ -92,6 +336,58 @@ test('menu uses the last catalogue entry and reports empty lists before querying
     }
 });
 
+test('material generator applies archive order in both languages without changing group IDs, covers or members', () => {
+    const catalogue = {develop: ['single', ['first', 'last'], 'unknown'], food: ['dish_b', 'dish_a']};
+    const before = structuredClone(catalogue);
+    const ranks = {single: 10, first: 40, last: 5};
+    const material = load('src/material.ts', {
+        '~/utils/page': page, '~/utils/material_order': materialOrder,
+        '~/utils/data': { MaterialData: {
+            get_material(id, lang) { return {name: `${lang}/${id}`, description: 'Text', typeText: 'Material', rarity: 3,
+                fullDescription: '', sortRank: 0, sortOrder: ranks[id], images: {filename_icon: id}}; },
+            get_food(id, lang) { return {name: `${lang}/${id}`, foodtype: 'SPECIALTY', description: 'Text', effect: 'Effect',
+                rarity: 1, filterText: 'Food', images: {filename_icon: id}}; },
+        } },
+        '~/utils/convert_raw': {ConvertRaw: {get_images_url: name => `${name}.png`}},
+        '~/utils/i18n': {t: key => key}, '~/data/materials': catalogue,
+    });
+    for (const lang of ['zh_hans', 'en']) {
+        const list = material.get_material_list(lang);
+        assert.deepEqual(list.map(entry => entry.id), ['last-group', 'first', 'last', 'single', 'unknown', 'dish_b', 'dish_a']);
+        assert.equal(list[0].name, `${lang}/last`);
+        assert.equal(list[0].icon, 'last.png');
+        assert.deepEqual(list[0].items, ['first', 'last']);
+        assert.equal(list[1].show, false);
+        assert.deepEqual(list[1].related_items, ['last']);
+        assert(!JSON.stringify(list).includes('sortOrder'));
+        assert(!JSON.stringify(list).includes('sortRank'));
+    }
+    assert.deepEqual(catalogue, before);
+});
+
+test('food generator uses inventory rank then dish type, independent of localized names or mixed source IDs', () => {
+    const catalogue = {food: ['special', 'later', 'normal', 'unknown']};
+    const ranks = {normal: 10, special: 10, later: 20};
+    const material = load('src/material.ts', {
+        '~/utils/page': page, '~/utils/material_order': materialOrder,
+        '~/utils/data': {MaterialData: {
+            get_material() { throw new Error('Food must not query the material catalogue'); },
+            get_food(id, lang) { return {name: `${lang}/${id}`, id: id === 'special' ? 10000021 : 1004,
+                foodtype: id === 'special' ? 'SPECIALTY' : 'NORMAL', sortRank: ranks[id],
+                rarity: 1, filterText: 'Food', images: {filename_icon: id}}; },
+        }},
+        '~/utils/convert_raw': {ConvertRaw: {get_images_url: name => `${name}.png`}},
+        '~/utils/i18n': {t: key => key}, '~/data/materials': catalogue,
+    });
+    for (const lang of ['zh_hans', 'en']) {
+        const list = material.get_material_list(lang);
+        assert.deepEqual(list.map(entry => entry.id), ['normal', 'special', 'later', 'unknown']);
+        assert.equal(list[1].name, `${lang}/special`);
+        assert(!JSON.stringify(list).includes('sortRank'));
+    }
+    assert.deepEqual(catalogue.food, ['special', 'later', 'normal', 'unknown']);
+});
+
 test('create_page matches the previous spread/default order and copies entry arrays', () => {
     const entry = { id: 'group', show: true, items: ['other', 'demo'], related_items: ['third'] };
     const fixtures = [
@@ -117,6 +413,7 @@ test('explicit mappings keep old spellings and reject unknown or inherited keys'
         ['get_loading_action', 'SITUATION_TYPE_ENTER_BYD_HALL', 'miliastra_hall'],
         ['get_loading_terrain', 'LOADING_AREA_CITY', 'city'], ['get_card_type', 'GCG_CARD_MODIFY', 'equipment'],
         ['get_card_tag', 'GCG_TAG_WEAPON_POLE', 'weapon_pole'], ['get_furniture_role', '', 'entry'],
+        ['get_element', 'ELEMENT_PYRO', 'pyro'], ['get_weapon_type', 'WEAPON_POLE', 'polearm'],
     ];
     for (const [method, input, expected] of cases) {
         assert.equal(ConvertRaw[method](input), expected);
@@ -125,6 +422,10 @@ test('explicit mappings keep old spellings and reject unknown or inherited keys'
     assert.equal(mapped_key({ A: 'a' }, 'A', 'fixture'), 'a');
     assert.throws(() => mapped_key(Object.create({ inherited: 'bad' }), 'inherited', 'fixture'), /Unmapped/);
     assert.equal(ConvertRaw.get_element('ELEMENT_NONE'), undefined);
+    assert.equal(ConvertRaw.get_character_element('ELEMENT_NONE', 'aether_anemo'), 'anemo');
+    assert.equal(ConvertRaw.get_character_element('ELEMENT_PYRO', 'amber'), 'pyro');
+    assert.throws(() => ConvertRaw.get_character_element('ELEMENT_NONE', 'amber'), /Unmapped/);
+    assert.throws(() => ConvertRaw.get_character_element('ELEMENT_FUTURE', 'aether_anemo'), /Unmapped/);
     assert.equal(ConvertRaw.get_weapon_type('WEAPON_POLE'), 'polearm');
     assert.equal(ConvertRaw.get_archive_image_kind('card_face:GCG_CARD_FACE_GOLD:003'), 'card_face:gold:003');
     assert.equal(ConvertRaw.get_archive_section_kind('biography:17'), 'biography:17');
@@ -167,7 +468,7 @@ test('misc loading branches preserve JSON, order, omission, and source immutabil
 
 test('misc tutorial/message enums and resolved images retain the existing JSON shape', () => {
     const source = { ...baseRecord('tutorial'), tutorial_category: 'CODEX_SYSTEM', images: [{ name: 'picture', kind: 'illustration' }],
-        message_thread: { initial: ['one'], nodes: [{ id: 'one', kind: 'IMAGE', text: 'Text', next: [], image: { name: 'picture', kind: 'illustration' } }] } };
+        message_thread: { initial: ['one'], nodes: [{ id: 'one', kind: 'IMAGE', text: 'Text', next: [], upstream_only: true, image: { name: 'picture', kind: 'illustration' } }] } };
     const result = misc.convert_misc_records([source], 'en', {});
     assert.equal(result.files[0].data.tutorial_category, 'system');
     assert.equal(result.list[0].tutorial_category, 'system');
@@ -182,6 +483,28 @@ function narrativeTalk() {
     return { source_id: 1, title: 'Talk', priority: 0, begin_way: null, next_talks: [], trigger_ids: [],
         trigger_points: [], objects: [], dialogs: { '1': { role: 'npc', content: 'Hi', next_dialogs: [] } }, conditions: [] };
 }
+test('archive generator orders card lists by source rank but keeps manual stage order', () => {
+    const entry = (type, id, sortOrder) => ({ ...baseRecord(type), id: `${type}-${id}`, sortOrder,
+        talks: {}, entry_talks: [], ...(type === 'card' ? { card_type: { id: 'GCG_CARD_EVENT', name: 'Event' }, tags: [] } : {}) });
+    records = [entry('card', 1, 30), entry('card', 9, 5), entry('card', 8, 5), entry('stage', 5, 20), entry('stage', 3, 1)];
+    const result = archive.get_archive_export('tcg', 'en');
+    assert.deepEqual(result.list.map(page => page.source_id), ['card-8', 'card-9', 'card-1', 'stage-5', 'stage-3']);
+    assert(!JSON.stringify(result).includes('sortOrder'));
+});
+
+test('archive generator keeps source subcategory positions and multi-category membership', () => {
+    const future = { id: 'furniture-999', type: 'furniture', relations: [], furniture_type: 'FUTURE_UNKNOWN' };
+    assert.deepEqual([...archive.get_archive_excluded_ids('serenitea', [future], new Set())], []);
+    assert.throws(() => archive.get_archive_excluded_ids('serenitea', [future], new Set([future.id])), /Unmapped furniture role/);
+    const classifications = [{id: '10', group_id: '1', group_name: 'A', name: 'Child A', order: 2},
+        {id: '3', group_id: '2', group_name: 'B', name: 'Child B', order: 5}];
+    const entry = (id, value) => ({ ...baseRecord('furniture'), id: `furniture-${id}`, classifications: value, talks: {}, entry_talks: [] });
+    records = [entry(10, classifications), entry(2, classifications.slice(0, 1))];
+    const result = archive.get_archive_export('serenitea', 'en');
+    assert.deepEqual(result.list.map(page => page.source_id), ['furniture-2', 'furniture-10']);
+    assert.deepEqual(result.list[1].classifications, classifications);
+});
+
 test('archive documents/pages keep converted card metadata and do not mutate source records', () => {
     records = [{ ...baseRecord('card'), card_type: { id: 'GCG_CARD_CHARACTER', name: 'Character' },
         tags: [{ id: 'GCG_TAG_ELEMENT_PYRO', name: 'Pyro', order: 0, hidden: false }], entry_talks: [1], talks: { '1': narrativeTalk() } }];
