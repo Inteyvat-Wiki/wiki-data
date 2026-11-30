@@ -1,6 +1,7 @@
 import type { MapRecord } from '@inteyvat-wiki/genshin-db';
 import { isMapCatalogue, type MapCatalogue, type MapCatalogueItem } from '@inteyvat-wiki/wiki-contracts/map';
 import { map_icon_exporter } from './map_icons';
+import { map_text_lines } from './map_text';
 import { ConvertRaw } from './convert_raw';
 import { map_dungeon_link, type MapDungeonPage } from './map_dungeon_links';
 
@@ -16,10 +17,10 @@ export function convert_map_record(record: MapRecord, _lang: Locale, icon?: stri
     const source = ConvertRaw.get_map_record(record);
     const result: MapCatalogueItem = {
         id: source.id, kind: source.kind,
-        label: escape_map_text(source.name), description: escape_map_text(source.description),
+        label: escape_map_text(map_text_lines(source.name)), description: escape_map_text(map_text_lines(source.description)),
         // Required by the shared schema. Research metadata stays in the upstream cache.
         details: [], issues: [],
-        texts: source.texts.map(text => ({ label: '', text: escape_map_text(text) })),
+        texts: source.texts.map(text => ({ label: '', text: escape_map_text(map_text_lines(text)) })),
         relations: source.related.map(id => ({ label: '', target: { category: 'map', id } })),
     };
     if (icon) result.icon = icon;

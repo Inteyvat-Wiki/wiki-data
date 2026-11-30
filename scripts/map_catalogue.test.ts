@@ -4,6 +4,7 @@ import { ConvertRaw } from '../src/utils/convert_raw';
 import type { MapRecord } from '@inteyvat-wiki/genshin-db';
 import { convert_map_catalogue, convert_map_record } from '../src/utils/map_catalogue';
 import { map_dungeon_pages } from '../src/utils/map_dungeon_links';
+import { geography_location, npc_birth_location } from '../src/utils/map_page_locations';
 
 function record(overrides: Partial<MapRecord> = {}): MapRecord {
     return { schema: 1, id: 'floor-1', kind: 'floor', name: 'Original', description: '', texts: [], relations: [],
@@ -12,12 +13,32 @@ function record(overrides: Partial<MapRecord> = {}): MapRecord {
         source: { file: 'upstream-only', id: '1', hashes: [], fields: ['OBFUSCATED'] }, diagnostics: [], ...overrides };
 }
 test('source evolution stops at the explicit export boundary', () => {
+    const versions = { ...record(), introducedVersion: '7.2', updatedVersion: null };
+    assert.deepEqual(convert_map_record(versions, 'en'), convert_map_record(record(), 'en'));
+    assert.throws(() => convert_map_record({ ...versions, updatedVersion: 7 } as unknown as MapRecord, 'en'), /Invalid map record version: updatedVersion/);
     assert.throws(() => convert_map_record(record({ data: { ...record().data, unexpected: 1 } }), 'en'), /Unmapped/);
     assert.throws(() => convert_map_record({ ...record(), leaked: true } as MapRecord, 'en'), /Unmapped/);
     assert.throws(() => convert_map_record(record({ data: { ...record().data, name_condition: { type: 'NEW_ENUM' } } }), 'en'), /Unmapped/);
     assert.throws(() => convert_map_record(record({ schema: 2 } as unknown as Partial<MapRecord>), 'en'), /schema/);
     assert.throws(() => ConvertRaw.get_map_record(record({ diagnostics: ['new_diagnostic'] })), /Unmapped map diagnostic/);
     assert.throws(() => ConvertRaw.get_map_record(record({ texts: [{ role: 'new_role', text: 'Original' }] })), /Unmapped map text role/);
+});
+
+test('page locations prefer an exact listed entrance and otherwise need a known scene and an actual position', () => {
+    const dungeon = {sceneId:3, id:1, entryId:1002};
+    const entrance = record({kind:'point', id:'point-3-1', data:{scene_id:3, point_id:1, dungeon_entry_id:1002}});
+    assert.deepEqual(geography_location(dungeon, () => entrance), {map_link:'[[iw:map-place/point-3-1]]'});
+    assert.throws(() => geography_location({...dungeon, entryId:1003}, () => entrance), /Mismatched/);
+    const view = {id:9, areaId:1};
+    const viewpoint = record({kind:'viewpoint', id:'viewpoint-9', data:{viewpoint_id:9, scene_id:3}});
+    assert.deepEqual(geography_location(view, () => undefined), {});
+    assert.deepEqual(geography_location(view, () => viewpoint), {});
+    const positioned = {...viewpoint, data:{...viewpoint.data, position:{x:0,y:99,z:-2.5}}};
+    assert.deepEqual(geography_location(view, () => positioned), {map_link:'[[iw:map/teyvat?x=0&z=-2.5]]'});
+    const base = {id:42, sceneId:3, source:'fixture', position:[0, 99, -2.5] as [number, number, number]};
+    assert.deepEqual(npc_birth_location(base), {map_link:'[[iw:map/teyvat?x=0&z=-2.5]]'});
+    for (const point of [{...base,sceneId:999999}, {...base,position:null}, {...base,platform:{groupId:1,configId:2}}])
+        assert.deepEqual(npc_birth_location(point), {});
 });
 
 test('catalogue contains original text and target names without source explanations', () => {

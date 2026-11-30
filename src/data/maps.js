@@ -1,6 +1,7 @@
 // 地图展示的显式导出目录；未列出的场景、地点和区域不会自动进入地图。
 // 地点、文字标签与区域行尾注释为源数据简中名称；遮罩组注释仅说明人工目录归类，不进入展示条件。
 // labels 单独维护原生文字，不按是否有图标筛选；places 维护地点标记。
+// places 的一级区域区段仅方便维护；未能定位到现有区段的新地点先放「待分区」。
 // 名称或描述缺失的地点保留为注释，不进入地图展示；双语原文均需完整。
 // 二级区域需同时列入其一级父区域。目录仅控制选择，业务数据仍通过 genshin-db 查询。
 /** @type {import('./data').MapDirectory} */
@@ -10,8 +11,8 @@ const data = {
         // #region scene:teyvat 提瓦特
         "teyvat": {
             "source": "scene-3",                                                            // 提瓦特
-            // 恢复此前默认的大世界原生红色边界；固定展示，不生成预览选择器。
-            "boundary": "resource-boundary-50b527fb400cd13ff9b0c457",
+            // 7.2 · LimitRegion 31030 的 GlobalOpenArea7_2，使用原生遮罩和网格。
+            "boundary": "resource-boundary-f07fcfab4ffdd23d5834c303",
             // 主世界对应多个国家标签；此处采用已核实的地图界面标题。
             "title": {
                 "zh_hans": "提瓦特",                                                           // UI_MAP_TABBUTTON_TAB_TIVAT
@@ -22,86 +23,86 @@ const data = {
             "maskGroups": {
                 // 地图区域 36；保留该片区的全部图像。
                 "mask-area-36": [
-                    "resource-atlas-369cd5b35da326e4c3e25a8d",
+                    "resource-atlas-9436d394b507517fa9cafbcb",
                 ],
                 // 地图区域 37；保留该片区的全部图像。
                 "mask-area-37": [
-                    "resource-atlas-8b100107c34f34e5f0db77a6",
+                    "resource-atlas-bbff87b989b4d8bcb3341fb6",
                 ],
                 // 地图区域 38；保留该片区的全部图像。
                 "mask-area-38": [
-                    "resource-atlas-7f08e40ca1fd2b13a551d0e4",
+                    "resource-atlas-501d2fdafc9a970eaf539d9d",
                 ],
                 // 地图区域 39；保留该片区的全部图像。
                 "mask-area-39": [
-                    "resource-atlas-d41455997d8fd244855d43ff",
+                    "resource-atlas-3f13b2a9de754c28448d55be",
                 ],
                 // 地图区域 40；保留该片区的全部图像。
                 "mask-area-40": [
-                    "resource-atlas-4668902f6dc3aa2b1605f90a",
+                    "resource-atlas-ff58e4847fe0e7c818a99f95",
                 ],
                 // 地图区域 41；保留该片区的全部图像。
                 "mask-area-41": [
-                    "resource-atlas-902e8a390459579e68edbcee",
+                    "resource-atlas-660414470751267786f92022",
                 ],
                 // 地图区域 42、43；同片区的图像变体或相邻组成部分；分别保留显示条件。
                 "mask-area-42-43": [
-                    "resource-atlas-59f054c37af6fcce131d650a",
-                    "resource-atlas-3324ccdb397f2a9699f589d0",
+                    "resource-atlas-960f9ed0a3672cdee8adb179",
+                    "resource-atlas-e1d071edbb23c117921cdcc6",
                 ],
                 // 地图区域 44；保留该片区的全部图像。
                 "mask-area-44": [
-                    "resource-atlas-c4ac2720b9404d19d7dd1645",
+                    "resource-atlas-63f409b2a19c2de76a5ea4f4",
                 ],
                 // 地图区域 45、46、47、48、49、50；同片区的图像变体或相邻组成部分；分别保留显示条件。
                 "mask-area-45-46-47-48-49-50": [
-                    "resource-atlas-d1d1f0c9cc0023e3bf03fd5c",
-                    "resource-atlas-8d726b2437d893aac569436f",
-                    "resource-atlas-8750fe1f45816907675d5f18",
-                    "resource-atlas-09d28254a4cc9288858cc798",
-                    "resource-atlas-075e5af8032772fd62f3f3d0",
-                    "resource-atlas-2b1ac8111ebe13be04362963",
+                    "resource-atlas-182f58a47a2ab339d8d881f7",
+                    "resource-atlas-20ceae9728b0c9ad43228c9d",
+                    "resource-atlas-daff48ab7e0355095d560073",
+                    "resource-atlas-2cdf310ea76bd17b17d89a42",
+                    "resource-atlas-b129c64fbb1a00a63551c332",
+                    "resource-atlas-75871685f0525d6c610db7eb",
                 ],
                 // 地图区域 51、52、53；同片区的图像变体或相邻组成部分；分别保留显示条件。
                 "mask-area-51-52-53": [
-                    "resource-atlas-8d5bcf788704de4510eedf5d",
-                    "resource-atlas-3b3c48e9ccc24b5ab1a8ae29",
-                    "resource-atlas-5024c8c053e9e52ed95f384f",
+                    "resource-atlas-5ffc385f1b8e7168ef7b3601",
+                    "resource-atlas-03083322c0f19040a9140a36",
+                    "resource-atlas-360b10d0c24e5f73e8aabdbc",
                 ],
                 // 地图区域 54；保留该片区的全部图像。
                 "mask-area-54": [
-                    "resource-atlas-b93da16b2d05759d889c92d3",
+                    "resource-atlas-d07bb4fcff9f888690b79272",
                 ],
                 // 地图区域 55；保留该片区的全部图像。
                 "mask-area-55": [
-                    "resource-atlas-31cfeb795e30e9d023522e7d",
+                    "resource-atlas-c389db69ac4d589622790a15",
                 ],
                 // 地图区域 56；保留该片区的全部图像。
                 "mask-area-56": [
-                    "resource-atlas-57abb05a621103e37d13bc7d",
+                    "resource-atlas-bca71c11697a3afe3e9b3067",
                 ],
                 // 地图区域 58；保留该片区的全部图像。
                 "mask-area-58": [
-                    "resource-atlas-44a52e8bddbb9e78c81efe1e",
+                    "resource-atlas-c6a50b0de33dfb08b2fd2b02",
                 ],
                 // 地图区域 59；保留该片区的全部图像。
                 "mask-area-59": [
-                    "resource-atlas-0bd93e5061e236683da41040",
-                    "resource-atlas-5770c9073f19df4b07ae52d0",
-                    "resource-atlas-afec3622ff3ec4e178ae5e05",
+                    "resource-atlas-b55aac8b9d548926ffae3c9d",
+                    "resource-atlas-287bbd42f18ed43af0bd38e4",
+                    "resource-atlas-7a9cb881de97bef1948d8c0a",
                 ],
                 // 地图区域 60；保留该片区的全部图像。
                 "mask-area-60": [
-                    "resource-atlas-23f588c7178eeeee034e77e3",
+                    "resource-atlas-c388bb5b374a8b9aa7716470",
                 ],
                 // 地图区域 62、63；同片区的图像变体或相邻组成部分；分别保留显示条件。
                 "mask-area-62-63": [
-                    "resource-atlas-fbaa3dd275b87f7a5ef04b52",
-                    "resource-atlas-8da3a28fdf941139e7fc5853",
+                    "resource-atlas-f38556380632f60dc7f15329",
+                    "resource-atlas-fcd759eef02485c7e11ec7aa",
                 ],
                 // 地图区域 65；保留该片区的全部图像。
                 "mask-area-65": [
-                    "resource-atlas-71e26968ca27941cf78c9838",
+                    "resource-atlas-cfb5436235010f942792cc71",
                 ],
                 // 地图区域 66；保留该片区的全部图像。
                 "mask-area-66": [
@@ -117,17 +118,17 @@ const data = {
                 ],
                 // 地图区域 71、72、73；同片区的图像变体或相邻组成部分；分别保留显示条件。
                 "mask-area-71-72-73": [
-                    "resource-atlas-b4a3f9b82829a9352df9f6c7",
-                    "resource-atlas-0e30c69874486b229ddd3d3a",
-                    "resource-atlas-49da8c1e69299059e2044477",
+                    "resource-atlas-3fa6a06e490520caa4ffe5e4",
+                    "resource-atlas-0dd29a883c437e080368f40a",
+                    "resource-atlas-c7b9cd48780228ebb759ff31",
                 ],
                 // 地图区域 74；保留该片区的全部图像。
                 "mask-area-74": [
-                    "resource-atlas-d68eaea7da7ad07ecb3777f8",
+                    "resource-atlas-1f5b5ee7e08c0a0cdf83a226",
                 ],
                 // 地图区域 75；保留该片区的全部图像。
                 "mask-area-75": [
-                    "resource-atlas-802460bef83bf23443512d39",
+                    "resource-atlas-3a19e43dd75eb041443e1514",
                 ],
                 // 地图区域 76；保留该片区的全部图像。
                 "mask-area-76": [
@@ -144,7 +145,7 @@ const data = {
                     "resource-atlas-2c5ef9280c2a877ce5eed460",
                     "resource-atlas-ce1b4626b6d4cc4433c63d4a",
                     "resource-atlas-9bce8a5ca88d2ead1e65155c",
-                    "resource-atlas-c70fc9712f88a5727c987d5a",
+                    "resource-atlas-264b3c9146ea7d9ead95cf9c",
                 ],
                 // 地图区域 82、83、84、85；同片区的图像变体或相邻组成部分；分别保留显示条件。
                 "mask-area-82-83-84-85": [
@@ -159,182 +160,182 @@ const data = {
                 ],
                 // 地图区域 88；保留该片区的全部图像。
                 "mask-area-88": [
-                    "resource-atlas-16a62f1c33af137b1ee03fc9",
+                    "resource-atlas-6bf4fd49b9a310d215acac9c",
                 ],
                 // 地图区域 96、97；同片区的图像变体或相邻组成部分；分别保留显示条件。
                 "mask-area-96-97": [
-                    "resource-atlas-81f17a562eab77e8cd9ce2f7",
-                    "resource-atlas-587ccdc4174f2aa94383fda5",
+                    "resource-atlas-0ed571e2f51898818c5273aa",
+                    "resource-atlas-a83a9899781ea8166ae6c4f1",
                 ],
                 // 地图区域 98、99；同片区的图像变体或相邻组成部分；分别保留显示条件。
                 "mask-area-98-99": [
-                    "resource-atlas-d547de94270b137e9b0661ba",
-                    "resource-atlas-5ba493e1ad11b2a766448011",
+                    "resource-atlas-18edf0b6494f2a7e42706029",
+                    "resource-atlas-38900931e8887516a794b210",
                 ],
                 // 地图区域 100；保留该片区的全部图像。
                 "mask-area-100": [
-                    "resource-atlas-d30124a36c5554c728448c34",
+                    "resource-atlas-3a19603f4f10fb0cb886fa76",
                 ],
                 // 地图区域 101；保留该片区的全部图像。
                 "mask-area-101": [
-                    "resource-atlas-75fcc5c091f267c1ef7848fb",
+                    "resource-atlas-7695878ca92ced7ea0d1b066",
                 ],
                 // 地图区域 102；保留该片区的全部图像。
                 "mask-area-102": [
-                    "resource-atlas-0174d6c481742f6cd695ffc2",
+                    "resource-atlas-ef5a6f3cac3088427e940295",
                 ],
                 // 地图区域 103、104；同片区的图像变体或相邻组成部分；分别保留显示条件。
                 "mask-area-103-104": [
-                    "resource-atlas-884fbbfcb00dca3277f88474",
-                    "resource-atlas-2e36ec91ba2ba788f2c9d2f5",
+                    "resource-atlas-db2c9025c6d283197c3b35f2",
+                    "resource-atlas-00d187d838525d986f36bd93",
                 ],
                 // 地图区域 117；保留该片区的全部图像。
                 "mask-area-117": [
-                    "resource-atlas-da48173b0baa0b1fcf1f3f0b",
+                    "resource-atlas-c0cb288fbe626bafad9f2622",
                 ],
                 // 地图区域 125、126；同片区的图像变体或相邻组成部分；分别保留显示条件。
                 "mask-area-125-126": [
-                    "resource-atlas-544439a13df76ce12da92211",
-                    "resource-atlas-0e32466ce41df8e6e4167c7b",
+                    "resource-atlas-d918b0b3ca5944c132c60082",
+                    "resource-atlas-5b17a1aa53f3c0b0dd21edc6",
                 ],
                 // 地图区域 139；保留该片区的全部图像。
                 "mask-area-139": [
-                    "resource-atlas-36aa562907e6f6659cd7c886",
+                    "resource-atlas-0147797874c584e1c4097167",
                 ],
                 // 地图区域 141、142、143、144、145、146、147；整体雾层及其覆盖片区；分别保留显示条件。
                 "mask-area-141-142-143-144-145-146-147": [
-                    "resource-atlas-83a2b342f2fdac66d5b23b42",
-                    "resource-atlas-a58e5f2306adef316d9e8a37",
-                    "resource-atlas-6a492bb0f1845c50c91a870d",
-                    "resource-atlas-e10c90d341c82d5d78c57164",
-                    "resource-atlas-73ed7314f941e8f8d8798f0c",
-                    "resource-atlas-6c5c96cd8db2106a683826dc",
-                    "resource-atlas-f5762057b5d5d4c110a74c3e",
+                    "resource-atlas-59b7a5587c37f94d95794b96",
+                    "resource-atlas-ca81d529c3dc2b56c65a605d",
+                    "resource-atlas-ccd897478d8e57ead352f98d",
+                    "resource-atlas-c22e248b87049727d30282bf",
+                    "resource-atlas-8ae7c276f1df9c01e280ebaf",
+                    "resource-atlas-4eee580e89b2f582c48087df",
+                    "resource-atlas-d713e3d1f1000c957de68855",
                 ],
                 // 分层地图：奎瑟尔的发条工坊·中层 / 奎瑟尔的发条工坊·下层 / 奎瑟尔的发条工坊·入口；按源图层组归类，条件独立计算。
                 "mask-layer-group-33605": [
-                    "resource-atlas-017248b5b4e366e23ecc5348",
-                    "resource-atlas-09a3ae771cc586df13d4def7",
-                    "resource-atlas-64b8c0e8577c69eadbd6a7b0",
-                    "resource-atlas-64d72cf67b6e0d6d21024d91",
-                    "resource-atlas-84edcb2885e2cca0271f6fac",
-                    "resource-atlas-9587f23ece76b3197413b650",
-                    "resource-atlas-ed3746d656846724952fe1fd",
-                    "resource-atlas-f33b80ce496fd4d09f01d674",
+                    "resource-atlas-6ae122024f6e4ab092d20585",
+                    "resource-atlas-8dfbf4857e746aabb94d8aeb",
+                    "resource-atlas-6428c47cc772895fda0f0022",
+                    "resource-atlas-d652bd34f565bb8df5ecd2ae",
+                    "resource-atlas-6b490e430028109527644063",
+                    "resource-atlas-43022cb4a95afa21c9e9f207",
+                    "resource-atlas-08e5b7c1de1dc00a480e662b",
+                    "resource-atlas-9df233ff9823b112063bb5f9",
                 ],
                 // 分层地图：神秘的水下遗迹；按源图层组归类，条件独立计算。
                 "mask-layer-group-33501": [
-                    "resource-atlas-01f284978029ae173bdb410f",
-                    "resource-atlas-12cb42b776b7124888d9fa7c",
-                    "resource-atlas-35efcf4cfb308ed12cc7b4d6",
-                    "resource-atlas-4ca8c815c9af388ce4e98263",
-                    "resource-atlas-bc4992960ae312d05f9b6b82",
-                    "resource-atlas-ec3a36cd08be51f41b0e5329",
+                    "resource-atlas-b24da695c7fb91593e575ee3",
+                    "resource-atlas-018221a2f68637056f718d66",
+                    "resource-atlas-7df69ad706809d5c2584fea9",
+                    "resource-atlas-2e771a7c52cb157c59f69626",
+                    "resource-atlas-278835c31631aec434c9385d",
+                    "resource-atlas-0974a360dedb21fdb0b95e92",
                 ],
                 // 分层地图：坍塌的隧道；按源图层组归类，条件独立计算。
                 "mask-layer-group-16": [
-                    "resource-atlas-02df1f83c78553a2aa2f60e8",
-                    "resource-atlas-9a412214f6b4b3ec2c2eed18",
-                    "resource-atlas-f2ee95008f2b9d98c5f326ea",
+                    "resource-atlas-f4e7e20d46402efa5c86a6c1",
+                    "resource-atlas-9cd30d5a090b70771536b84b",
+                    "resource-atlas-b2964ad4e8508d408e0c8e14",
                 ],
                 // 分层地图：隐居处；按源图层组归类，条件独立计算。
                 "mask-layer-group-12": [
-                    "resource-atlas-0523f509ec9ed1af19b72a0d",
+                    "resource-atlas-c6e0eb0cd816c4f5913a5d3f",
                 ],
                 // 分层地图：厄里那斯内部；按源图层组归类，条件独立计算。
                 "mask-layer-group-33403": [
-                    "resource-atlas-081c2971c5e2546da6adda34",
-                    "resource-atlas-0bf24beb104644aff137f4a3",
-                    "resource-atlas-0f11588a4ffa51a5eb89e336",
-                    "resource-atlas-118d3341d17b331763dbd09a",
-                    "resource-atlas-9b59d99f4e05713ab6310eb7",
-                    "resource-atlas-ae82dd7add4895ed2d983684",
+                    "resource-atlas-3b30ccc9cb38803487afc580",
+                    "resource-atlas-d2dc556af0e8bece13e9ebfc",
+                    "resource-atlas-d3ab5105c07dbe3cd32f598d",
+                    "resource-atlas-381fd5cb2e65bc4b329483a3",
+                    "resource-atlas-d8f568441819845d71ccc34e",
+                    "resource-atlas-7b696f7961f2bd2740666892",
                 ],
                 // 分层地图：魔女的花园；按源图层组归类，条件独立计算。
                 "mask-layer-group-37402": [
-                    "resource-atlas-08ad4e1036fd90b4e0549748",
-                    "resource-atlas-43c5c199b74d971db2477c32",
-                    "resource-atlas-7443ab98104ed924f691f202",
+                    "resource-atlas-56dc70bb7ba675e9e7c35a75",
+                    "resource-atlas-f19d4ed9e0272a26d99542f4",
+                    "resource-atlas-e6802fc0ec9f61613f2933d7",
                 ],
                 // 分层地图：臻冰之山的深处 / 臻冰之山的洞窟；按源图层组归类，条件独立计算。
                 "mask-layer-group-24": [
-                    "resource-atlas-0b3ab1ce0a0551074f78e55c",
-                    "resource-atlas-4de008924c8c0ccc3bc437b2",
-                    "resource-atlas-95fb7366650a78a76aa0070b",
+                    "resource-atlas-f1e02cbedb8f89386a68dd54",
+                    "resource-atlas-e640069548d4507f9069a6ae",
+                    "resource-atlas-a761e3fde9d0bea45fd9af2d",
                 ],
                 // 分层地图：荒漠之下的未知洞窟·上层 / 荒漠之下的未知洞窟·下层；按源图层组归类，条件独立计算。
                 "mask-layer-group-33001": [
-                    "resource-atlas-0bd3e8088d77a780b5087e11",
-                    "resource-atlas-92e5a64c0e5ed99411b24512",
+                    "resource-atlas-e68d6aa138687d7365c94bcd",
+                    "resource-atlas-d88e4a3e5748eef0d18e83db",
                 ],
                 // 分层地图：火榴树根系·潮冷洞窟 / 火榴树根系·地热的流涌；按源图层组归类，条件独立计算。
                 "mask-layer-group-34604": [
-                    "resource-atlas-0c3e5171e6a6dc569eb1cf33",
-                    "resource-atlas-32c6878d64140c59fdbcb1a9",
-                    "resource-atlas-38ce0ade931d6e812caa3af4",
-                    "resource-atlas-6bb1fb3752bb5b0bb0ac46ae",
-                    "resource-atlas-995fd939b47aac3d9e8c56c4",
-                    "resource-atlas-aa75f9d6d87138dd19633d7e",
-                    "resource-atlas-d7026e14ff61b819b62cb44c",
-                    "resource-atlas-d97a9b6d292f44c924f55e2f",
+                    "resource-atlas-e646942dc50e40a08a3071cb",
+                    "resource-atlas-f598d889535473f823dbd648",
+                    "resource-atlas-f12bfed062f1aebecc49d0c1",
+                    "resource-atlas-1dd76f1df8fb9eba298074e5",
+                    "resource-atlas-b6b9125f3026f46098e82f2f",
+                    "resource-atlas-b7dfc5ebde6cf1291bdad6ea",
+                    "resource-atlas-58041476f8fd9581abb1b9bb",
+                    "resource-atlas-0ef4476956070b5657afac62",
                 ],
                 // 分层地图：诡谲的地下设施 / 神秘的遗迹；按源图层组归类，条件独立计算。
                 "mask-layer-group-33901": [
-                    "resource-atlas-0cce228cc2a553434a7b01e7",
-                    "resource-atlas-d045237dd2e96f49b71bcafc",
+                    "resource-atlas-1abb1f1efd90f437fb6ffafe",
+                    "resource-atlas-b83e48d36c5a22b399b4b4fb",
                 ],
                 // 分层地图：叩响隐秘门扉之所；按源图层组归类，条件独立计算。
                 "mask-layer-group-23": [
-                    "resource-atlas-0d008b34bb6552e562fc289c",
+                    "resource-atlas-221f5e3f9d84abf089a6a405",
                 ],
                 // 分层地图：梅洛彼得堡·监舍区 / 梅洛彼得堡·生产区下层 / 梅洛彼得堡·管理区 / 梅洛彼得堡·废弃生产区 / 梅洛彼得堡·生产区上层 / 梅洛彼得堡·接待处；按源图层组归类，条件独立计算。
                 "mask-layer-group-33601": [
-                    "resource-atlas-0f3c03870253c3071f9887e4",
-                    "resource-atlas-31fcbf25e6b4e4ec65b1a287",
-                    "resource-atlas-545595a365162b403d42c5e8",
-                    "resource-atlas-77573c345791cab5a5d87fda",
-                    "resource-atlas-842690c2a99b878bd32d518f",
-                    "resource-atlas-923364123414a1c2369913b0",
-                    "resource-atlas-c1c12145e661bf37ea3ace9f",
+                    "resource-atlas-fabd8c1a8409297fa3a0aeaa",
+                    "resource-atlas-98ce44c2a5ac9aa5897bb051",
+                    "resource-atlas-ac333676f73bb2b9a8cfcccd",
+                    "resource-atlas-c772fe8c01e92429da6d182c",
+                    "resource-atlas-a5792a9c60dd5650e66ca099",
+                    "resource-atlas-8bad8cd7a8897064043c8b26",
+                    "resource-atlas-38f7cf1aae70c2165f82ede1",
                 ],
                 // 分层地图：达马山遗迹·下层 / 达马山遗迹·上层；按源图层组归类，条件独立计算。
                 "mask-layer-group-33205": [
-                    "resource-atlas-10726eaaf2783372a0d641f8",
-                    "resource-atlas-4c0a0b9af100ea76f32fceab",
-                    "resource-atlas-573873345b78c81cc4356606",
-                    "resource-atlas-7b5c524ad0aaa95ec6091af1",
-                    "resource-atlas-8a763682bb7ff65a7fd166e5",
+                    "resource-atlas-6fad3b2ef859de57ace034f7",
+                    "resource-atlas-d70cfed41622de9d0fa76ddd",
+                    "resource-atlas-cdcc7db999aeaadd0418cd5f",
+                    "resource-atlas-5f0438d27b317192870b144e",
+                    "resource-atlas-2727c542021e988b928a4774",
                 ],
                 // 分层地图：巡猎者屋下的工坊；按源图层组归类，条件独立计算。
                 "mask-layer-group-25": [
-                    "resource-atlas-12392965d8413da542cb7800",
-                    "resource-atlas-8685a9ff04015f2c82a8bac3",
+                    "resource-atlas-71feb00a7ae1d06f11ced6f8",
+                    "resource-atlas-9c3a55cfe0d34f8b6c58143d",
                 ],
                 // 分层地图：山中之馆的前厅 / 山中之馆的三楼 / 云上的宫殿 / 山中之馆的二楼；按源图层组归类，条件独立计算。
                 "mask-layer-group-11": [
-                    "resource-atlas-156fafa51151a8cebed88a1f",
-                    "resource-atlas-655b03ebd660d03961be0832",
-                    "resource-atlas-8fa29e808d2738ba1b5a812a",
-                    "resource-atlas-f38db5e4cdf6e1eeac93f436",
+                    "resource-atlas-9d97494464a79a3a8cb536fc",
+                    "resource-atlas-8358e0bc349d15e89f3ee31e",
+                    "resource-atlas-88e5147e7a2ae2cd3b82262f",
+                    "resource-atlas-340b748926e6cd74b4283467",
                 ],
                 // 分层地图：化树民居地下室；按源图层组归类，条件独立计算。
                 "mask-layer-group-22": [
-                    "resource-atlas-17920a34c735f1ff1351d552",
+                    "resource-atlas-b51714559c67414863d017de",
                 ],
                 // 分层地图：空洞之梦的破壳处 / 受翼遮蔽的小镇；按源图层组归类，条件独立计算。
                 "mask-layer-group-17": [
-                    "resource-atlas-1e5d1ba0a2448b4f53cd7c25",
-                    "resource-atlas-2387bf8b1be6db1e02e8c909",
-                    "resource-atlas-4f3534f1ce95549e0f3f77c0",
-                    "resource-atlas-71bc25b086179623b9897b62",
-                    "resource-atlas-9a25ac05d3e524561cc4faaa",
-                    "resource-atlas-b120fd662f76908d7baa1e67",
+                    "resource-atlas-b7d6032ec803b0c189fc2aab",
+                    "resource-atlas-5fb63678bdf662c0d19ac46e",
+                    "resource-atlas-f326e305c409b40bec68d53f",
+                    "resource-atlas-20d4f0bdd03323cb9caa565a",
+                    "resource-atlas-0843a39b4ce1826471beb78c",
+                    "resource-atlas-bacbd71a90f5971123152473",
                 ],
                 // 分层地图：水与土之眼·殿堂 / 水与土之眼·上部 / 水与土的洞窟·外围渠道；按源图层组归类，条件独立计算。
                 "mask-layer-group-33802": [
-                    "resource-atlas-208681636f8a1d3f7823ad4d",
-                    "resource-atlas-760a4e924958b70cd07c9102",
-                    "resource-atlas-f60c8d5913a30f0d2b78749b",
+                    "resource-atlas-20e8d9b1c47e816a8c5c9e60",
+                    "resource-atlas-b59f63fe83c20e9ec2312f99",
+                    "resource-atlas-f6d1fbc1d8be4db15ede5a8f",
                 ],
                 // 分层地图：遗誓者的圣所；按源图层组归类，条件独立计算。
                 "mask-layer-group-37010": [
@@ -342,193 +343,193 @@ const data = {
                 ],
                 // 分层地图：鹤观遗迹·上层 / 鹤观遗迹·下层；按源图层组归类，条件独立计算。
                 "mask-layer-group-31801": [
-                    "resource-atlas-210eaf146f0e95fbb5831565",
-                    "resource-atlas-54aec47e2e2656cd163a154c",
+                    "resource-atlas-b78e3fad1e7dc2aaf2d6aca9",
+                    "resource-atlas-d776f651d360caf77df5ed73",
                 ],
                 // 分层地图：祷告的大礼堂 / 通往隐秘之处的道路；按源图层组归类，条件独立计算。
                 "mask-layer-group-19": [
-                    "resource-atlas-243a20e18f08d69e15e49449",
-                    "resource-atlas-665d87248339114bb1a68c23",
-                    "resource-atlas-7042cbf4614d26b845ea2287",
-                    "resource-atlas-769f57e890995cf77dbb05b4",
-                    "resource-atlas-ccd67740cd5738aa58940301",
-                    "resource-atlas-ddb26045083e9dbca9d50cbe",
-                    "resource-atlas-edbd5b13beb0f75c65d8291c",
+                    "resource-atlas-4297fe3ce5fb2d386aa9ed2e",
+                    "resource-atlas-bd125021bec294481be8fc89",
+                    "resource-atlas-187ec258bc808fa65f9b683a",
+                    "resource-atlas-39c5eb0cacbd77b5611876f1",
+                    "resource-atlas-404eb7c0c788fc8e7ce3b664",
+                    "resource-atlas-f622ca21a4c559fe85d6b81c",
+                    "resource-atlas-0cf8cbdf70e9a50db54d4a05",
                 ],
                 // 分层地图：隐秘神殿·上层 / 隐秘神殿·下层；按源图层组归类，条件独立计算。
                 "mask-layer-group-33201": [
-                    "resource-atlas-255d45399defa59a69b6538c",
-                    "resource-atlas-a1f42d9b83c418807388e2a6",
-                    "resource-atlas-b9eeeddcafdf5f5adb1c677a",
-                    "resource-atlas-be68e7e3599ef7d6c8b72e1c",
-                    "resource-atlas-ccbb2aff09f3ea6c93edccd3",
-                    "resource-atlas-d67f307be714cbced62ed1c8",
+                    "resource-atlas-999626a5a70392ebf7ef2da2",
+                    "resource-atlas-fcc395dde47ef2e60059e358",
+                    "resource-atlas-1319cfa143081583d75145fc",
+                    "resource-atlas-1b73d051fbafb46f25717030",
+                    "resource-atlas-9d213d50eaf5b29c9b29b1be",
+                    "resource-atlas-3fee98ec8e2894870a6fcac2",
                 ],
                 // 分层地图：秘仪圣殿·未知区域一 / 秘仪圣殿·未知区域二 / 秘仪圣殿·未知区域三 / 秘仪圣殿·未知区域四；按源图层组归类，条件独立计算。
                 "mask-layer-group-32701": [
-                    "resource-atlas-2a3353c5941f912e00f8bedf",
-                    "resource-atlas-33d19f78d2da868ccc51a3f5",
-                    "resource-atlas-d15937ae5e35480e0ae2b58a",
-                    "resource-atlas-fea21ec9cf725d213421f4c1",
+                    "resource-atlas-de7685c3302befe92ce90961",
+                    "resource-atlas-c289b7562af16d3e9f2e67fc",
+                    "resource-atlas-a0a941976e9befcad343fe65",
+                    "resource-atlas-b22d18c540cab39c8384cd9f",
                 ],
                 // 分层地图：圣途试炼遗迹·分道誓约之地 / 圣途试炼遗迹·入口长廊；按源图层组归类，条件独立计算。
                 "mask-layer-group-34302": [
-                    "resource-atlas-2b76a8750a3e0386304f4308",
-                    "resource-atlas-7185d08056010e9c8c97149e",
-                    "resource-atlas-89cf4cc63d56f49189d36a5d",
-                    "resource-atlas-9bd52e42b265b5c0f094aec4",
+                    "resource-atlas-29deaeb36e75b39389b497d0",
+                    "resource-atlas-c7edc2274a2756d29626e13b",
+                    "resource-atlas-4f8a2312e2014c44139c2ed5",
+                    "resource-atlas-d9e45bad2b46d15a73d2ec92",
                 ],
                 // 分层地图：水文数据中枢处理站；按源图层组归类，条件独立计算。
                 "mask-layer-group-33703": [
-                    "resource-atlas-2ea8096fb7f627ce5e9f458c",
+                    "resource-atlas-8fb525854be698fb7dfc7d28",
                 ],
                 // 分层地图：落谷山内·洞窟下层 / 落谷山内·洞窟上层；按源图层组归类，条件独立计算。
                 "mask-layer-group-32801": [
-                    "resource-atlas-3376345ddf9c917069e04d86",
-                    "resource-atlas-91e0d71c3ec8acaf35779567",
+                    "resource-atlas-f7324803da8b771d5e1c3143",
+                    "resource-atlas-618a2ec7eb649d44c91d8f5d",
                 ],
                 // 分层地图：幽邃监牢；按源图层组归类，条件独立计算。
                 "mask-layer-group-33203": [
-                    "resource-atlas-33b5aa7223e7c8699c3b393a",
-                    "resource-atlas-c6e5405303a8cd1aae639825",
+                    "resource-atlas-8ca620618f0f31f7c44d6116",
+                    "resource-atlas-41dd20b73c1d7c96289f09b9",
                 ],
                 // 分层地图：废弃实验室·遗址下层 / 废弃实验室·遗址外部；按源图层组归类，条件独立计算。
                 "mask-layer-group-33701": [
-                    "resource-atlas-347bda66708aa6b0945f244a",
-                    "resource-atlas-4723a6ca31e6825d0a9d7fb2",
-                    "resource-atlas-86e07ae3f3d22a9153eac7e7",
+                    "resource-atlas-3324fc70b08fcc8d15817bc2",
+                    "resource-atlas-6ac292423f3b0aea595018c5",
+                    "resource-atlas-6edb435219376a6ff1ef6af9",
                 ],
                 // 分层地图：崎岖的水道；按源图层组归类，条件独立计算。
                 "mask-layer-group-32303": [
-                    "resource-atlas-3a56f0994e9210daa5b65fcd",
+                    "resource-atlas-5b69f39648aee54a29eab403",
                 ],
                 // 分层地图：杜南纳前进站·下层 / 杜南纳前进站·上层；按源图层组归类，条件独立计算。
                 "mask-layer-group-37601": [
-                    "resource-atlas-3ce64e5f5a5e74cc93d5bc03",
-                    "resource-atlas-69cda33aee83949f9a2c28fe",
-                    "resource-atlas-88c2fb3f181cb703c210a36a",
+                    "resource-atlas-69240202b2a0eb72aadd68b3",
+                    "resource-atlas-16cd4b360d6e7217a11bf751",
+                    "resource-atlas-f0a4710b476e40a424a28802",
                 ],
                 // 分层地图：欧蒂克莱尔 / 伊黎耶岛·地下水脉；按源图层组归类，条件独立计算。
                 "mask-layer-group-33801": [
-                    "resource-atlas-4053e7e248f5f279d63ab956",
-                    "resource-atlas-d10a95cb0bbaa8bfb17b4189",
+                    "resource-atlas-43de18286f4ac397ac836e35",
+                    "resource-atlas-76f22815321d574fed0283e8",
                 ],
                 // 分层地图：神秘的遗迹；按源图层组归类，条件独立计算。
                 "mask-layer-group-33904": [
-                    "resource-atlas-427625e3fd6c77ff54ff8f8d",
+                    "resource-atlas-af4c2b0e3e719120ed86ed80",
                 ],
                 // 分层地图：深秘之地；按源图层组归类，条件独立计算。
                 "mask-layer-group-33204": [
-                    "resource-atlas-45466a294d0eb539cc076b89",
+                    "resource-atlas-6ce9271c287ab8ab857848c3",
                 ],
                 // 分层地图：赤王陵西南·未知区域二 / 赤王陵西南·未知区域三 / 赤王陵西南·未知区域一；按源图层组归类，条件独立计算。
                 "mask-layer-group-32704": [
-                    "resource-atlas-46a7505b9270f99b2f858b50",
-                    "resource-atlas-86515f379eaad931a3c9002d",
-                    "resource-atlas-9e28cc0723cb26114f086c96",
-                    "resource-atlas-abf42e0a59be7756a11f71a8",
+                    "resource-atlas-4a8d08d1db66c482ec8354ca",
+                    "resource-atlas-701dde87c90dc9a6dd50d49f",
+                    "resource-atlas-3b8382ac40ed0aee5ee4fd5e",
+                    "resource-atlas-f56aafaf49b3589c70fda5ff",
                 ],
                 // 分层地图：隐秘的通道 / 隐秘的洞窟；按源图层组归类，条件独立计算。
                 "mask-layer-group-32101": [
-                    "resource-atlas-4b5341f730f60da3d8c9914e",
-                    "resource-atlas-a0be2cead2de337e0d999935",
+                    "resource-atlas-d714a87f7ec7af9a0ca8ccae",
+                    "resource-atlas-d515ac5e2fd70bb4367bc960",
                 ],
                 // 分层地图：锦落庭；按源图层组归类，条件独立计算。
                 "mask-layer-group-34101": [
-                    "resource-atlas-551f711be1f94cca37c01def",
-                    "resource-atlas-aca8433d74fdf58059e6e9d7",
+                    "resource-atlas-e64ed929779c364d4ae5443c",
+                    "resource-atlas-bc86d51bf8f09df5abd308e7",
                 ],
                 // 分层地图：融雪引流道出入口 / 融雪引流道上层；按源图层组归类，条件独立计算。
                 "mask-layer-group-18": [
-                    "resource-atlas-5707382741d8d49100046b99",
-                    "resource-atlas-7d2ad018d3ce2417283eca4e",
-                    "resource-atlas-8a34b8e2e2e84b114f2afe21",
+                    "resource-atlas-ae4fa9dfd2fdfacf21e4e09f",
+                    "resource-atlas-6c7832c873e4c742aa7f1583",
+                    "resource-atlas-eb16e38916f2b7675721075d",
                 ],
                 // 分层地图：西风骑士团遗迹·地下三层 / 西风骑士团遗迹·地下一层 / 西风骑士团遗迹·地下二层；按源图层组归类，条件独立计算。
                 "mask-layer-group-8": [
-                    "resource-atlas-5cf5555b7aea1ec003a23e06",
-                    "resource-atlas-9bfa1afd28f4feb05ea897f4",
-                    "resource-atlas-b6ecdffc577fd228430870a6",
+                    "resource-atlas-e7c8d9d72b09797de12a93f0",
+                    "resource-atlas-8d7a60172edadcf482ad3bd8",
+                    "resource-atlas-316a474e7a50d736f306efbb",
                 ],
                 // 分层地图：荒漠深底的未知遗迹·其一 / 荒漠深底的未知遗迹·其二；按源图层组归类，条件独立计算。
                 "mask-layer-group-33101": [
-                    "resource-atlas-5d90ebcc4712ffd3b113a532",
-                    "resource-atlas-74342403fc6a63cba5fbb577",
+                    "resource-atlas-d3828b6ea84eefa87e49b201",
+                    "resource-atlas-df80f7f79e1e7038b1b47e48",
                 ],
                 // 分层地图：赤王陵西北·未知区域三 / 赤王陵西北·未知区域二 / 赤王陵西北·未知区域一；按源图层组归类，条件独立计算。
                 "mask-layer-group-32703": [
-                    "resource-atlas-604724a04a9ebf539e639e34",
-                    "resource-atlas-67bc30c56075a5c0636393df",
-                    "resource-atlas-debb8ee235e9789c392b7f60",
+                    "resource-atlas-d4336aaa101ab92f7aa64ec8",
+                    "resource-atlas-02dc966366715d4729cf78e8",
+                    "resource-atlas-d7e4715f6a60fa711cd0a064",
                 ],
                 // 分层地图：山脉的横裂；按源图层组归类，条件独立计算。
                 "mask-layer-group-34304": [
-                    "resource-atlas-62c9ace3dc4875383368d2c7",
-                    "resource-atlas-73a6bcd1c69c1f21ac180f81",
+                    "resource-atlas-0093b4954f5b58803d4da769",
+                    "resource-atlas-83b674cca6757b074b597f0c",
                 ],
                 // 分层地图：赤王陵东部·未知区域二 / 赤王陵东部·未知区域一；按源图层组归类，条件独立计算。
                 "mask-layer-group-32705": [
-                    "resource-atlas-6632fb18ad4922f48d153f78",
-                    "resource-atlas-f383ad820671173c4d339d86",
+                    "resource-atlas-ddeebeb5839188dc8040bb15",
+                    "resource-atlas-eabfbe5c1b5a42570423c84d",
                 ],
                 // 分层地图：往昔的桓那兰那·未知区域二 / 往昔的桓那兰那·未知区域一；按源图层组归类，条件独立计算。
                 "mask-layer-group-32501": [
-                    "resource-atlas-6930e187fd3623250bb67cb2",
-                    "resource-atlas-7d504253d17a80bf5f67950a",
+                    "resource-atlas-e357b7c8296a819bcb72509a",
+                    "resource-atlas-06ff08ef98278ce1c1e69a20",
                 ],
                 // 分层地图：王山厅·正堂 / 王山厅·秘阁；按源图层组归类，条件独立计算。
                 "mask-layer-group-34107": [
-                    "resource-atlas-6c8bc02ddc70796ab8069d0c",
-                    "resource-atlas-b8f594699d71e3763054e41a",
+                    "resource-atlas-8b92a479c69b1bff8ce4be3e",
+                    "resource-atlas-d04267eb914845d08490f805",
                 ],
                 // 分层地图：隐秘的洞窟·其二；按源图层组归类，条件独立计算。
                 "mask-layer-group-32402": [
-                    "resource-atlas-70580b41b862277d2e5229b9",
+                    "resource-atlas-f8b6645ffd67dcfa2e13a32f",
                 ],
                 // 分层地图：神秘的遗迹；按源图层组归类，条件独立计算。
                 "mask-layer-group-33902": [
-                    "resource-atlas-71b4c808c3245c56fbd1b3db",
+                    "resource-atlas-6b93ec4db9e5bcafcee06a14",
                 ],
                 // 分层地图：旧日古族的统御之所；按源图层组归类，条件独立计算。
                 "mask-layer-group-34909": [
-                    "resource-atlas-72a27474f65e99bc35a42d5b",
-                    "resource-atlas-faa6885b8b78b87157ae0685",
+                    "resource-atlas-69a43bea3b0c9fa2b1f901b4",
+                    "resource-atlas-7ab47ce97de59fbf4d5ac484",
                 ],
                 // 分层地图：？？？；按源图层组归类，条件独立计算。
                 "mask-layer-group-10": [
-                    "resource-atlas-73cc922629b9aa1e7c6f1028",
+                    "resource-atlas-cc9d183d90c411b4017904f3",
                 ],
                 // 分层地图：浮土静界；按源图层组归类，条件独立计算。
                 "mask-layer-group-34307": [
-                    "resource-atlas-75e0afbcc554269cafa02430",
+                    "resource-atlas-b50a1af3f69992974adba0bc",
                 ],
                 // 分层地图：阿兰·吉约丹的安眠处；按源图层组归类，条件独立计算。
                 "mask-layer-group-13": [
-                    "resource-atlas-7716a1a897eda7aacd8e58d7",
+                    "resource-atlas-a287eaea3ac6adb702db7c5e",
                 ],
                 // 分层地图：阻勒隘·地下洞窟；按源图层组归类，条件独立计算。
                 "mask-layer-group-33002": [
-                    "resource-atlas-77b154069c8233c561f994a1",
+                    "resource-atlas-52f91a42f30a43b545f6369c",
                 ],
                 // 分层地图：地下区域；按源图层组归类，条件独立计算。
                 "mask-layer-group-32602": [
-                    "resource-atlas-79eeda4475853b98ea5d548f",
+                    "resource-atlas-179770c41a796ea9abba26bb",
                 ],
                 // 分层地图：赤王陵·未知区域三 / 赤王陵·未知区域一 / 赤王陵·未知区域二；按源图层组归类，条件独立计算。
                 "mask-layer-group-32702": [
-                    "resource-atlas-7eae54d03c435d2b0d03d60e",
-                    "resource-atlas-84020f8b40baa5f8c65c90d9",
-                    "resource-atlas-c2189852e5467fd9660a48bc",
+                    "resource-atlas-68468132b9cb2d6babaec210",
+                    "resource-atlas-71cf28fc95e62afac6db51f2",
+                    "resource-atlas-57a27611f6eeb5b2889f6467",
                 ],
                 // 分层地图：最后的藏宝地·入口 / 最后的藏宝地·终点 / 最后的藏宝地·门厅；按源图层组归类，条件独立计算。
                 "mask-layer-group-37401": [
-                    "resource-atlas-871779c0ca577fd87981ac54",
-                    "resource-atlas-8b89af7cf81bfff40b0bc4bc",
-                    "resource-atlas-e77d279a5b0f4dcee87f0474",
+                    "resource-atlas-e4e893ebc0cbcf8311aa8682",
+                    "resource-atlas-f70e48697741059dce7baa13",
+                    "resource-atlas-b55d52f096d1dd06bca5564a",
                 ],
                 // 分层地图：古老的山洞；按源图层组归类，条件独立计算。
                 "mask-layer-group-34106": [
-                    "resource-atlas-8ab6d1c25992b0623c04a2c1",
+                    "resource-atlas-7a30263f6f486dc691003cff",
                 ],
                 // 分层地图：「蟹之主的宫殿·下层」 / 「蟹之主的宫殿·上层」；按源图层组归类，条件独立计算。
                 "mask-layer-group-37002": [
@@ -537,17 +538,17 @@ const data = {
                 ],
                 // 分层地图：隐秘的据点；按源图层组归类，条件独立计算。
                 "mask-layer-group-32802": [
-                    "resource-atlas-8fa87236a84c6ee4713be427",
+                    "resource-atlas-6f846a6cf8b0d82353fe13a9",
                 ],
                 // 分层地图：枫丹廷·水下城墟；按源图层组归类，条件独立计算。
                 "mask-layer-group-33503": [
-                    "resource-atlas-90aa09b4b9b085e0871367e5",
-                    "resource-atlas-9764becb2b38343c64d6f510",
+                    "resource-atlas-c85295a60e2886c685188d06",
+                    "resource-atlas-132cdc08b0b42acff0ad110a",
                 ],
                 // 分层地图：靡穷深壑；按源图层组归类，条件独立计算。
                 "mask-layer-group-37500": [
-                    "resource-atlas-a00b6f8f639be79a633635e8",
-                    "resource-atlas-a88f19452c86b472fa9f7408",
+                    "resource-atlas-4c66a9e58317d6b4e105acd9",
+                    "resource-atlas-462950e8442f661e9c723b80",
                 ],
                 // 分层地图：银月之庭；按源图层组归类，条件独立计算。
                 "mask-layer-group-37016": [
@@ -555,44 +556,44 @@ const data = {
                 ],
                 // 分层地图：舍身步道·遗迹上层 / 舍身步道·遗迹下层；按源图层组归类，条件独立计算。
                 "mask-layer-group-32601": [
-                    "resource-atlas-b112ac65315e48489791ff04",
-                    "resource-atlas-e19be30459e42095797db25c",
+                    "resource-atlas-88a42f804e0bb5ef7e5983b8",
+                    "resource-atlas-4cfed7402c6263dfc935980d",
                 ],
                 // 分层地图：统律之心·密道；按源图层组归类，条件独立计算。
                 "mask-layer-group-34902": [
-                    "resource-atlas-ba292382c4c929104cd837fd",
+                    "resource-atlas-1bcddf2946a598e2cc3f708f",
                 ],
                 // 分层地图：神秘的遗迹；按源图层组归类，条件独立计算。
                 "mask-layer-group-33903": [
-                    "resource-atlas-bd54d645365dd99bd2cf8318",
+                    "resource-atlas-df4f62fb97f7e965757f128b",
                 ],
                 // 分层地图：众岩之里；按源图层组归类，条件独立计算。
                 "mask-layer-group-34301": [
-                    "resource-atlas-be8623b2fd6fb6809b8f6b79",
+                    "resource-atlas-3ba9bce9c6c69a416f4fe9c7",
                 ],
                 // 分层地图：报偿之河；按源图层组归类，条件独立计算。
                 "mask-layer-group-33504": [
-                    "resource-atlas-c6512d158d2ed10221deee12",
+                    "resource-atlas-48430d15864de8e9f8463b00",
                 ],
                 // 分层地图：万水之源·大枫丹湖；按源图层组归类，条件独立计算。
                 "mask-layer-group-33401": [
-                    "resource-atlas-cddcaec1be9da282a36e1b4c",
+                    "resource-atlas-7fbeb0509357be208e509be1",
                 ],
                 // 分层地图：传说中的天蛇船；按源图层组归类，条件独立计算。
                 "mask-layer-group-34901": [
-                    "resource-atlas-d3a9d9e001e663717e4c9059",
+                    "resource-atlas-a52324e31c9055d7ba235f7c",
                 ],
                 // 分层地图：水天丛林·地下洞窟；按源图层组归类，条件独立计算。
                 "mask-layer-group-32302": [
-                    "resource-atlas-dac8efbac34b04912fcfaa88",
+                    "resource-atlas-689792069ee14562407952d2",
                 ],
                 // 分层地图：神柱的根系；按源图层组归类，条件独立计算。
                 "mask-layer-group-37404": [
-                    "resource-atlas-dca00ff193c80ee1ea7f6eae",
+                    "resource-atlas-299b88a2a6fe08700fbcc8fb",
                 ],
                 // 分层地图：沉珑渊府；按源图层组归类，条件独立计算。
                 "mask-layer-group-34103": [
-                    "resource-atlas-e16c1a37a1f8825d02945c64",
+                    "resource-atlas-2597b5de000e4f4b0a6aabb7",
                 ],
                 // 分层地图：绝海之下；按源图层组归类，条件独立计算。
                 "mask-layer-group-37008": [
@@ -600,573 +601,1371 @@ const data = {
                 ],
                 // 分层地图：茸蕈窟·南面洞窟；按源图层组归类，条件独立计算。
                 "mask-layer-group-32003": [
-                    "resource-atlas-e56f33972f777893b713adae",
+                    "resource-atlas-4647b41e165edfcf78c824f4",
                 ],
                 // 分层地图：无郁夷摩·隐匿之地；按源图层组归类，条件独立计算。
                 "mask-layer-group-32005": [
-                    "resource-atlas-e70bb525fc309097db4d0589",
+                    "resource-atlas-cd5a3933938906ca8cd7239b",
                 ],
                 // 分层地图：隐秘的洞窟·其一；按源图层组归类，条件独立计算。
                 "mask-layer-group-32401": [
-                    "resource-atlas-eb86c5fd2c1797ff3ce3e5fa",
+                    "resource-atlas-14f7ef3a86a6f524bda9ae61",
                 ],
                 // 分层地图：茸蕈窟·北面地下遗迹；按源图层组归类，条件独立计算。
                 "mask-layer-group-32004": [
-                    "resource-atlas-ed0fb6e52693e6759e59be27",
+                    "resource-atlas-5a9a6ea65e810bef0bc7b156",
                 ],
                 // 分层地图：宏伟巨树的内部；按源图层组归类，条件独立计算。
                 "mask-layer-group-33104": [
-                    "resource-atlas-feacedd73b9249f7449b9ca2",
+                    "resource-atlas-0a7b4306416044e45efdfe09",
+                ],
+                // 分层地图组 29；按源组归类，未推断楼层或显示条件。
+                "mask-layer-group-29": [
+                    "resource-atlas-8110a6d92cc0755aeb330c02",
+                    "resource-atlas-f697bff028e10a409d3ceeec",
+                    "resource-atlas-3eb05b8eabf8e2d31ccb9c81",
+                    "resource-atlas-01fda3c45b6bd71e063c80b9",
+                ],
+                // 分层地图组 32；按源组归类，未推断楼层或显示条件。
+                "mask-layer-group-32": [
+                    "resource-atlas-a1b964ae5de5e4233f60e246",
+                    "resource-atlas-391f08c2fcfd153e062d6eb2",
+                ],
+                // 分层地图组 33；按源组归类，未推断楼层或显示条件。
+                "mask-layer-group-33": [
+                    "resource-atlas-ec3ec5b4efabe0152b7ba8a1",
+                    "resource-atlas-b672a56106e8baa3339a1157",
+                    "resource-atlas-1a12056a4f07857acf5d8682",
+                    "resource-atlas-b42e11f9202b2f2ad78ed567",
+                ],
+                // 分层地图组 35；按源组归类，未推断楼层或显示条件。
+                "mask-layer-group-35": [
+                    "resource-atlas-6ce4af8a59dedd9c01548543",
+                ],
+                // 分层地图组 37；按源组归类，未推断楼层或显示条件。
+                "mask-layer-group-37": [
+                    "resource-atlas-1f06160f6a943eb9f2ee47df",
+                ],
+                // 分层地图组 39；按源组归类，未推断楼层或显示条件。
+                "mask-layer-group-39": [
+                    "resource-atlas-40f4a878b2183640fbfa7ea7",
+                    "resource-atlas-0ffb2a1494b61915db82f926",
+                ],
+                // 分层地图组 40；按源组归类，未推断楼层或显示条件。
+                "mask-layer-group-40": [
+                    "resource-atlas-f433a65d986bdce0ff31cb23",
+                    "resource-atlas-4218004076c9a3cc3c0b97d0",
+                ],
+                // 分层地图组 41；按源组归类，未推断楼层或显示条件。
+                "mask-layer-group-41": [
+                    "resource-atlas-117f1a56c6ba6efa387c9618",
+                ],
+                // 分层地图组 42；按源组归类，未推断楼层或显示条件。
+                "mask-layer-group-42": [
+                    "resource-atlas-ec241d0fc17d090be8c40029",
+                ],
+                // 分层地图组 43；按源组归类，未推断楼层或显示条件。
+                "mask-layer-group-43": [
+                    "resource-atlas-f6351f449c72cacb093314b0",
+                    "resource-atlas-5d78608a558a0638874c0963",
+                ],
+                // 分层地图组 44；按源组归类，未推断楼层或显示条件。
+                "mask-layer-group-44": [
+                    "resource-atlas-418f4f94306467fc9b1e396b",
+                    "resource-atlas-8bcf794d82c834b63d949915",
+                    "resource-atlas-0458c69837d9156f6b4821e0",
+                ],
+                // 7.2 · 如翼之峰；按地图区域归组，显示条件仍取源记录。
+                "mask-area-180": [
+                    "resource-atlas-c07e03f44fb8fd8c57d37aa7",
+                ],
+                "mask-area-181": [
+                    "resource-atlas-2b8ae3f8efe45bec36dcaad3",
+                ],
+                "mask-area-182": [
+                    "resource-atlas-7c471cddfa447886a2163828",
+                ],
+                "mask-area-183": [
+                    "resource-atlas-4c1ab522c3b93ee3a5016354",
+                ],
+                "mask-area-184": [
+                    "resource-atlas-d1afff600364a4bd26006c8e",
+                ],
+                "mask-area-185": [
+                    "resource-atlas-80ea94cafd8f9d93a2dbbb19",
+                ],
+                "mask-area-186": [
+                    "resource-atlas-3a4751564fac0aaf497cc810",
                 ],
             },
             // #endregion maskGroups
             "labels": [
                 // #region labels 原生地图文字；本身不需要图标。
-                "map-place-010bab55e1d573dd470fb038",                                       // 沙中故里
-                "map-place-0781eb58844a2bc6d8272ca2",                                       // 失梦的国土
-                "map-place-08598ba2d5b0e0dcb4438785",                                       // 沙中故里
-                "map-place-085cee4dd2c020575b242686",                                       // 安提库旧港
-                "map-place-08d87dc3f8540582fc7121ee",                                       // 沙中故里
-                "map-place-095af7a64883d10460042026",                                       // 失梦的国土
-                "map-place-0ba5450ec430a7d93a1d0107",                                       // 沉珑渊
-                "map-place-0cda0221694748941626e494",                                       // 失梦的国土
-                "map-place-0ce81de7d5f8234b1b1ac11f",                                       // 沙中故里
-                "map-place-0da818514fa9334077d14550",                                       // 失梦的国土
-                "map-place-0dde95411c86f3643e2a29d9",                                       // 「天火之冠」
-                "map-place-0e6799c401db1bd552558e4e",                                       // 沙中故里
-                "map-place-0e71b5ff0430214540cd64a1",                                       // 失梦的国土
-                "map-place-0f63d14d9b5426bec29bb5d3",                                       // 沙中故里
-                "map-place-0f944f14da3cb046e6ade73a",                                       // 沙中故里
-                "map-place-101a9bc93c0e7d2a54d25acf",                                       // 刺梨小径
-                "map-place-102a5269431893a6af54a64c",                                       // 失梦的国土
-                "map-place-10abafb7e8ec745e5e46b322",                                       // 沙中故里
-                "map-place-12011b1d8261290f3e41b289",                                       // 沙中故里
-                "map-place-13a4b8b029ee0eb36255a3ae",                                       // 失梦的国土
-                "map-place-144808f9e7bb7d46e8dd23ec",                                       // 沙中故里
-                "map-place-1501123c84534da475dabbca",                                       // 失梦的国土
-                "map-place-1a15546879055b7b8103eddf",                                       // 沙中故里
-                "map-place-1ccf66873f0bd132a76f6886",                                       // 梅洛彼得堡
-                "map-place-21521ec979a3e02406d5eb08",                                       // 失梦的国土
-                "map-place-2178d1046ac2108463d9d361",                                       // 失梦的国土
-                "map-place-21f29c594e68c0aab5c7f9ab",                                       // 沙中故里
-                "map-place-22d3dea510a2b7ff74cd70d0",                                       // 失梦的国土
-                "map-place-23d56fa0a6381832fb606f91",                                       // 失梦的国土
-                "map-place-241ad7f5585259608de95d12",                                       // 沙中故里
-                "map-place-250048bf6a33928f43542fa3",                                       // 沙中故里
-                "map-place-27e45adb4dbcdc7806002625",                                       // 沙中故里
-                "map-place-28371fb7e632a8a923b75818",                                       // 失梦的国土
-                "map-place-28c3084b6648a2248f80f750",                                       // 梅洛彼得堡
-                "map-place-29cec1ac1e68b74fbb3b86e2",                                       // 觐山古道
-                "map-place-2ae572c50eb48f38b0d4ed1d",                                       // 失梦的国土
-                "map-place-2b2cd1a1ea81a35429fc84d6",                                       // 生栖树沼
-                "map-place-2b46f5ade7cf6241bfbe9912",                                       // 塔拉塔海谷
-                "map-place-2b4f3aa36077d4b0e1f063b9",                                       // 沙中故里
-                "map-place-2b61caea199a0e25faa60e2d",                                       // 沙中故里
-                "map-place-2d359995f92364bb5a685d21",                                       // 沙中故里
-                "map-place-2d6525569762c4fffb950a21",                                       // 失梦的国土
-                "map-place-2de9259edcf19d35f5d0363a",                                       // 失梦的国土
-                "map-place-2e76cf35dc5834ec9519bde8",                                       // 沙中故里
-                "map-place-3044673374eaa6bf7ff53d93",                                       // 失梦的国土
-                "map-place-3051db2335b838125f759f2a",                                       // 沙中故里
-                "map-place-30d10035fad92738e3dda48c",                                       // 沙中故里
-                "map-place-3406e42df278bfff5711786d",                                       // 沙中故里
-                "map-place-355c2e4a6f4e7becb5aeb6e1",                                       // 失梦的国土
-                "map-place-36c4d9f495bd5cfa955228de",                                       // 失梦的国土
-                "map-place-36ec6f0ae71f4933e44ad3de",                                       // 失梦的国土
-                "map-place-37066adc74c11be9671242f4",                                       // 梅洛彼得堡
-                "map-place-39198c196698a031f47df656",                                       // 失梦的国土
-                "map-place-39f8b60b0a6d55e12d74f993",                                       // 奥古洛夫镇
-                "map-place-3a24e70367749dacb4f6898a",                                       // 失梦的国土
-                "map-place-3abb8f8191c8b71c56dda483",                                       // 沙中故里
-                "map-place-3deb710ed93070585a3d653e",                                       // 失梦的国土
-                "map-place-42de4a3e22ebc9ef0a5c0f0a",                                       // 失梦的国土
-                "map-place-442638dbf577d21423d19f1c",                                       // 沙中故里
-                "map-place-4520cab2d3e704f64a3cca0c",                                       // 梅洛彼得堡
-                "map-place-45718cd7f2af9ac4872478ca",                                       // 「乔克力」宫
-                "map-place-4725f1304c17974185f70aba",                                       // 失梦的国土
-                "map-place-4747c2ec16a91afb90686be2",                                       // 褪色古堡
-                "map-place-47526054abf84e17c743c94c",                                       // 沙中故里
-                "map-place-47ab2e1f1e4265e3e67aad57",                                       // 梅洛彼得堡
-                "map-place-48c02737457d769a9b48b882",                                       // 失梦的国土
-                "map-place-4a0030292966ed402100133a",                                       // 自然哲学学院
-                "map-place-4c394d2999cc483996edd35a",                                       // 希望之路
-                "map-place-4e8b7ebd1a5b65122d4e6ed9",                                       // 奥古洛夫镇
-                "map-place-526810ca7ad4e544312221ae",                                       // 沙中故里
-                "map-place-5288dd198a23aa478f6de3ff",                                       // 沙中故里
-                "map-place-535260a3fc3bee960f46221f",                                       // 沙中故里
-                "map-place-544506cc0b5f3adb851f9f20",                                       // 沙中故里
-                "map-place-592dfb133842d6f1d9f3d93b",                                       // 失梦的国土
-                "map-place-5b4247a9a5a28c698aec6984",                                       // 沙中故里
-                "map-place-5bb8b7470b2ecd51aac77f3a",                                       // 失梦的国土
-                "map-place-5dee39e5c07677e8fa646c56",                                       // 失梦的国土
-                "map-place-5f0a7d86fccb3ad422139a52",                                       // 沙中故里
-                "map-place-60b2243ddec44ce8f8917696",                                       // 沙中故里
-                "map-place-616d77fac9195bf65242360a",                                       // 沙中故里
-                "map-place-61e7281c3c17692b8129a8c9",                                       // 梅洛彼得堡
-                "map-place-62b667c387e2917357614fd1",                                       // 失梦的国土
-                "map-place-63d2bd03f297f1be68f358eb",                                       // 沙中故里
-                "map-place-63e60830b5fa79380c23df89",                                       // 刺梨镇
-                "map-place-68610b83f9f0e991e8f455f5",                                       // 失梦的国土
-                "map-place-68f0a5cba95fe65cddfc7c0f",                                       // 失梦的国土
-                "map-place-6f498a8001e5efd4b7454d46",                                       // 沙中故里
-                "map-place-6fceb97f1416b6ba9970af6f",                                       // 失梦的国土
-                "map-place-7412c80d35bfb41ec8d1f5a5",                                       // 沙中故里
-                "map-place-74e61767fb32710338aef360",                                       // 「很明亮的地方」
-                "map-place-75130b0b26bafe66ebb2a538",                                       // 失梦的国土
-                "map-place-751f3be5209b3d26e28fa51d",                                       // 梅洛彼得堡
-                "map-place-7528d331193f29b81da027b6",                                       // 失梦的国土
-                "map-place-77a8f46c520cbbce56a6fc7e",                                       // 失梦的国土
-                "map-place-7c0dfc9c215c3f832c7efa06",                                       // 沙中故里
-                "map-place-7cfcd30115c5befd8b50c53c",                                       // 沙中故里
-                "map-place-7d62faa88793fd7c168f5b8f",                                       // 失梦的国土
-                "map-place-7ee2c251a011db8fa81e1f2f",                                       // 安眠处
-                "map-place-7f24586ac5dcfc47883cfb47",                                       // 灵枢庭
-                "map-place-817033eb7cd677040952edbc",                                       // 沙中故里
-                "map-place-82a5ccf8f79303f477d44089",                                       // 醅幽蜜库
-                "map-place-836b4d9ed2e6e14509597758",                                       // 失梦的国土
-                "map-place-84b0b71b6634f9a83ca8816c",                                       // 沙中故里
-                "map-place-84d4c44b49d4f12f91387f68",                                       // 沙中故里
-                "map-place-85c43e9d8439fd043e33a4ad",                                       // 沙中故里
-                "map-place-8692ee21d6cef2ffbe6b20c1",                                       // 失梦的国土
-                "map-place-88126e6f1ebbecc21018f523",                                       // 褪色古堡
-                "map-place-89311a91aaae518eab079210",                                       // 沙中故里
-                "map-place-8d2ba7f6da3c6d2c399614f5",                                       // 海沫村
-                "map-place-8d7e85e681e8ed7fc5c7869a",                                       // 失梦的国土
-                "map-place-8ecce2f90cf6b8a5532a2f89",                                       // 褪色古堡
-                "map-place-8f0da45aab4fbabbdbaa1b42",                                       // 失梦的国土
-                "map-place-912622f3e781f2c35dcf118a",                                       // 失梦的国土
-                "map-place-928ae992479ee9f32a21d678",                                       // 失梦的国土
-                "map-place-93b1d4ba0922fb8dd8438d0f",                                       // 埃尔顿海沟
-                "map-place-93c772d958446843bf7576ea",                                       // 沙中故里
-                "map-place-95a2d9a769ebf19d2c4b2c8a",                                       // 沙中故里
-                "map-place-961d34b684c1b8511ee3a7f5",                                       // 锦落庭
-                "map-place-966314610b207a80d32f74e0",                                       // 沙中故里
-                "map-place-970a1f3a9227ddc6bc82b697",                                       // 失梦的国土
-                "map-place-97cf47f34ada17a6673288dd",                                       // 伏仙洞
-                "map-place-99bb33237662b65cf03c04a3",                                       // 失梦的国土
-                "map-place-9bda62d47b6ee514aa8a1732",                                       // 沙中故里
-                "map-place-9d0b61b3009f2c677bd668ee",                                       // 安眠处
-                "map-place-9d9b1d4af8e6580b1e8be8e3",                                       // 失梦的国土
-                "map-place-9f29a82d06c25d88da8ec4b9",                                       // 失梦的国土
-                "map-place-9ffa3e82ddce278987c58514",                                       // 沙中故里
-                "map-place-a0f0a49850119126faecde3e",                                       // 失梦的国土
-                "map-place-a2960f56f17abac410c08900",                                       // 失梦的国土
-                "map-place-a45c9f0016fd70835bba3226",                                       // 失梦的国土
-                "map-place-a4d0bf2d51f97b4ab01cfc14",                                       // 沙中故里
-                "map-place-a5b7056a17d9877f47ebc87c",                                       // 沙中故里
-                "map-place-a5f1e5f7cb789991aecf3281",                                       // 失梦的国土
-                "map-place-a61e6f8ee7cd381daebe4b78",                                       // 失梦的国土
-                "map-place-a6d7e547430f6f3161ca0883",                                       // 沙中故里
-                "map-place-a8c1f50f4f14a7efa64c2dfa",                                       // 褪色古堡
-                "map-place-a96a1516111161638d80c551",                                       // 「特别温暖的地方」
-                "map-place-af957c31472de5d921593417",                                       // 失梦的国土
-                "map-place-aff0f2cc72aa655a695de542",                                       // 沙中故里
-                "map-place-b0ce7416388685d5504d14bc",                                       // 失梦的国土
-                "map-place-b38283381aaf6113f4321ef6",                                       // 安提库旧港
-                "map-place-b3c8081c65b914ed058706dc",                                       // 沙中故里
-                "map-place-b57e85bbf62b09cffd200060",                                       // 自体自身之塔
-                "map-place-b6f3122a000f73a0da426273",                                       // 沙中故里
-                "map-place-b7690c6cef51d95ffd877ed4",                                       // 失梦的国土
-                "map-place-b7913a565371bdaa4cdda3bf",                                       // 失梦的国土
-                "map-place-ba2b6498f2f366cd31c9bd39",                                       // 沙中故里
-                "map-place-bbe21421c5452b06342681d1",                                       // 失梦的国土
-                "map-place-bc4a077aa814813231d0519b",                                       // 传说中的天蛇船
-                "map-place-bc52aa66e383c6cd3d5af531",                                       // 失梦的国土
-                "map-place-bc8ad2b394cd3099475c7711",                                       // 云上的祭台
-                "map-place-bcd304c7ca9b105e80fbe575",                                       // 塞洛海原
-                "map-place-bd144369a9d069055fa56574",                                       // 沙中故里
-                "map-place-be48338cbac0ea1ad0183cd2",                                       // 失梦的国土
-                "map-place-c1a84fa007eb3f379e01cb62",                                       // 失梦的国土
-                "map-place-c8a7b4670e3044f6d983a11a",                                       // 沙中故里
-                "map-place-ca40d7022084b62687167d81",                                       // 沙中故里
-                "map-place-cc87df4f65ac37820dfb6cd1",                                       // 沙中故里
-                "map-place-d02b936c80cfb014a9e5228e",                                       // 沙中故里
-                "map-place-d0755befffc04fb66fb2f956",                                       // 失梦的国土
-                "map-place-d33c16133621c34842883fc3",                                       // 彩彩洞
-                "map-place-d5a77f86c5d2ef8566baf2c1",                                       // 沙中故里
-                "map-place-d6beac3c3e029c936f58d16f",                                       // 沙中故里
-                "map-place-d6ff1429e9c28c5cb1fd5290",                                       // 失梦的国土
-                "map-place-d9454cb2110b5e1544a7f5e6",                                       // 沙中故里
-                "map-place-da4f5b7b79e1037930f34db3",                                       // 失梦的国土
-                "map-place-db31770dd45bbb34c2ef5b10",                                       // 失梦的国土
-                "map-place-dc1118ccd0c282fa56aba511",                                       // 失梦的国土
-                "map-place-dc6b012366929310d88c46dc",                                       // 沙中故里
-                "map-place-dce908e57e9678949d962fd2",                                       // 沙中故里
-                "map-place-df2fa4332d85c9d8173f1629",                                       // 失梦的国土
-                "map-place-e1218f128a58e5ae48277219",                                       // 沙中故里
-                "map-place-e21774b528df40ed4a3cf268",                                       // 沙中故里
-                "map-place-e21f929ff6b8e2f31f3ce92c",                                       // 失梦的国土
-                "map-place-e3d09c65bcff5adfab98f7f9",                                       // 沙中故里
-                "map-place-e46871b01e5360d0f4221ce7",                                       // 失梦的国土
-                "map-place-e7924bb835124a8bcdcf4558",                                       // 沙中故里
-                "map-place-ebbffd98477397f5ed5a51b5",                                       // 「寂寞的地方」
-                "map-place-ec5e1186da77f5420f1e05ba",                                       // 切萨勒姆宫
-                "map-place-ed0841f6c48cc65cdb0daf4a",                                       // 荧草窟
-                "map-place-eeba8ac3beb10bb73562aab3",                                       // 失梦的国土
-                "map-place-f28eee22633e9931126ff54e",                                       // 失梦的国土
-                "map-place-f44d993df0383cb57cf07a20",                                       // 失梦的国土
-                "map-place-f4d00f95af5c6ec9d48580ae",                                       // 觐山古道
-                "map-place-f50bf4a117bc2ddccd2066dd",                                       // 沙中故里
-                "map-place-f5373312053eeaec1e6f1853",                                       // 失梦的国土
-                "map-place-f7612cacdeb7f70fc3da6e2c",                                       // 失梦的国土
-                "map-place-f7c99016d6b9694ddbddc236",                                       // 隐匿的谜土
-                "map-place-fb7435686ca62e5fcfefb6a2",                                       // 沙中故里
+                "map-place-f839055ddd9b07d2274658a4",                                       // 沙中故里
+                "map-place-410a8de025c698e6b1ec581a",                                       // 失梦的国土
+                "map-place-1515b46c48e0458a519ec13b",                                       // 沙中故里
+                "map-place-a10554c24b64b418745b53e9",                                       // 安提库旧港
+                "map-place-a60aa542d395db5214b9b187",                                       // 沙中故里
+                "map-place-acb01992319ef2ee9ea7f027",                                       // 失梦的国土
+                "map-place-c43931a16a85a035a68962a0",                                       // 沉珑渊
+                "map-place-5716670807537896245aa74f",                                       // 失梦的国土
+                "map-place-ecf06e24557cdb99e36ed7f5",                                       // 沙中故里
+                "map-place-52ef23a2a9be65acf4b76859",                                       // 失梦的国土
+                "map-place-f5fb1a029b564416789c31d2",                                       // 「天火之冠」
+                "map-place-6cc9d10da7ece2905ff69dd0",                                       // 沙中故里
+                "map-place-4ef41fff92ee48c4e5ce9495",                                       // 失梦的国土
+                "map-place-d22eecc060c94ba494c54eb6",                                       // 沙中故里
+                "map-place-89259961793fd2e66d391e88",                                       // 沙中故里
+                "map-place-02ea1cd6aee8392433994a78",                                       // 刺梨小径
+                "map-place-6c38211e2740bb046445365d",                                       // 失梦的国土
+                "map-place-3520f847ec0d72e40e2a2d3e",                                       // 沙中故里
+                "map-place-d44ac0ae68c9e0e76215396c",                                       // 沙中故里
+                "map-place-bf5743df5112f7900788de45",                                       // 失梦的国土
+                "map-place-28215d1b63eab619fd1344c6",                                       // 沙中故里
+                "map-place-90c85fea1bdc582bc2e2382c",                                       // 失梦的国土
+                "map-place-54f064c704cfb3aaee0095be",                                       // 沙中故里
+                "map-place-272ae6fa5fc780c7bcd59964",                                       // 梅洛彼得堡
+                "map-place-72e73f636f6ae656147d95ed",                                       // 失梦的国土
+                "map-place-145006f6f28da3d2c4ada511",                                       // 失梦的国土
+                "map-place-c86fb0304f7e5d861f46d845",                                       // 沙中故里
+                "map-place-e008a2cb67a1871d767bfea3",                                       // 失梦的国土
+                "map-place-a55b0485513337c5c04ab97e",                                       // 失梦的国土
+                "map-place-4afa60567f62f335e90101f1",                                       // 沙中故里
+                "map-place-944cc64e3d63258d90d8c041",                                       // 沙中故里
+                "map-place-de1944825a36169171b43be9",                                       // 沙中故里
+                "map-place-4be9e0798263cf185f08f868",                                       // 失梦的国土
+                "map-place-dbbe0f573a46f3d8748556c0",                                       // 梅洛彼得堡
+                "map-place-750df8eeb4b17b580d269ff3",                                       // 觐山古道
+                "map-place-ec7da69e0f2283f9e27f64b9",                                       // 失梦的国土
+                "map-place-bcf12f19498b2857dccf9e0d",                                       // 生栖树沼
+                "map-place-7003256e03937db5661239c9",                                       // 塔拉塔海谷
+                "map-place-9d5f92b4f58b47aa169be24d",                                       // 沙中故里
+                "map-place-a2879a7ea4acaaf7f2a803e6",                                       // 沙中故里
+                "map-place-5bfd0b772902e2921a53123f",                                       // 沙中故里
+                "map-place-e04b195d15293c307698c06c",                                       // 失梦的国土
+                "map-place-574a2c060a8bf857cc7f2cc4",                                       // 失梦的国土
+                "map-place-c63b23d863697230799a9ff9",                                       // 沙中故里
+                "map-place-b3eb96738d6e9790dc987ad2",                                       // 失梦的国土
+                "map-place-b238e9228efa4c700c17d017",                                       // 沙中故里
+                "map-place-fbfb377e1add46c5fc06b480",                                       // 沙中故里
+                "map-place-0997803502539eadfcb90190",                                       // 沙中故里
+                "map-place-60ac2cafeb8206e8c3677cfe",                                       // 失梦的国土
+                "map-place-6b4b22bc2a0b49063272579a",                                       // 失梦的国土
+                "map-place-9c3394fa3823e6e424501b26",                                       // 失梦的国土
+                "map-place-a828a7887b842eaa0d865be1",                                       // 梅洛彼得堡
+                "map-place-e95addd7e52671ed379620ee",                                       // 失梦的国土
+                "map-place-6d4cacb1b43ee69b22d36bfc",                                       // 奥古洛夫镇
+                "map-place-b5c8f80ae9f8b9d244c02682",                                       // 失梦的国土
+                "map-place-75fd6e83e5df5071a73ef40b",                                       // 沙中故里
+                "map-place-03a98f87b6ad991a33e58e18",                                       // 失梦的国土
+                "map-place-2274da90b44acd4962ebef5f",                                       // 失梦的国土
+                "map-place-4c2a74b60a4e86bf74b12bc7",                                       // 沙中故里
+                "map-place-59ac5d2eb9d679ea03a11cca",                                       // 梅洛彼得堡
+                "map-place-faeab99b371303e2b8c06a04",                                       // 「乔克力」宫
+                "map-place-f07583001d4167fd18899ac4",                                       // 失梦的国土
+                "map-place-5bb46dc72a1be9baa2b037da",                                       // 褪色古堡
+                "map-place-e3fee45ea3fa4cf93404a511",                                       // 沙中故里
+                "map-place-2c0ec168b21aa0fa39bd3408",                                       // 梅洛彼得堡
+                "map-place-18e4403eca626a14f6075fd8",                                       // 失梦的国土
+                "map-place-43162cec706ed97b80d933c5",                                       // 自然哲学学院
+                "map-place-cabc6fb64e209c05882d07e3",                                       // 希望之路
+                "map-place-cdff3f0a3864c08826269692",                                       // 奥古洛夫镇
+                "map-place-8b97e9704f5e7767dee5d205",                                       // 沙中故里
+                "map-place-6cb82d08f0631eb9bf0f792d",                                       // 沙中故里
+                "map-place-80cd03e640cb7692c19d3369",                                       // 沙中故里
+                "map-place-6b95f5ea8934f7a84957fe4f",                                       // 沙中故里
+                "map-place-db1bba736db59bdfdf469773",                                       // 失梦的国土
+                "map-place-6e961bfc8eee191052c9b778",                                       // 沙中故里
+                "map-place-71c2a9d3b910e82bf0009507",                                       // 失梦的国土
+                "map-place-ab284878f5d06f5e2a5eae65",                                       // 失梦的国土
+                "map-place-a62a3e9ab7f65a525881831b",                                       // 沙中故里
+                "map-place-83d43c79a3be6aad7d90e5a0",                                       // 沙中故里
+                "map-place-d33ab1b110822c1fab44b9ee",                                       // 沙中故里
+                "map-place-e823f0a484ae18e7f4a997e8",                                       // 梅洛彼得堡
+                "map-place-59197c8f6bf5ede16aa1f34e",                                       // 失梦的国土
+                "map-place-ec80d2e510198ae91316de18",                                       // 沙中故里
+                "map-place-64ed37f33565f502d83e216c",                                       // 刺梨镇
+                "map-place-cf1a968cbc113785713319c9",                                       // 失梦的国土
+                "map-place-b049bc0365c3ba85a44bf7bc",                                       // 失梦的国土
+                "map-place-b0c43d717491720d9bd962f5",                                       // 沙中故里
+                "map-place-40a99bece944bf3b6d47f44f",                                       // 失梦的国土
+                "map-place-40ba93f78cdb71ce6b11d642",                                       // 沙中故里
+                "map-place-e4dbbebbcf7869c55907596a",                                       // 「很明亮的地方」
+                "map-place-7c71467c020258b02b0d99aa",                                       // 失梦的国土
+                "map-place-bf633b280bc95bee471ba569",                                       // 梅洛彼得堡
+                "map-place-40b992aee23f451822af48e7",                                       // 失梦的国土
+                "map-place-c24afa88a431e7d7509823c5",                                       // 失梦的国土
+                "map-place-20e7ab097c606ad7e35acf4f",                                       // 沙中故里
+                "map-place-0e6117be4601c6b224809031",                                       // 沙中故里
+                "map-place-66ca704d8869d0208301ee5d",                                       // 失梦的国土
+                "map-place-50888284e66ee9a8f9e30e9b",                                       // 安眠处
+                "map-place-69f73426bc0cceea88dd3a83",                                       // 灵枢庭
+                "map-place-5f9c6b0e85e21d3be2e3de21",                                       // 沙中故里
+                "map-place-ee68f6b5ad31b0d554a7e2f0",                                       // 醅幽蜜库
+                "map-place-e18d29f801f2b1facd1c031a",                                       // 失梦的国土
+                "map-place-1fe91cdd67dc134f2585604d",                                       // 沙中故里
+                "map-place-630971d457011328a4f06fd4",                                       // 沙中故里
+                "map-place-4708a2afe99f99c4fc767e62",                                       // 沙中故里
+                "map-place-fc96311b3d5dd6085e8b3d66",                                       // 失梦的国土
+                "map-place-1c7a09e9ae7473afbda2ef81",                                       // 褪色古堡
+                "map-place-f6be31011167327b5bac8b68",                                       // 沙中故里
+                "map-place-eb63bfa9220ea130eec4ed8f",                                       // 海沫村
+                "map-place-dc9296c20e5683e745726d83",                                       // 失梦的国土
+                "map-place-b3db3a001938c1833279e8b6",                                       // 褪色古堡
+                "map-place-ae28747f632ea054a5b49f12",                                       // 失梦的国土
+                "map-place-8c023db9e75b86e755d96210",                                       // 失梦的国土
+                "map-place-27699180fc0229c33ebb56c4",                                       // 失梦的国土
+                "map-place-383ea4682f49e986763a47aa",                                       // 埃尔顿海沟
+                "map-place-a47277ceca887716ad3522ce",                                       // 沙中故里
+                "map-place-6909919170423d34effa59b8",                                       // 沙中故里
+                "map-place-f1eb924d244e8d2d44dc1532",                                       // 锦落庭
+                "map-place-9a8b2835a46c16b12c5cb5bf",                                       // 沙中故里
+                "map-place-c02474cd75ea05c340e4e032",                                       // 失梦的国土
+                "map-place-b64483f3aa9815fd9f72aada",                                       // 伏仙洞
+                "map-place-5db8e874c68749064876e94b",                                       // 失梦的国土
+                "map-place-f8f91e818ecb8df9890cfca8",                                       // 沙中故里
+                "map-place-c87416aca38ed80b5de83ae3",                                       // 安眠处
+                "map-place-0e03a250ce46f8eacafa9839",                                       // 失梦的国土
+                "map-place-7c23cd0eefafaa20fbe412bd",                                       // 失梦的国土
+                "map-place-f80a085b60a6b5608af7ce10",                                       // 沙中故里
+                "map-place-9f946bdc5c9a36fd0a844f30",                                       // 失梦的国土
+                "map-place-4dc2135013b20c17608a7443",                                       // 失梦的国土
+                "map-place-33631f9e35ac73b406ff46a9",                                       // 失梦的国土
+                "map-place-7d250eb86aea2a9c7846b18f",                                       // 沙中故里
+                "map-place-7f9c0b698a6720ca895cc5de",                                       // 沙中故里
+                "map-place-525ba3db8ebedb7a05905ed7",                                       // 失梦的国土
+                "map-place-4c5a25128153bcccf0badadd",                                       // 失梦的国土
+                "map-place-f7a52b4a25ad0ae9d31c9dca",                                       // 沙中故里
+                "map-place-322b80ca72b659741b981bd8",                                       // 褪色古堡
+                "map-place-e5955e8c3a8f9cb2962728eb",                                       // 「特别温暖的地方」
+                "map-place-403c31beebdaaf65771e6500",                                       // 失梦的国土
+                "map-place-8dd6b051ee256682b36bbfc9",                                       // 沙中故里
+                "map-place-102469386b00ddb57bb201f8",                                       // 失梦的国土
+                "map-place-607f737d573f1510d9d38a05",                                       // 安提库旧港
+                "map-place-a15e746dcbe2dec0c573ee12",                                       // 沙中故里
+                "map-place-f66368a44227390006f41ef2",                                       // 自体自身之塔
+                "map-place-4d99cd734b10713c1ff0cc92",                                       // 沙中故里
+                "map-place-bbd4301bf43a5473d2875201",                                       // 失梦的国土
+                "map-place-12dce185959ccc19cf4da0af",                                       // 失梦的国土
+                "map-place-1b6ff9c4b257bdfd427618b4",                                       // 沙中故里
+                "map-place-7df54fac21efda3e6ef03b8b",                                       // 失梦的国土
+                "map-place-d6cb47ddec0517a803da40a8",                                       // 传说中的天蛇船
+                "map-place-60f58212b4904b580a4bc4c4",                                       // 失梦的国土
+                "map-place-793e68125a0bcc64f9a0c9d4",                                       // 云上的祭台
+                "map-place-18aeda5d1fe362a89011cac9",                                       // 塞洛海原
+                "map-place-6d316b09a4a19d3b0cee3f25",                                       // 沙中故里
+                "map-place-db002c8d91c8aa315349bd93",                                       // 失梦的国土
+                "map-place-030727ae54ab6403337b2047",                                       // 失梦的国土
+                "map-place-3f8b340c79517a2e651d9f5f",                                       // 沙中故里
+                "map-place-154461910083be90de0e9656",                                       // 沙中故里
+                "map-place-db2b098105f2f30abc697ed5",                                       // 沙中故里
+                "map-place-9aa8a979fecf6023aa91f880",                                       // 沙中故里
+                "map-place-a36981e2b3b31a0108ed050f",                                       // 失梦的国土
+                "map-place-a0cb1601349ba006310f41e3",                                       // 彩彩洞
+                "map-place-3372fc825f2b5c7456cc2aca",                                       // 沙中故里
+                "map-place-86093f1ec4b161f4ef187452",                                       // 沙中故里
+                "map-place-fc65bc82dc1c18e741d9f7c9",                                       // 失梦的国土
+                "map-place-d670eaece1b68c327e5f6711",                                       // 沙中故里
+                "map-place-0ffd621b4b0f1200eb8c4e4e",                                       // 失梦的国土
+                "map-place-3dc4f4d0158a7ef7f935f79a",                                       // 失梦的国土
+                "map-place-7281858eb7c241c3ded8111c",                                       // 失梦的国土
+                "map-place-7c991c40f06fdab996e1d089",                                       // 沙中故里
+                "map-place-7e66e918f8445ea99fe0dccd",                                       // 沙中故里
+                "map-place-fa31e7ec1fef031c11a50f14",                                       // 失梦的国土
+                "map-place-61e3dced4a133ad20e78ec20",                                       // 沙中故里
+                "map-place-682f456c28112a2f9bdee450",                                       // 沙中故里
+                "map-place-a0298a3ff6224b2af783cf82",                                       // 失梦的国土
+                "map-place-e657551ad2735d00e14540d3",                                       // 沙中故里
+                "map-place-3d45a40887918a6ce82cec22",                                       // 失梦的国土
+                "map-place-07661f1a4611baf3932358f5",                                       // 沙中故里
+                "map-place-ca3d63eecd027f613f2fd1b3",                                       // 「寂寞的地方」
+                "map-place-b5c049bb014475f2ee04fda4",                                       // 切萨勒姆宫
+                "map-place-c0c8f022b9a27f52f624c3ba",                                       // 荧草窟
+                "map-place-666d72a74bfe3e96291f5e27",                                       // 失梦的国土
+                "map-place-c4d4d89402aa0e1e53477f58",                                       // 失梦的国土
+                "map-place-9586fde08a6d9ecc525940ac",                                       // 失梦的国土
+                "map-place-113c0698e504c5fd98dc581e",                                       // 觐山古道
+                "map-place-45009d1c84b7eb4237b9dc06",                                       // 沙中故里
+                "map-place-2d6aca648f868508c259fef8",                                       // 失梦的国土
+                "map-place-33067cbd5ea85e73be82b52d",                                       // 失梦的国土
+                "map-place-4f1eb3ba5796177b97205ceb",                                       // 隐匿的谜土
+                "map-place-5ad21cf08432436803600826",                                       // 沙中故里
                 // #endregion labels
                 // #region surfaceLabels 地表及独立场景原生文字
-                "map-place-002fc922068d8dd0407ed8c8",                                       // 提提岛
-                "map-place-007d945a5dedb6c9b4d16213",                                       // 平海砦
-                "map-place-01296ce8b62b9f736ee78e95",                                       // 「冬契军」总部
-                "map-place-014c5ac3f10c13e93a01b0b0",                                       // 暝垣山
-                "map-place-01e44084015e40d3c113a6ad",                                       // 珊瑚宫
-                "map-place-01f06eeeaf65590a8e188682",                                       // 层岩巨渊
-                "map-place-02b289cd60f9ab2e46bd2815",                                       // 荒海
-                "map-place-02bd30ea952c229e130ed2d4",                                       // 维摩庄
-                "map-place-0344c7f38c554cec6fdaff74",                                       // 茸蕈窟
-                "map-place-03f43d78d49f18c34043776d",                                       // 翘枝崖
-                "map-place-048b500a387719e966038a6f",                                       // 至冬宫
-                "map-place-05ede87d9b43bc3a3c434a76",                                       // 稻妻城
-                "map-place-060b0993d94642e891945496",                                       // 秋分山东侧
-                "map-place-0853b9faca771ab3a99ed2d2",                                       // 亡者狭廊
-                "map-place-09a30b16e5370a8899a88a42",                                       // 海屑镇
-                "map-place-0b57097a0c0713ac23ed0786",                                       // 舍身步道
-                "map-place-0b6b098d5e689e5e05f0ea97",                                       // 清泉镇
-                "map-place-0cf22a8d19aba4745a8140cc",                                       // 饱饮之丘
-                "map-place-0d445f1e40ccca31ebf6945b",                                       // 枫丹廷区
-                "map-place-10be0b36d1bfd248841ca930",                                       // 须弥城
-                "map-place-1115fd50204b03bed4c80c48",                                       // 跋松顶
-                "map-place-124c86845a4322d6ab4f6adf",                                       // 下风蚀地
-                "map-place-1559282031f64b8743c94c7a",                                       // 无想刃狭间
-                "map-place-1682655828a943d68336bb06",                                       // 浅濑神社
-                "map-place-16c1fb92fbdfac8a05586fc0",                                       // 影向山
-                "map-place-17e8f35863a9fe0f2a90d4a2",                                       // 圣火竞技场
-                "map-place-1a33fc72830c1c919b98aa50",                                       // 悬练山
-                "map-place-1acaf129ef77e41fa6f3a01a",                                       // 「回声之子」
-                "map-place-1b3683402c507ba2bab3a4e9",                                       // 水月池
-                "map-place-1bd2b501727917e511a091e6",                                       // 伏鳌谷
-                "map-place-1c602009b9ec87deb8b945d9",                                       // 伦波岛
-                "map-place-1cc8826a47f6e0cb55e23c53",                                       // 华光林
-                "map-place-1e19f6086f9f555a5cf6d2f2",                                       // 甘金岛
-                "map-place-1e446d6a63d82eec47e93a2a",                                       // 菅名山
-                "map-place-1e809a15fea04ff4ceb36907",                                       // 曚云神社
-                "map-place-1ee6fb0f6a6a2566ed46a43d",                                       // 果酒湖
-                "map-place-1eea0fedb48d4b01fa948fc7",                                       // 涌流地
-                "map-place-1f666660d536be99985dc278",                                       // 沙之眼
-                "map-place-1fde978851a794763bb50f8d",                                       // 低语森林
-                "map-place-21bfe0cabbaab8db4827fbcb",                                       // 荼诃之座
-                "map-place-2307391edc8796ef146f486f",                                       // 九条阵屋
-                "map-place-247f23fc0094866cb02e3456",                                       // 聚香海岸
-                "map-place-2553ada8b4859ad46ba72210",                                       // 雪葬之都·旧宫
-                "map-place-2604aa374bc95acc2d6d281e",                                       // 巡猎者木屋
-                "map-place-2611e3329b36f63aaadc4060",                                       // 蒙德城
-                "map-place-264aa11cad6d58e448ea2c90",                                       // 浪浪湾
-                "map-place-27f6062cc010691c1423ddf3",                                       // 终夜长茔
-                "map-place-284326f7173f4553b77074b6",                                       // 南天门
-                "map-place-2b2443a0dfd0d9e6a4002b41",                                       // 荼诃落谷
-                "map-place-2bd9632d72d0f4e4899a6cbb",                                       // 新枫丹科学院
-                "map-place-2caaeb77c5e9ae7a2e91ab68",                                       // 刃连岛
-                "map-place-2d7fe259b1518c09bfa02fc0",                                       // 阿陀河谷
-                "map-place-2e5f3517cf621ea599a930a4",                                       // 孤云阁
-                "map-place-2eaa16915080372f2b5844c2",                                       // 风龙废墟
-                "map-place-2f346c431e5640313f19903b",                                       // 空寂走廊
-                "map-place-2f8eab07d583885ca4164ebc",                                       // 星落湖
-                "map-place-3009036eff1340e866281f53",                                       // 列柱沙原
-                "map-place-309ebba50fd16a12ea742727",                                       // 琼玑野
-                "map-place-30da0e575e8d34aca300d1f3",                                       // 明蕴镇
-                "map-place-319e9f7adce01d6086074c69",                                       // 刺梨岩
-                "map-place-3229a69ae80f31691cdf960b",                                       // 荻花洲
-                "map-place-3337fec138cbb416ce8246d6",                                       // 卡布狄斯堡遗迹
-                "map-place-34a8ca1f877b3c3cdad878ba",                                       // 巨人峡谷
-                "map-place-35301de2b7e3869d013f9fb3",                                       // 避让之丘
-                "map-place-35a411348db1dfc8546ace50",                                       // 无郁稠林
-                "map-place-3623d89cad7608455dc13c36",                                       // 绯木村
-                "map-place-39172d66809730fdcc931a83",                                       // 苍晶区
-                "map-place-39aa72ca218341dc45022ecc",                                       // 鹤观
-                "map-place-3a9490d77c0a683e0e9e079d",                                       // 往昔的桓那兰那
-                "map-place-3ca41e3ca47d0e9d79abfb43",                                       // 阿如村
-                "map-place-3dee2ef69ddac7aa0a6a63ee",                                       // 星荧洞窟
-                "map-place-3e6a6f3dca593f6cc646e6b2",                                       // 至冬堡
-                "map-place-3ebb9683d07f2639386845b0",                                       // 窃火者密岛
-                "map-place-3f060236127201c1c4f07736",                                       // 悠悠集市
-                "map-place-417bfa8419dde55f18d5ee70",                                       // 觉王之殿
-                "map-place-418db80e15cf30eeb1059b39",                                       // 刻拉蒂之眼
-                "map-place-41fc5fe1a704f8c8adc45bbb",                                       // 地面矿区
-                "map-place-420fda7992a62a31a8a4778f",                                       // 浮羽之湾
-                "map-place-43f870d0367298ba199ea632",                                       // 惑饲滩
-                "map-place-460b0d4ddaad4d75418db9dd",                                       // 坠星山谷
-                "map-place-469b12e8ec4402b09b07fbfa",                                       // 黎翡区
-                "map-place-469c2aee0c42f1f6ec161af2",                                       // 奥藏山
-                "map-place-46ca70e86727aacb640217dc",                                       // 鸣神大社
-                "map-place-46f561d6c1f3a831753fd4cb",                                       // 秋分山西侧
-                "map-place-47065198c122113d40e748cc",                                       // 奥摩斯港
-                "map-place-47498ec00c1120c29f1aaaca",                                       // 琥牢山
-                "map-place-474f6fe0fef5c28244215e95",                                       // 覆雪之路
-                "map-place-4977b2973f8c683a386a5e61",                                       // 格鲁波夫
-                "map-place-49820a7c0ea9e367976cb237",                                       // 绝云间
-                "map-place-49acb3494e1851ebc20636f6",                                       // 折胫谷
-                "map-place-4a4fb9da2dedcd3096d127db",                                       // 「清籁丸」
-                "map-place-4b294f39a0a31350ae7fc609",                                       // 沉玉谷·上谷
-                "map-place-4d3918784316020ccb832397",                                       // 越石村
-                "map-place-4d5dba113615ccdcbcec08a5",                                       // 赤望台
-                "map-place-4d64e958765e573dd764940e",                                       // 千壑沙地
-                "map-place-4d9c9d0ff5e5a64d713248e1",                                       // 眠龙谷
-                "map-place-4e90006d90b2615d5a3f3b6d",                                       // 特辖地研究所
-                "map-place-5098d40a0b589f7efa93b0e8",                                       // 桓那兰那
-                "map-place-51275efc79df51fc0f557329",                                       // 啁哳之沙
-                "map-place-51308dc7fdc5d56a6f5b0191",                                       // 轻策庄
-                "map-place-518610c6b383daaa130775cf",                                       // 寒天之钉
-                "map-place-522572733bfdb6a8f9863f00",                                       // 名椎滩
-                "map-place-52868de0203510d40d471665",                                       // 绀田村
-                "map-place-52c63239add579476f3cb4e6",                                       // 雾灵渚
-                "map-place-532cf4b856dee0ea5f9d65ae",                                       // 清籁岛
-                "map-place-547d598edcfd18b616c15df7",                                       // 白狐之野
-                "map-place-578b930f4fb6dc2c0cbc3948",                                       // 喀万驿
-                "map-place-57ca566939ebdee6b917c567",                                       // 白桦雪葬地
-                "map-place-59ad33eef889dfd433d180bb",                                       // 天衡山
-                "map-place-5b01b175f61758a219e8c70a",                                       // 彩冰镇
-                "map-place-5b9c89127ba3a0874eb35f75",                                       // 科洛列夫茨基剧院
-                "map-place-5bb0b8665a172cea2456231f",                                       // 上风蚀地
-                "map-place-5be16ff2e12f588b0dc01459",                                       // 风起地
-                "map-place-5ddab7a8523aeabcdd7dd5b8",                                       // 桓那兰那
-                "map-place-5e2baed570b9c1a194586590",                                       // 悠悠度假村
-                "map-place-5e4626cf1b495cf3f357c925",                                       // 碧水原
-                "map-place-5ee9a537e6ca5d3655261937",                                       // 璃沙郊
-                "map-place-5fb6c369d4c32b582897907b",                                       // 二净甸
-                "map-place-605367738055adc142313d65",                                       // 沉玉谷·南陵
-                "map-place-6104cdcbb051589864c2ea03",                                       // 笈名海滨
-                "map-place-633770545362db5af040ebdf",                                       // 灵濛山
-                "map-place-637da39e7fae0a883c9a804b",                                       // 曙光车站
-                "map-place-64024678b7c4d05074c315c6",                                       // 永凝冻土
-                "map-place-64b64ccea34c429e76878449",                                       // 遗珑埠
-                "map-place-64cea8e6edd64b1f4156043c",                                       // 铁穆山
-                "map-place-64d08acce909cfbde561432d",                                       // 鹰翔海滩
-                "map-place-65d9838877307688defdc205",                                       // 丰饶绿洲
-                "map-place-669ad7a119b45e4a1b6f1eb3",                                       // 失落的苗圃
-                "map-place-672c12d960de189c19f2d3b8",                                       // 「花羽会」
-                "map-place-67692d22c5e54e8f8fc2ba43",                                       // 露景泉
-                "map-place-68499e4deddcccca44bf34e1",                                       // 茉洁站
-                "map-place-6989a99517beef285f320679",                                       // 那夏镇
-                "map-place-6c6a9d6480eba863757c2283",                                       // 珉林
-                "map-place-6c76e41bfbe47d6a6cb638bc",                                       // 天臂池
-                "map-place-6e4ac87e66e4eff274a1e382",                                       // 天遒谷
-                "map-place-7097a1738c25024158b7d171",                                       // 海露港
-                "map-place-718848236c9a09be2df65ba3",                                       // 枫丹动能工程科学研究院区
-                "map-place-73b6651a10a14cc14ad3966c",                                       // 逐浪野
-                "map-place-7419e4d433fa1f2419c7de81",                                       // 蛇骨矿洞
-                "map-place-744be52f1b67cf169d80f2da",                                       // 石火坠陨处
-                "map-place-74818e5248aca83f3fb51d0c",                                       // 霜精的村落
-                "map-place-759b9e09e08c873cb6f8cca7",                                       // 踞石山
-                "map-place-76f8704e4a284f5f46787a1e",                                       // 庆云顶
-                "map-place-77ab78a2648b6f845f684590",                                       // 云来海
-                "map-place-78390a55ba3ebdf583e06654",                                       // 风车镇
-                "map-place-79d1fbda0fd212f0b57a2bab",                                       // 丹砂崖
-                "map-place-7a05c7413aa0cc09b3397522",                                       // 星砂滩
-                "map-place-7b1757272d50621bed4946e0",                                       // 藤兜砦
-                "map-place-7bf63c984eea90d2bec79271",                                       // 蛇神之首
-                "map-place-7c8663c04755d091dbaeeb0b",                                       // 凝露镇
-                "map-place-7dbfb287db3cdc7243c89294",                                       // 凯雷丝之翼
-                "map-place-7ed955bd37cd0223d88d6bff",                                       // 石门
-                "map-place-7fb759841e19ac57757839dc",                                       // 神里屋敷
-                "map-place-8092940a8931bfe760eff82c",                                       // 道成林
-                "map-place-818d4c2750f678c2e65f65fa",                                       // 来歆山
-                "map-place-82dcc7df6460202f3010495b",                                       // 渌华池
-                "map-place-834077ffc3b26a90d1fd6cbd",                                       // 希汐岛
-                "map-place-857e6755082aa0343f5a7575",                                       // 硫晶支脉
-                "map-place-8597ff154f6d1986d2732b09",                                       // 护世森
-                "map-place-85db5336ec3590833323ab46",                                       // 优兰尼娅湖
-                "map-place-875961bb867340cb49428ad8",                                       // 香醉坡
-                "map-place-8aacda7cf4c6e65d9a199e2c",                                       // 无妄坡
-                "map-place-8b016345e2f6a86bbef7a6e2",                                       // 疗养院旧址
-                "map-place-8b8938045415a37e9391381b",                                       // 列车总站
-                "map-place-8ba729884656d43a294f831c",                                       // 晨曦酒庄
-                "map-place-8f90eb97112349b9a9f11545",                                       // 鸣神岛
-                "map-place-916e59d246f44c112b854ea5",                                       // 甘露花海
-                "map-place-91f15faf7bb6c0a15a4a6d34",                                       // 白淞镇
-                "map-place-942d8c5e405ae60dcfda0dac",                                       // 西风戍垒
-                "map-place-94c49ab6dd21fd7cc3738510",                                       // 翘英庄
-                "map-place-95193b426cecb382c32fabab",                                       // 明冠峡
-                "map-place-96670ddd26782853be773266",                                       // 琉璃峰
-                "map-place-96b3ed6c5960ef0e22f822e5",                                       // 「流泉之众」
-                "map-place-980d08e89207a93b32b0d564",                                       // 谒颂幽境
-                "map-place-983de90fbe61e4941ea38700",                                       // 无明砦
-                "map-place-98e01c56ee0b44361d886a3e",                                       // 降诸魔山
-                "map-place-99ec18751f23b2db13604537",                                       // 灵矩关
-                "map-place-9a5d90b4a4734db5b4218adc",                                       // 古茶树坡
-                "map-place-9a67d8c214aeb0c822ece6e2",                                       // 赫斯珀利德斯之馆
-                "map-place-9b42481380b768831392ec8a",                                       // 天云峠
-                "map-place-9b4fbd545ea9058467463938",                                       // 祖遗庙宇
-                "map-place-9bfba5e46a688fdca21795cb",                                       // 古兽冰原
-                "map-place-9c004ef78f869ea2b38a1c9f",                                       // 八酝岛
-                "map-place-9c2d150ef9020bcf14610620",                                       // 苦壑崖
-                "map-place-9ceec4dbc242f11659892ea1",                                       // 白露区
-                "map-place-9d1fd63b81c2943f97c59d13",                                       // 欧庇克莱歌剧院
-                "map-place-9f94512989f5bae85590b4ea",                                       // 知比山
-                "map-place-a0f6976d276f7e61af83c1bf",                                       // 隆崛坡
-                "map-place-a209a353662dc2fe096d2f28",                                       // 达达乌帕谷
-                "map-place-a2a1667fc9ea4a589341e81e",                                       // 荼泥黑渊
-                "map-place-a2e7af6314d6bf4b4b90abda",                                       // 叮铃哐啷蛋卷工坊
-                "map-place-a3e867a82be2f27207902952",                                       // 神无冢
-                "map-place-a77744bde3476c82eded5f71",                                       // 月矩力试验设计局
-                "map-place-a793f332ec64bd016fb3542d",                                       // 禅那园
-                "map-place-a8551da5ca0a28ca56673037",                                       // 白冕宫
-                "map-place-a8d3e62f7cd0db7a77dc845e",                                       // 巨渊之口
-                "map-place-a95362e8d9b58769f2eec471",                                       // 帕哈岛
-                "map-place-a9aae36453b77a9a1a812236",                                       // 柔灯港
-                "map-place-aae74682ab4838a3dd41f77c",                                       // 柴薪之丘
-                "map-place-aaea0da4db778b2439b4c6bc",                                       // 望舒客栈
-                "map-place-ab0bc48fc522a89b62e23aa5",                                       // 悲悼的圣所
-                "map-place-ac8f84713490330cf0352c08",                                       // 坚岩隘谷
-                "map-place-aca349373efe933809c26637",                                       // 湖中垂柳
-                "map-place-ad0328aab4db7cb5be96b7a1",                                       // 望风角
-                "map-place-adee5efc740d664475479907",                                       // 安瓦蒂尼尔湖
-                "map-place-b1ccb621b53f27f0e3516da9",                                       // 银月之庭
-                "map-place-b3deb096a2ddd3ab32b0ddcd",                                       // 化城郭
-                "map-place-b49c313feaf1d8eeddf0439f",                                       // 神弃殿阁
-                "map-place-b51d6fb8942775ee7ffe345b",                                       // 活力之家
-                "map-place-b522c933b0064fd841c2565a",                                       // 彩彩崖
-                "map-place-b6d7b3748af3b0c27d0d8535",                                       // 风息山
-                "map-place-b6fc8d1d00b870e98751ccce",                                       // 芒索斯山东麓
-                "map-place-b731aad1aa6a48da36246034",                                       // 蓝珀湖
-                "map-place-b91713acc0ffab65ab3d8578",                                       // 愚妄行宫
-                "map-place-bb087d7084e3ee325c3576be",                                       // 荒石苍漠
-                "map-place-bbe54f022f2e69cc4c82b5d7",                                       // 铄石之丘
-                "map-place-bc398969d1c2449852e43cd0",                                       // 镔铁沙丘
-                "map-place-bdbd54467906fb51bdaa73b5",                                       // 望崖营壁
-                "map-place-be3fb048c5bb01bc51b6a694",                                       // 虚海望
-                "map-place-bf82891b0c80be4942188e9b",                                       // 茂知祭场
-                "map-place-c03be3213f6725dff837d5ba",                                       // 噩影泽地
-                "map-place-c085c8feb7d0d9468871cd69",                                       // 孑遗的留迹
-                "map-place-c111142ac8e3e45fa2f89338",                                       // 摘星崖
-                "map-place-c155e4b6f969c47e6b4733b5",                                       // 沐光之台
-                "map-place-c189e504558a6c636891f034",                                       // 明冠山地
-                "map-place-c29b8afe7cf552a28ca39a59",                                       // 风啸山坡
-                "map-place-c2e19de4642fc7032c8a9883",                                       // 离岛
-                "map-place-c354cacc5da1873c7c97c95d",                                       // 归离原
-                "map-place-c485a6b94ba7f37606d69b5b",                                       // 镜璧山
-                "map-place-c65c9c8ed95383a4a3865426",                                       // 誓言岬
-                "map-place-c69e4beaeabd97419583799d",                                       // 汐歌洞窟
-                "map-place-c6cfc0015c89a206530811f1",                                       // 赤璋城垣
-                "map-place-c7034b547708973b175f9df1",                                       // 枫丹廷
-                "map-place-c7202836c4798c83afa2f8e1",                                       // 离渡谷
-                "map-place-c7391e14cada2ea40ce925bd",                                       // 锋刃林泽
-                "map-place-c778428c753e184fbfab29c1",                                       // 佩特莉可镇
-                "map-place-c7c0e1db61b33cdc933cedb6",                                       // 马斯克礁
-                "map-place-c80987024917abbb599dd0c4",                                       // 翠玦坡
-                "map-place-c83d58859035bd9aad5011bb",                                       // 杜南纳前进站
-                "map-place-ca1097d12f23a93a6232ae75",                                       // 阻勒隘
-                "map-place-ca18a761450565ac3f20d03a",                                       // 塔尼特露营地
-                "map-place-cd64a9f4849b5bfd65c3693d",                                       // 谒圣山峡
-                "map-place-cf13b6a3a58d80efae1da295",                                       // 天工峡
-                "map-place-cfb08020599c5714883d64f4",                                       // 「五绿洲」的孑遗
-                "map-place-d0287e9aa716244eb0aa9cea",                                       // 诺思托伊区
-                "map-place-d07db3df0bf57440abf58b53",                                       // 浮罗囿
-                "map-place-d0e00b8fc0733b7be3707ada",                                       // 水天丛林
-                "map-place-d23d047e23e33bb2253815a1",                                       // 荆夫港
-                "map-place-d54f0263d09e2316c76fada5",                                       // 苔骨荒原
-                "map-place-d5e44f5d2e1a93c96aa4fcea",                                       // 青墟浦
-                "map-place-d5fe8a185891c0396fd01a98",                                       // 彩石顶
-                "map-place-d65ac34f34bff5560b0cecc0",                                       // 善见地
-                "map-place-d8f8d0b89bf4bcd53d4af17f",                                       // 望泷村
-                "map-place-d94f2f55df4c41372a66e061",                                       // 「沃陆之邦」
-                "map-place-db92436783f0b666c9cf85a8",                                       // 幽林雾道
-                "map-place-dc511c6e0277cda534a86b97",                                       // 焰羽谷
-                "map-place-de2cfefddd9484ec1dae25db",                                       // 宝玦口
-                "map-place-de46400f51890be089eb4fed",                                       // 赤王陵
-                "map-place-dec3a8aa3d6f27348b6a1b88",                                       // 莫尔泰区
-                "map-place-e004653140d71132c6b9c78f",                                       // 药蝶谷
-                "map-place-e08fee50bac897d663c57c96",                                       // 达马山
-                "map-place-e0e8f002291ceb4118edc706",                                       // 奥奇卡纳塔
-                "map-place-e27d97f93030067c84b56d6c",                                       // 瑶光滩
-                "map-place-e3a6083c88e093b45dd3ad95",                                       // 望风山地
-                "map-place-e4378b4ec81117e5533a7b0f",                                       // 伊黎耶林区
-                "map-place-e49233354d715ddca188d391",                                       // 采樵谷
-                "map-place-e4f12b1913c2001c26cd3eb0",                                       // 厄里那斯
-                "map-place-e7a0772d73f87359087534bd",                                       // 呼呼丘
-                "map-place-ea48abe3b55d585c8a239dad",                                       // 卡萨扎莱宫
-                "map-place-eb2ec54be3adff22a16aec2f",                                       // 镇守之森
-                "map-place-ebd3396a5b7b78c9f73fca98",                                       // 奔狼领
-                "map-place-ec6497515ff216a2da2ef4d9",                                       // 烟硌山峰
-                "map-place-ed86c528fd1973d302caebc5",                                       // 中央实验室遗址
-                "map-place-ef33131eedfec9643ee3c4e8",                                       // 霜殛寒峰
-                "map-place-ef72398f81a1fda897f6c32b",                                       // 龙脊雪山
-                "map-place-f1cc575d7486433109001038",                                       // 逢岳之野
-                "map-place-f254414203d67642b1a430f5",                                       // 「三运河之地」
-                "map-place-f2acadaf423b913e7e2a6961",                                       // 「悬木人」
-                "map-place-f34c4c45e7e097484edb9ab1",                                       // 拜达港
-                "map-place-f4270d0aff03a6da4cb1c29f",                                       // 皮拉米达城
-                "map-place-f4fd40d6d36a71118a04906a",                                       // 遁玉陵
-                "map-place-f50a896ae91d1c4f1ce266c1",                                       // 溶水域
-                "map-place-f600e9e45b9e169aeda4bf4d",                                       // 「烟谜主」
-                "map-place-f676333d350064e64292753a",                                       // 秘仪圣殿
-                "map-place-f6d86909f67e4c1d05e3e4b5",                                       // 踏鞴砂
-                "map-place-f7940a085a9bafcd14fad526",                                       // 雪葬之都·近郊
-                "map-place-f7a4fd6a6d0f65f15a59d6ee",                                       // 苍风高地
-                "map-place-f8ea30f29b04be959028e1bb",                                       // 千来神祠
-                "map-place-f9ac0061de068bf638561e2d",                                       // 千风神殿
-                "map-place-fa94095ce6a058a5c04e3590",                                       // 璃月港
-                "map-place-faf484865fd3a418459bedd5",                                       // 厄布拉神柱
-                "map-place-fc719d3dbee0f5e03b806b14",                                       // 地中之盐
-                "map-place-fce1ce68d99fd3af5144995c",                                       // 霜月之坊
-                "map-place-fcff3c2d490c903eb65df667",                                       // 海祇岛
-                "map-place-fd41e0c1a24bc636ed743ff5",                                       // 安饶之野
-                "map-place-ff002c94f13a8001a37f3edf",                                       // 万火之瓯
-                "map-place-ff3ba56448c85d2b84829b0c",                                       // 杜南纳深坑
+                "map-place-36bb1dd306067dd81a61e542",                                       // 提提岛
+                "map-place-90aabf77c651216dca33e350",                                       // 平海砦
+                "map-place-aef441eb0ed2ea76fd055322",                                       // 「冬契军」总部
+                "map-place-1c6d9845017aa40995816f55",                                       // 暝垣山
+                "map-place-8a7db305275516a463fa14bd",                                       // 珊瑚宫
+                "map-place-1f87cc0c8aa02268b3c2a6e0",                                       // 层岩巨渊
+                "map-place-59b63b2be2d1cf0d69c02f1e",                                       // 荒海
+                "map-place-2fda3ada08839720d8240e46",                                       // 维摩庄
+                "map-place-de4af7925c5ff43e64f1f865",                                       // 茸蕈窟
+                "map-place-05b586690674ca7e75a755cc",                                       // 翘枝崖
+                "map-place-29c42839376b7f34ec3cb5f5",                                       // 至冬宫
+                "map-place-12cd26f068b3ffe9545019fd",                                       // 稻妻城
+                "map-place-44d26a25c4cec73d2e873bb4",                                       // 秋分山东侧
+                "map-place-2770eec8163ddfdbd5e0792c",                                       // 亡者狭廊
+                "map-place-511a993208c6ab0ef647e852",                                       // 海屑镇
+                "map-place-3bb13ea1521295bca9c9ba21",                                       // 舍身步道
+                "map-place-c0266c1e8b705f7fa43be4d6",                                       // 清泉镇
+                "map-place-1ce2cfc61611ab02ece64e4d",                                       // 饱饮之丘
+                "map-place-21ebc190ccf81c01bf9f5455",                                       // 枫丹廷区
+                "map-place-5372178c5cf07293a5aeaa79",                                       // 须弥城
+                "map-place-9b8ce92149d16de14dee666e",                                       // 跋松顶
+                "map-place-d6ab2fdd8eef8e5cba83f3c6",                                       // 下风蚀地
+                "map-place-d04d213c6869051d4e1b2bb1",                                       // 无想刃狭间
+                "map-place-af9e2c59bbb08b3985a94d3f",                                       // 浅濑神社
+                "map-place-a4f6f342950826483829b664",                                       // 影向山
+                "map-place-dd3fc6f79c1434de4c9e2356",                                       // 圣火竞技场
+                "map-place-5c87c179762c412cc1419869",                                       // 悬练山
+                "map-place-1cb26012e8de9b3693cc0786",                                       // 「回声之子」
+                "map-place-fa4c05e677fc44d1d7ed623e",                                       // 水月池
+                "map-place-ea49f6256ed8bcaa3f9e593a",                                       // 伏鳌谷
+                "map-place-335333b25f0cca0943fb3f08",                                       // 伦波岛
+                "map-place-7be7ccb6b3bc4b29c7f95244",                                       // 华光林
+                "map-place-eff96c1b46949334168c0f89",                                       // 甘金岛
+                "map-place-0848144f47ea5bae170c31b8",                                       // 菅名山
+                "map-place-e2329082ba5f5833985c74cd",                                       // 曚云神社
+                "map-place-46e10b3aa3124f9e70cb77d6",                                       // 果酒湖
+                "map-place-950ba8ed6815324e2d0f2fd7",                                       // 涌流地
+                "map-place-c21781a2f8480a81e07d3d34",                                       // 沙之眼
+                "map-place-2ca9c8e182dc5b8b5d973966",                                       // 低语森林
+                "map-place-1c54efc85954d16503230522",                                       // 荼诃之座
+                "map-place-a7e88c87f595be9f7d2e8949",                                       // 九条阵屋
+                "map-place-37cd8c2aa08c9cfb47350d89",                                       // 聚香海岸
+                "map-place-237fc91652e4426efc48bc6d",                                       // 雪葬之都·旧宫
+                "map-place-c22fb1a3e259b299d921b435",                                       // 巡猎者木屋
+                "map-place-b9623bbe21e05d0fc6e50b8b",                                       // 蒙德城
+                "map-place-c52d5242883494b1befe54ca",                                       // 浪浪湾
+                "map-place-e420b64d8db4918b65d4da5d",                                       // 终夜长茔
+                "map-place-b0029c09e85b28483bbfc327",                                       // 南天门
+                "map-place-1f953be7b330b6436de2228b",                                       // 荼诃落谷
+                "map-place-cef65e4ad273132d46de47eb",                                       // 新枫丹科学院
+                "map-place-13613ed16a6cb7b2b9b65a99",                                       // 刃连岛
+                "map-place-8cece5fc34ba4351e162c071",                                       // 阿陀河谷
+                "map-place-65fb712ae0f48c1b926d6c68",                                       // 孤云阁
+                "map-place-bd7f8385ffda04ffd7780b72",                                       // 风龙废墟
+                "map-place-dc4660bbd1f0f62debbfba63",                                       // 空寂走廊
+                "map-place-40aec66b8b4c324c7f6d1191",                                       // 星落湖
+                "map-place-710fcb578282a3c71c3d30a1",                                       // 列柱沙原
+                "map-place-9f729de6fbaee1837a189c51",                                       // 琼玑野
+                "map-place-0725c7acd5f9db45a41def3c",                                       // 明蕴镇
+                "map-place-50bcee9a5fb3e5ec8d67c09f",                                       // 刺梨岩
+                "map-place-fb4f6f476a602bc859a7b53f",                                       // 荻花洲
+                "map-place-72ed98b3321e842fd545595a",                                       // 卡布狄斯堡遗迹
+                "map-place-67c3c059d2fd95527842540d",                                       // 巨人峡谷
+                "map-place-b08448487ff0338eec9943b4",                                       // 避让之丘
+                "map-place-be68ac130dcf6d48b512a892",                                       // 无郁稠林
+                "map-place-2d0e699a51d42bd11c4a2600",                                       // 绯木村
+                "map-place-b4ba20592df4d3d7514cb826",                                       // 苍晶区
+                "map-place-bda53414e8a8aa0087106741",                                       // 鹤观
+                "map-place-500e184a93de7417d8789d2a",                                       // 往昔的桓那兰那
+                "map-place-19a7ecf0630f8834279cb5ce",                                       // 阿如村
+                "map-place-6e523699ee59725fc5a44aea",                                       // 星荧洞窟
+                "map-place-3fa6d165efa17eae96c63b83",                                       // 至冬堡
+                "map-place-080ee2f183a3d3efdb6ff19f",                                       // 窃火者密岛
+                "map-place-ca7530a464a6d303fccafa71",                                       // 悠悠集市
+                "map-place-37362827324844bfc160c2f0",                                       // 觉王之殿
+                "map-place-d4e249249c30fab474427b25",                                       // 刻拉蒂之眼
+                "map-place-b7a3c520ac9578761be8f8df",                                       // 地面矿区
+                "map-place-46389babfd66b1c7b870acc3",                                       // 浮羽之湾
+                "map-place-0ec9e86c21791f21d49fd853",                                       // 惑饲滩
+                "map-place-1edbc889c9ce9cbf72e54543",                                       // 坠星山谷
+                "map-place-207dc88bdee236b9ddfdf2b5",                                       // 黎翡区
+                "map-place-dc0afd1282763252ab527c8c",                                       // 奥藏山
+                "map-place-fd5fef3f07417af93d97b0be",                                       // 鸣神大社
+                "map-place-15ac11b81cba1a0511ebfac5",                                       // 秋分山西侧
+                "map-place-a8e47df25687e02c8b11fc3e",                                       // 奥摩斯港
+                "map-place-993dfc882ff923fb25548338",                                       // 琥牢山
+                "map-place-17a5bf69bc42aff12815db04",                                       // 覆雪之路
+                "map-place-2164bcd2309a324edc802a3c",                                       // 格鲁波夫
+                "map-place-293edfce702f1a62265e287c",                                       // 绝云间
+                "map-place-aca176c6e7d4cefe64129b28",                                       // 折胫谷
+                "map-place-ec3bb4121e8ff6348042be18",                                       // 「清籁丸」
+                "map-place-3e2b8fbdc0b5ea50e77d239b",                                       // 沉玉谷·上谷
+                "map-place-930dd204653908fe6e7a63f4",                                       // 越石村
+                "map-place-f90d27d09f1d6658861834b2",                                       // 赤望台
+                "map-place-afe2c0d9fc7681bf7f7b97d5",                                       // 千壑沙地
+                "map-place-ac250fe42e3f9a3d861c3887",                                       // 眠龙谷
+                "map-place-1001dd3a15eda2e7df15e78c",                                       // 特辖地研究所
+                "map-place-f69e25a08ccba145b5942f88",                                       // 桓那兰那
+                "map-place-bb71078b321e825001fa1803",                                       // 啁哳之沙
+                "map-place-a08e30d51aa5d49e08d94442",                                       // 轻策庄
+                "map-place-245f7cefb05752b903516f36",                                       // 寒天之钉
+                "map-place-dcec4476f13ca719a9e8aad0",                                       // 名椎滩
+                "map-place-9d1c8e701505493f06e906b8",                                       // 绀田村
+                "map-place-8f8106705d9b95069644289e",                                       // 雾灵渚
+                "map-place-05ea6f8eed89eeaa380c0ad4",                                       // 清籁岛
+                "map-place-e1f9ef65145adcf0b4ff538e",                                       // 白狐之野
+                "map-place-9850df7464414aa530234dc5",                                       // 喀万驿
+                "map-place-1287ab012a7551ed0abd267d",                                       // 白桦雪葬地
+                "map-place-08cb804aeeafe0af567ff2d5",                                       // 天衡山
+                "map-place-c682434abd1de04d938c46a8",                                       // 彩冰镇
+                "map-place-97f59f8e8913f564ad3080a7",                                       // 科洛列夫茨基剧院
+                "map-place-f8574f78877404a28a02b0ef",                                       // 上风蚀地
+                "map-place-1fd8dc18884f3a991631e01c",                                       // 风起地
+                "map-place-a0303eb4fb6f42ab587e13d4",                                       // 桓那兰那
+                "map-place-dee52612a49fd0e7fe55ae61",                                       // 悠悠度假村
+                "map-place-5c437002c8ac5e9172a7e880",                                       // 碧水原
+                "map-place-edbb165438fa168c787a7c2c",                                       // 璃沙郊
+                "map-place-eb068fe58143558f44a2d0ba",                                       // 二净甸
+                "map-place-71d390b83cae14c3e6fb9c29",                                       // 沉玉谷·南陵
+                "map-place-74b9f459d87f0e7c5506be41",                                       // 笈名海滨
+                "map-place-cbb64a22a74186dc98e93695",                                       // 灵濛山
+                "map-place-5abba52db9eefe275fc43fe4",                                       // 曙光车站
+                "map-place-817310776823faaec58f621b",                                       // 永凝冻土
+                "map-place-c5adabdac95852c30605f5aa",                                       // 遗珑埠
+                "map-place-563f0f3872cfb79bbb3493a9",                                       // 铁穆山
+                "map-place-09701bab4191350174ab8375",                                       // 鹰翔海滩
+                "map-place-2597a0326beee59d4de5bab7",                                       // 丰饶绿洲
+                "map-place-42795faa4525fe667b2d0409",                                       // 失落的苗圃
+                "map-place-d8b465cdf03c9f27c49fa70d",                                       // 「花羽会」
+                "map-place-c14c0f343848884e0cc1d7a5",                                       // 露景泉
+                "map-place-9303107275060c421d4b40a8",                                       // 茉洁站
+                "map-place-10d2223f0cfb5cebc6984c22",                                       // 那夏镇
+                "map-place-bc36a0f79e214636347bbd50",                                       // 珉林
+                "map-place-9842bd4c0e8f815543130acb",                                       // 天臂池
+                "map-place-00a4637013d1e9e7f91016d6",                                       // 天遒谷
+                "map-place-39ff7a7f748715265fa3c5d3",                                       // 海露港
+                "map-place-627045af52eb9488780a49eb",                                       // 枫丹动能工程科学研究院区
+                "map-place-d380e34034065e60fefbaeb3",                                       // 逐浪野
+                "map-place-04fc591959b53edecd728272",                                       // 蛇骨矿洞
+                "map-place-9d18e238c79162aa6ffdaa17",                                       // 石火坠陨处
+                "map-place-c815c42ded6a30a730cb6464",                                       // 霜精的村落
+                "map-place-a52337ff32909d049895953d",                                       // 踞石山
+                "map-place-9428282e3d1be73bf527af6c",                                       // 庆云顶
+                "map-place-376649f71b235d0f65d74604",                                       // 云来海
+                "map-place-f4afd27f9a935f8677c2d641",                                       // 风车镇
+                "map-place-4f8e4f61df1fcb33a3c73703",                                       // 丹砂崖
+                "map-place-a2ccc3f0d576c303e61b9e23",                                       // 星砂滩
+                "map-place-324047ac0b723e5fc53a6998",                                       // 藤兜砦
+                "map-place-d56e96a8a73473ab7200a124",                                       // 蛇神之首
+                "map-place-ec1be3b3f4a114a8af529fdd",                                       // 凝露镇
+                "map-place-bf9875c8107d7c1c4f924c93",                                       // 凯雷丝之翼
+                "map-place-e610f50b5dd4e3fdf893f4bd",                                       // 石门
+                "map-place-cd71bc2e7264da651e13c309",                                       // 神里屋敷
+                "map-place-a04c9cb457d0ef3854a2e9f2",                                       // 道成林
+                "map-place-cc11cfbf5bc15b5baa47147b",                                       // 来歆山
+                "map-place-8a9286ea4ee9c99e5324c67f",                                       // 渌华池
+                "map-place-a7e795d2f7b80e3a6fbb901f",                                       // 希汐岛
+                "map-place-e8c425ed44d0afa60a22ce5e",                                       // 硫晶支脉
+                "map-place-066a465e45d561a2400f0eb2",                                       // 护世森
+                "map-place-077b1980fc52615602c1de48",                                       // 优兰尼娅湖
+                "map-place-3d994d5fe8acf8e19f5bfed4",                                       // 香醉坡
+                "map-place-1096f25f277b043935323b49",                                       // 无妄坡
+                "map-place-577489dd2882da6a37b84b03",                                       // 疗养院旧址
+                "map-place-729d872a808a2d32e3b1ccc0",                                       // 列车总站
+                "map-place-96631799eba11641b97f8bae",                                       // 晨曦酒庄
+                "map-place-23604083ef6cf16263f33b56",                                       // 鸣神岛
+                "map-place-83b240c9ee53efcca3ecfd79",                                       // 甘露花海
+                "map-place-3949447f568369a0d6b11a85",                                       // 白淞镇
+                "map-place-29f6e5de2870f7c03fa16227",                                       // 西风戍垒
+                "map-place-f6dfc408b0ddfe9ab0fda3c1",                                       // 翘英庄
+                "map-place-92744148114cb1640bac5446",                                       // 明冠峡
+                "map-place-428ac4837cf85162c15dbb33",                                       // 琉璃峰
+                "map-place-3a31bd5b62d3ed0da70115f8",                                       // 「流泉之众」
+                "map-place-5baa3e69d515dcb843cd4a77",                                       // 谒颂幽境
+                "map-place-f642642a3b61e7cffa89315c",                                       // 无明砦
+                "map-place-039b48fb5bcd61ebd7c8e0c1",                                       // 降诸魔山
+                "map-place-451fc53ee64a8e12686603e0",                                       // 灵矩关
+                "map-place-accab9b6a6f70c7710302c2a",                                       // 古茶树坡
+                "map-place-c9c224664ce16d52035b536c",                                       // 赫斯珀利德斯之馆
+                "map-place-fd7e7dffa7b1d7559b2fb648",                                       // 天云峠
+                "map-place-4b1b8a1382f07243b5689ff6",                                       // 祖遗庙宇
+                "map-place-d43bccdbdcb9aed794e2da84",                                       // 古兽冰原
+                "map-place-698e474974300b6033a66b3a",                                       // 八酝岛
+                "map-place-367d69507dbaf52bcc88f107",                                       // 苦壑崖
+                "map-place-1b11ad5092f15f609d8bac0d",                                       // 白露区
+                "map-place-20b99f3eb06cef4893b7c62e",                                       // 欧庇克莱歌剧院
+                "map-place-5fef5bdb079c89bb2b0a1a14",                                       // 知比山
+                "map-place-92a9c493fb92efbe27b75c91",                                       // 隆崛坡
+                "map-place-06af5670532e6c76971f7bbe",                                       // 达达乌帕谷
+                "map-place-f466fc4c871adc7ead6ad2ca",                                       // 荼泥黑渊
+                "map-place-fff70901a5e6bb95547293c0",                                       // 叮铃哐啷蛋卷工坊
+                "map-place-043b9148f15e510548d54e95",                                       // 神无冢
+                "map-place-6fe5fe3f3ffdc7268b563ae6",                                       // 月矩力试验设计局
+                "map-place-ec17cbb121ec0ee86fc8137d",                                       // 禅那园
+                "map-place-8fd9b82a8fc77a802827ef7c",                                       // 白冕宫
+                "map-place-13aa3e47d0c0abf7bdf7273d",                                       // 巨渊之口
+                "map-place-6f015e0e3bcf771737b8448a",                                       // 帕哈岛
+                "map-place-02844808cb126188aa1cb545",                                       // 柔灯港
+                "map-place-a0a4efb1e58ef850fdc75c77",                                       // 柴薪之丘
+                "map-place-1a75586c827cfa79f9543ddd",                                       // 望舒客栈
+                "map-place-e7532a143299f4256a88554d",                                       // 悲悼的圣所
+                "map-place-c418789a62cd976e10e91c8b",                                       // 坚岩隘谷
+                "map-place-cc1f42da4686ce6bd7c4b80e",                                       // 湖中垂柳
+                "map-place-69d3c5ff0bc9cfffc7f66044",                                       // 望风角
+                "map-place-5d2a64aa63db5cae4c00e8fc",                                       // 安瓦蒂尼尔湖
+                "map-place-09d49ff0c84a3d84bc567198",                                       // 银月之庭
+                "map-place-3fe12cacb57e3e7828ca5e23",                                       // 化城郭
+                "map-place-6b7d31ea62b2c552ed829723",                                       // 神弃殿阁
+                "map-place-ebac84c614519ecc2224181e",                                       // 活力之家
+                "map-place-880d77fede80392f5aee4b52",                                       // 彩彩崖
+                "map-place-cc50db04f3cc8e6bd9a6eb56",                                       // 风息山
+                "map-place-424467dc5b12ca2daecbbdf1",                                       // 芒索斯山东麓
+                "map-place-4e9313f3ad41e2f1fdd94bdd",                                       // 蓝珀湖
+                "map-place-3eada99ead8544c96f0bef6a",                                       // 愚妄行宫
+                "map-place-8402e930a87fa35241151069",                                       // 荒石苍漠
+                "map-place-21e55b8d90cbfd119078bb10",                                       // 铄石之丘
+                "map-place-7f1ad648caff3bb522de56c3",                                       // 镔铁沙丘
+                "map-place-661217430cce0b22cd11f3df",                                       // 望崖营壁
+                "map-place-7adfaeca82e60cbee6d795ce",                                       // 虚海望
+                "map-place-a5090817bea0abc627857c50",                                       // 茂知祭场
+                "map-place-15ebf3e9cdfee8050cc07a13",                                       // 噩影泽地
+                "map-place-113ece02ddcb5d28bb5d7124",                                       // 孑遗的留迹
+                "map-place-b2f5c5328bdb2d871874b39e",                                       // 摘星崖
+                "map-place-3e33c517de130e5569e293b4",                                       // 沐光之台
+                "map-place-201378f49a68f3d876ad7e3e",                                       // 明冠山地
+                "map-place-e95885faf0fdcaae282139a6",                                       // 风啸山坡
+                "map-place-c46c097d3b978e9a265b3592",                                       // 离岛
+                "map-place-d73c0a80272f41c2e6ff3772",                                       // 归离原
+                "map-place-96db784c79e46f147246ff41",                                       // 镜璧山
+                "map-place-09e92cff9212a65ac23ec5d3",                                       // 誓言岬
+                "map-place-1f0b2762bac915dd8cd11c19",                                       // 汐歌洞窟
+                "map-place-88bb2e2c25ae7b9832506f98",                                       // 赤璋城垣
+                "map-place-f122ba93ba842cd4232a7496",                                       // 枫丹廷
+                "map-place-22140000155e3ba56307beee",                                       // 离渡谷
+                "map-place-8c8547ce8df3de0aefd1f173",                                       // 锋刃林泽
+                "map-place-5878d7f49acd50b286d505f1",                                       // 佩特莉可镇
+                "map-place-f7d76a044e8b36e1f3777c5f",                                       // 马斯克礁
+                "map-place-06fcfa40daf164ff1fdd7d87",                                       // 翠玦坡
+                "map-place-bbbdef222874919f9b1e552e",                                       // 杜南纳前进站
+                "map-place-bfac6bb4de7363d0c0471188",                                       // 阻勒隘
+                "map-place-f173c4f299d21b7107add8d2",                                       // 塔尼特露营地
+                "map-place-bc331675e0e70451365e6a4a",                                       // 谒圣山峡
+                "map-place-2f53fc2e04817646524cabf0",                                       // 天工峡
+                "map-place-ff10a8c45ef386b53b1a3873",                                       // 「五绿洲」的孑遗
+                "map-place-5db5d4a49ac579f51cf28d79",                                       // 诺思托伊区
+                "map-place-d30bd9884929698abc9c59a5",                                       // 浮罗囿
+                "map-place-b1c5a2e100cb2e35ecf5c705",                                       // 水天丛林
+                "map-place-2ae4363f4a73aaaf1a70de15",                                       // 荆夫港
+                "map-place-d5f3d2d67625ace12dfae37f",                                       // 苔骨荒原
+                "map-place-ffb6db10f7f17a9530afc11b",                                       // 青墟浦
+                "map-place-10aeab5351f08c58646a03d2",                                       // 彩石顶
+                "map-place-0b07f05f5a7811bd511deb66",                                       // 善见地
+                "map-place-2777f2bb4432eceecdbc1d95",                                       // 望泷村
+                "map-place-fa939ce15d37722ea297a086",                                       // 「沃陆之邦」
+                "map-place-f2752d7a72dc28f4d0181fef",                                       // 幽林雾道
+                "map-place-6797c810210dfebdfe44db1e",                                       // 焰羽谷
+                "map-place-8bde63e9434909b9d28a3fe7",                                       // 宝玦口
+                "map-place-bc3e0fd03a6934312e2ade1d",                                       // 赤王陵
+                "map-place-d085a02f3cd6f40547e2e4b7",                                       // 莫尔泰区
+                "map-place-5b3294b9d03ade70d93d7e67",                                       // 药蝶谷
+                "map-place-b10ad10ff0b2f9f4c29f7215",                                       // 达马山
+                "map-place-8e3fa00fc59a79b641e42f7b",                                       // 奥奇卡纳塔
+                "map-place-3e7d9d7775b72e65e15c374d",                                       // 瑶光滩
+                "map-place-8d0a01e641971d672fd3be19",                                       // 望风山地
+                "map-place-36e44ab57c559bb903df4f59",                                       // 伊黎耶林区
+                "map-place-3d49c88b577e2c64424c7f04",                                       // 采樵谷
+                "map-place-d611b063128b2797c86f05ee",                                       // 厄里那斯
+                "map-place-a65027564b55b8d4e1f2abbc",                                       // 呼呼丘
+                "map-place-1f1a0a33ceb50a60568dd421",                                       // 卡萨扎莱宫
+                "map-place-b612de8cb17bbeffa74835a4",                                       // 镇守之森
+                "map-place-93724dce4948c3ae7bf9438c",                                       // 奔狼领
+                "map-place-1bc79081384f6783fa5f99d3",                                       // 烟硌山峰
+                "map-place-9979055d667b6b29b8ce6872",                                       // 中央实验室遗址
+                "map-place-edc32e3425094f30fd738f6a",                                       // 霜殛寒峰
+                "map-place-e29dba6507a7b0a0429d2911",                                       // 龙脊雪山
+                "map-place-866b18463857c2b4291f0020",                                       // 逢岳之野
+                "map-place-d6ab8611a16fdb906a36b623",                                       // 「三运河之地」
+                "map-place-58a93c143d803721b0071d28",                                       // 「悬木人」
+                "map-place-b826cf668fa90f5d3a0e9962",                                       // 拜达港
+                "map-place-9f9adf464ab532117155df8f",                                       // 皮拉米达城
+                "map-place-0f76cd6938988e552ec2f6c2",                                       // 遁玉陵
+                "map-place-a39b4378091daeaed8243dbb",                                       // 溶水域
+                "map-place-e8fe525202276a3867fb9793",                                       // 「烟谜主」
+                "map-place-cf77f9d73743c1d262ffd05c",                                       // 秘仪圣殿
+                "map-place-9577a969541325df0af169c1",                                       // 踏鞴砂
+                "map-place-fa5e0c8d5786427dc6fa719e",                                       // 雪葬之都·近郊
+                "map-place-58dda38e3fc6c1656dcf3f37",                                       // 苍风高地
+                "map-place-05ad38248a2a2e3d09db7528",                                       // 千来神祠
+                "map-place-2f32e20f6418669b6fc8a251",                                       // 千风神殿
+                "map-place-d1a80b69e6ce132b9717e16e",                                       // 璃月港
+                "map-place-dee61044f1533f33018f9516",                                       // 厄布拉神柱
+                "map-place-2e0fc1ee75697f300156b83f",                                       // 地中之盐
+                "map-place-bf03f50eab8ed9f5a84bc8d1",                                       // 霜月之坊
+                "map-place-bbc355f0fb300430d80a5e80",                                       // 海祇岛
+                "map-place-dafb750f93c0cfb274d0940e",                                       // 安饶之野
+                "map-place-6a5757d37b42add6ac5ff6da",                                       // 万火之瓯
+                "map-place-9ab48667ef5e795ec57787f4",                                       // 杜南纳深坑
+                // 7.2 · 新基捷城与如翼之峰
+                "map-place-920d4fea8040b7ae740d67f7",                                      // 雪桦车站
+                "map-place-49a5838d1ca48df0098589ec",                                      // 「大枢纽」
+                "map-place-15d86d15fa0920399074b936",                                      // 皇家轨道运输局
+                "map-place-680ec7671f27d9754177b423",                                      // 新基捷城市区
+                "map-place-a9ed44859abae83d31155873",                                      // 新基捷城市区
+                "map-place-eb4fd44ad229a17d0754e1e7",                                      // 新基捷城市区
+                "map-place-226c028b6dec7d14414d49c0",                                      // 晶树溶洞
+                "map-place-529dc22534ee231b2d4d7ad7",                                      // 晶树溶洞
+                "map-place-eaca31b45bf09be3b002885e",                                      // 贝洛沃迪港
+                "map-place-7a390ea316719879c9c23bda",                                      // 克什尼克矿区
+                "map-place-a9b9347c9f1dbabf0da50fd4",                                      // 特普洛绿洲
+                "map-place-d51032dfd2505ae768a85da8",                                      // 慈皑圣原
+                "map-place-6c51b07d5a4586929b04ec66",                                      // 星贯长峡
+                "map-place-809d4d56fcc780b8e7b38b10",                                      // 旧基捷城
+                "map-place-52b885a805d908019c03197a",                                      // 古鳞者空窟
+                "map-place-a43b32ece489b56b8128f8de",                                      // 古鳞者空窟
+                "map-place-4961adbe5901e3bd9831d002",                                      // 冰映之镜宫
+                "map-place-a8bd04213ef5673aca55d468",                                      // 冰映之镜宫
+                "map-place-c042073da31b3759c092834f",                                      // 新基捷城
+                "map-place-e0bf2def09146c8a9b0a0ae1",                                      // 如翼之峰
                 // #endregion surfaceLabels
             ],
             "places": [
-                // #region places:point 地图点位
+                // #region places:world-area-10600 风息山
+                "point-3-1865",                                                             // 传送锚点
+                "point-3-1885",                                                             // 七天神像-风
+                "point-3-1922",                                                             // 传送锚点
+                "point-3-1923",                                                             // 传送锚点
+                "point-3-1924",                                                             // 传送锚点
+                "point-3-1925",                                                             // 传送锚点
+                "point-3-1959",                                                             // 传送锚点
+                "point-3-2003",                                                             // 山风的荆冕
+                "point-3-2009",                                                             // 传送锚点
+                "point-3-2033",                                                             // 传送锚点
+                "point-3-2034",                                                             // 传送锚点
+                "point-3-2051",                                                             // 传送锚点
+                "point-3-2052",                                                             // 传送锚点
+                // #endregion places:world-area-10600
+
+                // #region places:world-area-1100 坠星山谷
                 "point-3-1",                                                                // 北风之狼的庙宇
                 "point-3-10",                                                               // 传送锚点
-                "point-3-100",                                                              // 传送锚点
-                "point-3-1002",                                                             // 传送锚点
+                // "point-3-1058",                                                             // 未提供名称
+                "point-3-11",                                                               // 传送锚点
+                // "point-3-1160",                                                             // 未提供名称
+                "point-3-12",                                                               // 传送锚点
+                "point-3-1218",                                                             // 秘境入口
+                "point-3-122",                                                              // 传送锚点
+                "point-3-1452",                                                             // 千音雅集·乐器试用
+                // "point-3-1797",                                                             // 秘境入口
+                // "point-3-1798",                                                             // 秘境入口
+                "point-3-20",                                                               // 西风之鹰的庙宇
+                "point-3-201",                                                              // 炼金
+                "point-3-207",                                                              // 「西风骑士团」后勤
+                "point-3-216",                                                              // 莫娜
+                // "point-3-268",                                                              // 风花节
+                "point-3-391",                                                              // 蒙德钓鱼协会
+                "point-3-48",                                                               // 仲夏庭园
+                // "point-3-511",                                                              // 未提供名称
+                "point-3-54",                                                               // 西风骑士团
+                "point-3-55",                                                               // 西风大教堂
+                "point-3-56",                                                               // 天使的馈赠
+                // "point-3-578",                                                              // 未提供名称
+                "point-3-59",                                                               // 传送锚点
+                "point-3-6",                                                                // 传送锚点
+                "point-3-60",                                                               // 传送锚点
+                "point-3-62",                                                               // 猎鹿人
+                "point-3-64",                                                               // 荣光之风
+                "point-3-648",                                                              // 猫尾酒馆
+                "point-3-65",                                                               // 铁匠铺
+                "point-3-7",                                                                // 七天神像-风
+                // "point-3-736",                                                              // 未提供名称
+                // "point-3-773",                                                              // 未提供名称
+                // "point-3-791",                                                              // 未提供名称
+                // "point-3-792",                                                              // 未提供名称
+                // "point-3-793",                                                              // 未提供名称
+                "point-3-8",                                                                // 传送锚点
+                // "point-3-916",                                                              // 未提供名称
+                // "point-3-917",                                                              // 未提供名称
+                // "point-3-936",                                                              // 未提供名称
+                // "point-3-937",                                                              // 未提供名称
+                "point-3-98",                                                               // 冒险家协会
+                // #endregion places:world-area-1100
+
+                // #region places:world-area-1200 风啸山坡
+                "point-3-13",                                                               // 传送锚点
+                "point-3-14",                                                               // 传送锚点
+                "point-3-1576",                                                             // 待解「弈局」
+                "point-3-22",                                                               // 南风之狮的庙宇
+                "point-3-4",                                                                // 七天神像-风
+                "point-3-40",                                                               // 鹰之门
+                "point-3-45",                                                               // 深境螺旋
+                // "point-3-580",                                                              // 未提供名称
+                // #endregion places:world-area-1200
+
+                // #region places:world-area-1300 苍风高地
+                "point-3-15",                                                               // 传送锚点
+                // "point-3-1809",                                                             // 秘境入口
+                // "point-3-1998",                                                             // 进入房间
+                "point-3-209",                                                              // 传送锚点
+                "point-3-3",                                                                // 七天神像-风
+                "point-3-42",                                                               // 铭记之谷
+                "point-3-44",                                                               // 忘却之峡
+                "point-3-5",                                                                // 传送锚点
+                "point-3-50",                                                               // 塞西莉亚苗圃
+                "point-3-57",                                                               // 传送锚点
+                "point-3-58",                                                               // 传送锚点
+                "point-3-61",                                                               // 传送锚点
+                // "point-3-686",                                                              // 未提供名称
+                // "point-3-687",                                                              // 未提供名称
+                // "point-3-688",                                                              // 未提供名称
+                // "point-3-694",                                                              // 未提供名称
+                // "point-3-695",                                                              // 未提供名称
+                // "point-3-696",                                                              // 未提供名称
+                // #endregion places:world-area-1300
+
+                // #region places:world-area-1400 明冠山地
+                "point-3-1884",                                                             // 传送锚点
+                "point-3-29",                                                               // 七天神像-风
+                "point-3-33",                                                               // 传送锚点
+                "point-3-34",                                                               // 传送锚点
+                "point-3-35",                                                               // 传送锚点
+                "point-3-36",                                                               // 传送锚点
+                "point-3-37",                                                               // 传送锚点
+                "point-3-38",                                                               // 深入风龙废墟
+                "point-3-69",                                                               // 传送锚点
+                // #endregion places:world-area-1400
+
+                // #region places:world-area-1500 龙脊雪山
+                // "point-3-1721",                                                             // 秘境入口
+                "point-3-204",                                                              // 七天神像-风
+                "point-3-205",                                                              // 传送锚点
+                "point-3-206",                                                              // 传送锚点
+                "point-3-208",                                                              // 传送锚点
+                "point-3-210",                                                              // 传送锚点
+                "point-3-211",                                                              // 传送锚点
+                // "point-3-2112",                                                             // 秘境入口
+                "point-3-212",                                                              // 传送锚点
+                "point-3-213",                                                              // 传送锚点
+                "point-3-214",                                                              // 传送锚点
+                "point-3-221",                                                              // 芬德尼尔之顶
+                "point-3-222",                                                              // 传送锚点
+                "point-3-225",                                                              // 传送锚点
+                "point-3-226",                                                              // 忍冬之树
+                "point-3-228",                                                              // 传送锚点
+                // #endregion places:world-area-1500
+
+                // #region places:world-area-21001 沉玉谷·上谷
                 "point-3-1008",                                                             // 传送锚点
-                "point-3-1009",                                                             // 夏诺蒂拉与揭示之书
-                "point-3-1010",                                                             // 传送锚点
+                "point-3-1144",                                                             // 传送锚点
+                "point-3-1148",                                                             // 传送锚点
+                "point-3-1155",                                                             // 传送锚点
+                "point-3-1158",                                                             // 传送锚点
+                "point-3-1205",                                                             // 春茗茶坊
+                "point-3-1206",                                                             // 传送锚点
+                // "point-3-2188",                                                             // 开始施术
+                // "point-3-2189",                                                             // 开始施术
+                "point-3-947",                                                              // 七天神像-岩
+                "point-3-949",                                                              // 传送锚点
+                "point-3-950",                                                              // 传送锚点
+                "point-3-951",                                                              // 传送锚点
+                "point-3-952",                                                              // 传送锚点
+                "point-3-953",                                                              // 传送锚点
+                "point-3-961",                                                              // 传送锚点
+                "point-3-962",                                                              // 传送锚点
+                "point-3-963",                                                              // 传送锚点
+                "point-3-965",                                                              // 传送锚点
+                // #endregion places:world-area-21001
+
+                // #region places:world-area-21101 沉玉谷·南陵
+                "point-3-1002",                                                             // 传送锚点
                 "point-3-1011",                                                             // 传送锚点
+                "point-3-1136",                                                             // 传送锚点
+                "point-3-1149",                                                             // 锦落庭·祀珑
+                "point-3-1200",                                                             // 传送锚点
+                "point-3-1201",                                                             // 传送锚点
+                // "point-3-2190",                                                             // 开始施术
+                "point-3-948",                                                              // 七天神像-岩
+                "point-3-954",                                                              // 传送锚点
+                "point-3-955",                                                              // 传送锚点
+                "point-3-956",                                                              // 传送锚点
+                "point-3-957",                                                              // 传送锚点
+                "point-3-958",                                                              // 传送锚点
+                "point-3-964",                                                              // 传送锚点
+                // #endregion places:world-area-21101
+
+                // #region places:world-area-21201 来歆山
+                "point-3-1204",                                                             // 七天神像-岩
+                "point-3-959",                                                              // 传送锚点
+                "point-3-960",                                                              // 传送锚点
+                "point-3-966",                                                              // 传送锚点
+                // #endregion places:world-area-21201
+
+                // #region places:world-area-2200 层岩巨渊
+                // "point-3-1630",                                                             // 进入
+                "point-3-438",                                                              // 传送锚点
+                "point-3-442",                                                              // 七天神像-岩
+                "point-3-443",                                                              // 传送锚点
+                "point-3-444",                                                              // 传送锚点
+                "point-3-445",                                                              // 传送锚点
+                "point-3-446",                                                              // 传送锚点
+                "point-3-516",                                                              // 岩中幽谷
+                "point-3-676",                                                              // 传送锚点
+                // #endregion places:world-area-2200
+
+                // #region places:world-area-2500 碧水原
+                "point-3-100",                                                              // 传送锚点
+                "point-3-107",                                                              // 无妄引咎密宫
+                "point-3-116",                                                              // 传送锚点
+                "point-3-153",                                                              // 传送锚点
+                "point-3-154",                                                              // 传送锚点
+                "point-3-162",                                                              // 传送锚点
+                // "point-3-1766",                                                             // 秘境入口
+                "point-3-180",                                                              // 传送锚点
+                // "point-3-2124",                                                             // 开始驱除邪祟
+                // "point-3-2126",                                                             // 驱使藤人
+                // "point-3-227",                                                              // 未提供名称
+                "point-3-282",                                                              // 山脊守望
+                // "point-3-286",                                                              // 「导能原盘」胡塞尼
+                // "point-3-412",                                                              // 未提供名称
+                // "point-3-428",                                                              // 「导能原盘」胡塞尼
+                "point-3-72",                                                               // 七天神像-岩
+                "point-3-76",                                                               // 传送锚点
+                "point-3-79",                                                               // 传送锚点
+                "point-3-99",                                                               // 传送锚点
+                // #endregion places:world-area-2500
+
+                // #region places:world-area-2600 珉林
+                "point-3-121",                                                              // 传送锚点
+                "point-3-131",                                                              // 太山府
+                "point-3-139",                                                              // 华池岩岫
+                "point-3-152",                                                              // 传送锚点
+                "point-3-197",                                                              // 传送锚点
+                "point-3-200",                                                              // 传送锚点
+                "point-3-271",                                                              // 「伏龙树」之底
+                // "point-3-415",                                                              // 未提供名称
+                "point-3-74",                                                               // 七天神像-岩
+                "point-3-77",                                                               // 传送锚点
+                "point-3-78",                                                               // 传送锚点
+                "point-3-84",                                                               // 传送锚点
+                "point-3-85",                                                               // 传送锚点
+                "point-3-86",                                                               // 传送锚点
+                "point-3-87",                                                               // 传送锚点
+                "point-3-95",                                                               // 传送锚点
+                "point-3-96",                                                               // 传送锚点
+                "point-3-97",                                                               // 传送锚点
+                // #endregion places:world-area-2600
+
+                // #region places:world-area-2700 云来海
+                "point-3-127",                                                              // 传送锚点
+                "point-3-128",                                                              // 传送锚点
+                "point-3-137",                                                              // 孤云凌霄之处
+                "point-3-151",                                                              // 海灯节
+                "point-3-155",                                                              // 传送锚点
+                "point-3-156",                                                              // 传送锚点
+                "point-3-157",                                                              // 铁匠铺
+                "point-3-158",                                                              // 冒险家协会
+                "point-3-159",                                                              // 万民堂
+                "point-3-161",                                                              // 明星斋
+                "point-3-167",                                                              // 传送锚点
+                "point-3-168",                                                              // 传送锚点
+                "point-3-170",                                                              // 炼金
+                "point-3-215",                                                              // 「璃月总务司」干事
+                "point-3-218",                                                              // 进入「黄金屋」
+                // "point-3-2195",                                                             // 秘境入口
+                "point-3-231",                                                              // 恨繁囿兮作土…
+                // "point-3-238",                                                              // 未提供名称
+                // "point-3-259",                                                              // 「机关棋谭·代理人」驹形
+                // "point-3-388",                                                              // 琳阳
+                "point-3-400",                                                              // 璃月钓鱼协会
+                // "point-3-413",                                                              // 未提供名称
+                // "point-3-414",                                                              // 未提供名称
+                "point-3-434",                                                              // 「玩具摊」
+                "point-3-439",                                                              // 南十字·死兆星
+                // "point-3-467",                                                              // 灯中妙影
+                "point-3-468",                                                              // 群玉阁
+                "point-3-73",                                                               // 七天神像-岩
+                // "point-3-737",                                                              // 未提供名称
+                // "point-3-768",                                                              // 未提供名称
+                // "point-3-769",                                                              // 未提供名称
+                "point-3-91",                                                               // 传送锚点
+                // "point-3-918",                                                              // 未提供名称
+                "point-3-93",                                                               // 传送锚点
+                // "point-3-938",                                                              // 未提供名称
+                // "point-3-939",                                                              // 未提供名称
+                // #endregion places:world-area-2700
+
+                // #region places:world-area-2800 璃沙郊
+                "point-3-103",                                                              // 传送锚点
+                "point-3-104",                                                              // 传送锚点
+                "point-3-105",                                                              // 传送锚点
+                "point-3-146",                                                              // 曲径通幽之处
+                "point-3-166",                                                              // 传送锚点
+                "point-3-75",                                                               // 七天神像-岩
+                // #endregion places:world-area-2800
+
+                // #region places:world-area-2900 琼玑野
+                "point-3-114",                                                              // 传送锚点
+                "point-3-117",                                                              // 华清归藏密宫
+                "point-3-133",                                                              // 墟散人离之处
+                "point-3-135",                                                              // 震雷连山密宫
+                "point-3-1628",                                                             // 「幽境危战」
+                "point-3-165",                                                              // 传送锚点
+                "point-3-181",                                                              // 传送锚点
+                "point-3-182",                                                              // 七天神像-岩
+                "point-3-81",                                                               // 传送锚点
+                "point-3-82",                                                               // 传送锚点
+                "point-3-92",                                                               // 传送锚点
+                // #endregion places:world-area-2900
+
+                // #region places:world-area-3100 鸣神岛
+                "point-3-1482",                                                             // 秋沙钱汤
+                "point-3-234",                                                              // 七天神像-雷
+                "point-3-241",                                                              // 传送锚点
+                "point-3-242",                                                              // 传送锚点
+                "point-3-244",                                                              // 传送锚点
+                "point-3-245",                                                              // 传送锚点
+                "point-3-246",                                                              // 传送锚点
+                "point-3-296",                                                              // 传送锚点
+                "point-3-298",                                                              // 传送锚点
+                "point-3-301",                                                              // 传送锚点
+                "point-3-302",                                                              // 传送锚点
+                "point-3-304",                                                              // 传送锚点
+                "point-3-305",                                                              // 传送锚点
+                "point-3-306",                                                              // 传送锚点
+                "point-3-331",                                                              // 传送锚点
+                "point-3-341",                                                              // 鸣神大社·神樱
+                "point-3-342",                                                              // 炼金
+                "point-3-343",                                                              // 「社奉行」吏僚
+                // "point-3-344",                                                              // 「机关棋谭·代理人」驹形
+                "point-3-350",                                                              // 千门虚舟
+                // "point-3-354",                                                              // 筑机战阵
+                "point-3-368",                                                              // 砂流之庭
+                "point-3-370",                                                              // 神里屋敷
+                "point-3-371",                                                              // 天目锻冶屋
+                "point-3-372",                                                              // 志村屋
+                "point-3-373",                                                              // 冒险家协会
+                "point-3-374",                                                              // 根付之源
+                "point-3-375",                                                              // 木漏茶室
+                "point-3-396",                                                              // 鸣神岛·天守
+                "point-3-401",                                                              // 稻妻钓鱼协会
+                "point-3-408",                                                              // 「梦里生花」·咲耶
+                // "point-3-409",                                                              // 未提供名称
+                // "point-3-410",                                                              // 未提供名称
+                "point-3-429",                                                              // 「设计师」若紫
+                "point-3-503",                                                              // 梦想乐土之殁
+                // "point-3-563",                                                              // 未提供名称
+                // "point-3-564",                                                              // 未提供名称
+                // "point-3-565",                                                              // 未提供名称
+                // "point-3-566",                                                              // 未提供名称
+                "point-3-570",                                                              // 荒泷豪鼓祭
+                // "point-3-574",                                                              // 未提供名称
+                // "point-3-757",                                                              // 未提供名称
+                // "point-3-760",                                                              // 未提供名称
+                // "point-3-919",                                                              // 未提供名称
+                // "point-3-940",                                                              // 未提供名称
+                // "point-3-941",                                                              // 未提供名称
+                // #endregion places:world-area-3100
+
+                // #region places:world-area-3200 神无冢
+                "point-3-235",                                                              // 七天神像-雷
+                "point-3-247",                                                              // 传送锚点
+                "point-3-248",                                                              // 传送锚点
+                "point-3-249",                                                              // 传送锚点
+                "point-3-250",                                                              // 传送锚点
+                "point-3-251",                                                              // 传送锚点
+                "point-3-254",                                                              // 传送锚点
+                "point-3-307",                                                              // 传送锚点
+                "point-3-308",                                                              // 借景之馆
+                "point-3-310",                                                              // 菫色之庭
+                // #endregion places:world-area-3200
+
+                // #region places:world-area-3300 八酝岛
+                "point-3-236",                                                              // 七天神像-雷
+                "point-3-252",                                                              // 传送锚点
+                "point-3-253",                                                              // 传送锚点
+                "point-3-255",                                                              // 传送锚点
+                "point-3-256",                                                              // 传送锚点
+                "point-3-257",                                                              // 传送锚点
+                "point-3-258",                                                              // 传送锚点
+                "point-3-359",                                                              // 阵代屋敷
+                "point-3-361",                                                              // 椛染之庭
+                // #endregion places:world-area-3300
+
+                // #region places:world-area-3400 清籁岛
+                "point-3-293",                                                              // 七天神像-雷
+                "point-3-324",                                                              // 传送锚点
+                "point-3-325",                                                              // 传送锚点
+                "point-3-326",                                                              // 传送锚点
+                "point-3-327",                                                              // 传送锚点
+                "point-3-328",                                                              // 传送锚点
+                "point-3-329",                                                              // 传送锚点
+                "point-3-330",                                                              // 传送锚点
+                "point-3-365",                                                              // 传送锚点
+                "point-3-366",                                                              // 传送锚点
+                "point-3-433",                                                              // 沉眠之庭
+                // #endregion places:world-area-3400
+
+                // #region places:world-area-3500 海祇岛
+                "point-3-318",                                                              // 七天神像-雷
+                "point-3-319",                                                              // 传送锚点
+                "point-3-320",                                                              // 传送锚点
+                "point-3-321",                                                              // 传送锚点
+                "point-3-322",                                                              // 传送锚点
+                "point-3-332",                                                              // 传送锚点
+                "point-3-351",                                                              // 池中宅邸
+                // "point-3-411",                                                              // 未提供名称
+                // #endregion places:world-area-3500
+
+                // #region places:world-area-3600 鹤观
+                "point-3-316",                                                              // 七天神像-雷
+                "point-3-380",                                                              // 传送锚点
+                "point-3-381",                                                              // 传送锚点
+                "point-3-382",                                                              // 传送锚点
+                "point-3-383",                                                              // 传送锚点
+                "point-3-384",                                                              // 传送锚点
+                "point-3-424",                                                              // 茂知之壳
+                "point-3-432",                                                              // 传送锚点
+                "point-3-435",                                                              // 传送锚点
+                // #endregion places:world-area-3600
+
+                // #region places:world-area-4000 桓那兰那
+                "point-3-464",                                                              // 七天神像-草
+                "point-3-489",                                                              // 传送锚点
+                "point-3-650",                                                              // 梦之树
+                // #endregion places:world-area-4000
+
+                // #region places:world-area-4100 护世森
+                "point-3-1240",                                                             // 传送锚点
+                "point-3-2053",                                                             // 万有涅槃缚境
+                "point-3-462",                                                              // 七天神像-草
+                "point-3-483",                                                              // 传送锚点
+                "point-3-484",                                                              // 传送锚点
+                "point-3-485",                                                              // 传送锚点
+                "point-3-505",                                                              // 昏识塔
+                "point-3-587",                                                              // 传送锚点
+                "point-3-605",                                                              // 传送锚点
+                "point-3-606",                                                              // 传送锚点
+                "point-3-618",                                                              // 伞盖的荫蔽
+                "point-3-665",                                                              // 传送锚点
+                // #endregion places:world-area-4100
+
+                // #region places:world-area-41000 荒石苍漠
+                "point-3-744",                                                              // 七天神像-草
+                "point-3-745",                                                              // 传送锚点
+                "point-3-746",                                                              // 传送锚点
+                "point-3-747",                                                              // 传送锚点
+                "point-3-748",                                                              // 传送锚点
+                "point-3-750",                                                              // 传送锚点
+                "point-3-767",                                                              // 传送锚点
+                "point-3-797",                                                              // 传送锚点
+                "point-3-803",                                                              // 熔铁的孤塞
+                "point-3-887",                                                              // 传送锚点
+                // #endregion places:world-area-41000
+
+                // #region places:world-area-41100 浮罗囿
+                "point-3-1021",                                                             // 传送锚点
+                "point-3-749",                                                              // 传送锚点
+                "point-3-751",                                                              // 传送锚点
+                "point-3-752",                                                              // 传送锚点
+                "point-3-753",                                                              // 传送锚点
+                "point-3-754",                                                              // 传送锚点
+                "point-3-764",                                                              // 传送锚点
+                "point-3-798",                                                              // 传送锚点
+                "point-3-805",                                                              // 净罪之井
+                "point-3-807",                                                              // 地中的香海
+                "point-3-809",                                                              // 花海·甘露池
+                "point-3-811",                                                              // 七天神像-草
+                "point-3-855",                                                              // 传送锚点
+                "point-3-912",                                                              // 传送锚点
+                // #endregion places:world-area-41100
+
+                // #region places:world-area-4200 阿陀河谷
+                "point-3-463",                                                              // 七天神像-草
+                "point-3-497",                                                              // 传送锚点
+                "point-3-499",                                                              // 传送锚点
+                "point-3-500",                                                              // 传送锚点
+                "point-3-501",                                                              // 传送锚点
+                "point-3-502",                                                              // 传送锚点
+                "point-3-517",                                                              // 传送锚点
+                "point-3-518",                                                              // 传送锚点
+                "point-3-519",                                                              // 传送锚点
+                "point-3-528",                                                              // 须弥钓鱼协会
+                "point-3-600",                                                              // 河谷的黯道
+                // "point-3-707",                                                              // 未提供名称
+                // "point-3-738",                                                              // 未提供名称
+                // "point-3-799",                                                              // 未提供名称
+                // "point-3-920",                                                              // 未提供名称
+                // "point-3-942",                                                              // 未提供名称
+                // "point-3-943",                                                              // 未提供名称
+                // #endregion places:world-area-4200
+
+                // #region places:world-area-4300 二净甸
+                "point-3-486",                                                              // 传送锚点
+                "point-3-488",                                                              // 传送锚点
+                "point-3-490",                                                              // 传送锚点
+                "point-3-602",                                                              // 传送锚点
+                "point-3-604",                                                              // 传送锚点
+                "point-3-623",                                                              // 传送锚点
+                "point-3-625",                                                              // 七天神像-草
+                "point-3-652",                                                              // 传送锚点
+                // "point-3-669",                                                              // 筑机战阵
+                // #endregion places:world-area-4300
+
+                // #region places:world-area-4400 善见地
+                "point-3-465",                                                              // 七天神像-草
+                "point-3-487",                                                              // 传送锚点
+                "point-3-491",                                                              // 传送锚点
+                "point-3-492",                                                              // 传送锚点
+                "point-3-493",                                                              // 传送锚点
+                "point-3-494",                                                              // 传送锚点
+                "point-3-495",                                                              // 传送锚点
+                "point-3-496",                                                              // 传送锚点
+                "point-3-509",                                                              // 有顶塔
+                "point-3-599",                                                              // 传送锚点
+                "point-3-603",                                                              // 传送锚点
+                "point-3-607",                                                              // 童梦的切片
+                "point-3-612",                                                              // 传送锚点
+                "point-3-646",                                                              // 晴雨的经纬
+                "point-3-655",                                                              // 传送锚点
+                // #endregion places:world-area-4400
+
+                // #region places:world-area-4500 道成林
+                "point-3-471",                                                              // 七天神像-草
+                "point-3-482",                                                              // 传送锚点
+                "point-3-498",                                                              // 传送锚点
+                "point-3-507",                                                              // 缘觉塔
+                "point-3-523",                                                              // 「教令院」联络官
+                "point-3-524",                                                              // 兰巴德酒馆
+                "point-3-525",                                                              // 冒险家协会
+                "point-3-526",                                                              // 炼金
+                "point-3-527",                                                              // 梅娜卡里商铺
+                "point-3-529",                                                              // 铁匠铺
+                "point-3-530",                                                              // 净善宫
+                "point-3-531",                                                              // 普斯帕咖啡馆
+                "point-3-532",                                                              // 智慧宫
+                "point-3-575",                                                              // 传送锚点
+                "point-3-586",                                                              // 传送锚点
+                "point-3-588",                                                              // 传送锚点
+                "point-3-589",                                                              // 传送锚点
+                "point-3-598",                                                              // 传送锚点
+                "point-3-615",                                                              // 传送锚点
+                "point-3-616",                                                              // 传送锚点
+                // "point-3-622",                                                              // 未提供名称
+                "point-3-731",                                                              // 净琉璃工坊
+                // "point-3-835",                                                              // 未提供名称
+                // "point-3-836",                                                              // 未提供名称
+                // "point-3-840",                                                              // 未提供名称
+                // "point-3-852",                                                              // 未提供名称
+                // #endregion places:world-area-4500
+
+                // #region places:world-area-4600 失落的苗圃
+                "point-3-472",                                                              // 七天神像-草
+                "point-3-480",                                                              // 传送锚点
+                "point-3-481",                                                              // 传送锚点
+                "point-3-577",                                                              // 传送锚点
+                // #endregion places:world-area-4600
+
+                // #region places:world-area-4700 下风蚀地
+                "point-3-1234",                                                             // 缄默之殿
+                "point-3-534",                                                              // 七天神像-草
+                "point-3-537",                                                              // 传送锚点
+                "point-3-538",                                                              // 传送锚点
+                "point-3-539",                                                              // 传送锚点
+                "point-3-540",                                                              // 传送锚点
+                "point-3-541",                                                              // 传送锚点
+                "point-3-542",                                                              // 传送锚点
+                "point-3-543",                                                              // 传送锚点
+                "point-3-558",                                                              // 传送锚点
+                "point-3-626",                                                              // 传送锚点
+                "point-3-674",                                                              // 赤沙之槛
+                "point-3-703",                                                              // 传送锚点
+                // "point-3-739",                                                              // 未提供名称
+                "point-3-758",                                                              // 赤金的城墟
+                // #endregion places:world-area-4700
+
+                // #region places:world-area-4800 列柱沙原
+                "point-3-535",                                                              // 七天神像-草
+                "point-3-544",                                                              // 传送锚点
+                "point-3-545",                                                              // 传送锚点
+                "point-3-546",                                                              // 传送锚点
+                "point-3-547",                                                              // 传送锚点
+                "point-3-548",                                                              // 传送锚点
+                "point-3-549",                                                              // 传送锚点
+                "point-3-550",                                                              // 传送锚点
+                "point-3-551",                                                              // 传送锚点
+                "point-3-552",                                                              // 传送锚点
+                "point-3-653",                                                              // 传送锚点
+                "point-3-671",                                                              // 蜃景祭场
+                "point-3-675",                                                              // 千柱的花园
+                "point-3-702",                                                              // 传送锚点
+                "point-3-784",                                                              // 传送锚点
+                // "point-3-843",                                                              // 未提供名称
+                // "point-3-844",                                                              // 未提供名称
+                // "point-3-845",                                                              // 未提供名称
+                // "point-3-846",                                                              // 未提供名称
+                // "point-3-847",                                                              // 未提供名称
+                // #endregion places:world-area-4800
+
+                // #region places:world-area-4900 上风蚀地
+                "point-3-536",                                                              // 七天神像-草
+                "point-3-553",                                                              // 传送锚点
+                "point-3-555",                                                              // 传送锚点
+                "point-3-557",                                                              // 传送锚点
+                "point-3-691",                                                              // 传送锚点
+                "point-3-706",                                                              // 传送锚点
+                // "point-3-740",                                                              // 未提供名称
+                // #endregion places:world-area-4900
+
+                // #region places:world-area-5000 千壑沙地
+                "point-3-629",                                                              // 七天神像-草
+                "point-3-631",                                                              // 传送锚点
+                "point-3-632",                                                              // 传送锚点
+                "point-3-633",                                                              // 传送锚点
+                "point-3-634",                                                              // 传送锚点
+                "point-3-635",                                                              // 传送锚点
+                "point-3-636",                                                              // 传送锚点
+                "point-3-637",                                                              // 传送锚点
+                "point-3-638",                                                              // 传送锚点
+                "point-3-639",                                                              // 传送锚点
+                "point-3-640",                                                              // 传送锚点
+                "point-3-641",                                                              // 传送锚点
+                "point-3-642",                                                              // 传送锚点
+                "point-3-643",                                                              // 传送锚点
+                "point-3-644",                                                              // 传送锚点
+                "point-3-645",                                                              // 传送锚点
+                "point-3-666",                                                              // 传送锚点
+                "point-3-667",                                                              // 传送锚点
+                "point-3-668",                                                              // 传送锚点
+                "point-3-727",                                                              // 「亡者之城」
+                "point-3-729",                                                              // 五绿洲之殿堂
+                "point-3-782",                                                              // 传送锚点
+                "point-3-783",                                                              // 传送锚点
+                "point-3-848",                                                              // 肇始之乡
+                // #endregion places:world-area-5000
+
+                // #region places:world-area-50100 白露区
+                "point-3-1340",                                                             // 海露港港口
+                "point-3-770",                                                              // 七天神像-水
+                "point-3-868",                                                              // 传送锚点
+                "point-3-904",                                                              // 传送锚点
+                "point-3-929",                                                              // 传送锚点
+                "point-3-982",                                                              // 罪祸的终末
+                "point-3-985",                                                              // 传送锚点
+                // #endregion places:world-area-50100
+
+                // #region places:world-area-50200 苍晶区
+                "point-3-1009",                                                             // 夏诺蒂拉与揭示之书
+                "point-3-1045",                                                             // 传送锚点
+                "point-3-1064",                                                             // 传送锚点
+                "point-3-1104",                                                             // 传送锚点
+                "point-3-1113",                                                             // 揭示之书
+                "point-3-771",                                                              // 七天神像-水
+                "point-3-876",                                                              // 传送锚点
+                "point-3-877",                                                              // 传送锚点
+                "point-3-878",                                                              // 传送锚点
+                "point-3-879",                                                              // 传送锚点
+                "point-3-880",                                                              // 传送锚点
+                "point-3-881",                                                              // 传送锚点
+                "point-3-882",                                                              // 传送锚点
+                "point-3-883",                                                              // 传送锚点
+                "point-3-885",                                                              // 传送锚点
+                // "point-3-974",                                                              // 未提供名称
+                // "point-3-975",                                                              // 未提供名称
+                "point-3-990",                                                              // 传送锚点
+                // #endregion places:world-area-50200
+
+                // #region places:world-area-50300 枫丹廷区
+                "point-3-1036",                                                             // 《蒸汽鸟报》主编
+                "point-3-1037",                                                             // 炼金
+                "point-3-1038",                                                             // 冒险家协会
+                "point-3-1039",                                                             // 白棠珍奇屋
+                "point-3-1041",                                                             // 博蒙特工坊
+                "point-3-1042",                                                             // 枫丹钓鱼协会
+                "point-3-1047",                                                             // 露泽咖啡厅
+                // "point-3-1061",                                                             // 未提供名称
+                "point-3-1085",                                                             // 异界余影
+                "point-3-772",                                                              // 七天神像-水
+                // "point-3-834",                                                              // 与纯水精灵安的冒险
+                "point-3-841",                                                              // 传送锚点
+                "point-3-842",                                                              // 传送锚点
+                "point-3-856",                                                              // 传送锚点
+                "point-3-857",                                                              // 传送锚点
+                "point-3-858",                                                              // 传送锚点
+                "point-3-859",                                                              // 深潮的余响
+                "point-3-861",                                                              // 传送锚点
+                "point-3-862",                                                              // 传送锚点
+                "point-3-864",                                                              // 传送锚点
+                "point-3-865",                                                              // 苍白的遗荣
+                "point-3-867",                                                              // 传送锚点
+                "point-3-870",                                                              // 传送锚点
+                "point-3-871",                                                              // 传送锚点
+                "point-3-872",                                                              // 传送锚点
+                "point-3-874",                                                              // 传送锚点
+                "point-3-875",                                                              // 传送锚点
+                "point-3-884",                                                              // 传送锚点
+                // "point-3-895",                                                              // 与纯水精灵安的冒险
+                // "point-3-896",                                                              // 与纯水精灵安的冒险
+                // "point-3-897",                                                              // 与纯水精灵安的冒险
+                "point-3-898",                                                              // 沫芒宫
+                "point-3-900",                                                              // 德波大饭店
+                "point-3-902",                                                              // 欧庇克莱歌剧院
+                "point-3-905",                                                              // 传送锚点
+                "point-3-906",                                                              // 传送锚点
+                "point-3-909",                                                              // 传送锚点
+                "point-3-910",                                                              // 传送锚点
+                "point-3-911",                                                              // 传送锚点
+                "point-3-915",                                                              // 传送锚点
+                "point-3-921",                                                              // 传送锚点
+                "point-3-944",                                                              // 水仙十字结社
+                "point-3-980",                                                              // 露景泉
+                "point-3-999",                                                              // 传送锚点
+                // #endregion places:world-area-50300
+
+                // #region places:world-area-50400 黎翡区
+                "point-3-1056",                                                             // 「公爵」办公室
+                "point-3-1059",                                                             // 福利餐
+                "point-3-1060",                                                             // 「破烂骨头商店」
+                "point-3-1065",                                                             // 传送锚点
+                "point-3-1241",                                                             // 零落丘墟
+                "point-3-814",                                                              // 七天神像-水
+                "point-3-818",                                                              // 传送锚点
+                "point-3-829",                                                              // 传送锚点
+                "point-3-830",                                                              // 传送锚点
+                "point-3-831",                                                              // 传送锚点
+                "point-3-832",                                                              // 梅洛彼得堡
+                "point-3-833",                                                              // 传送锚点
+                "point-3-933",                                                              // 传送锚点
+                "point-3-934",                                                              // 传送锚点
+                "point-3-935",                                                              // 传送锚点
+                // #endregion places:world-area-50400
+
+                // #region places:world-area-50500 枫丹动能工程科学研究院区
+                "point-3-815",                                                              // 七天神像-水
+                "point-3-817",                                                              // 传送锚点
+                "point-3-819",                                                              // 传送锚点
+                "point-3-820",                                                              // 传送锚点
+                "point-3-821",                                                              // 传送锚点
+                "point-3-822",                                                              // 传送锚点
+                "point-3-823",                                                              // 传送锚点
+                "point-3-824",                                                              // 传送锚点
+                "point-3-825",                                                              // 传送锚点
+                "point-3-826",                                                              // 传送锚点
+                "point-3-827",                                                              // 传送锚点
+                "point-3-828",                                                              // 传送锚点
+                "point-3-873",                                                              // 传送锚点
+                "point-3-971",                                                              // 传送锚点
+                // #endregion places:world-area-50500
+
+                // #region places:world-area-50600 伊黎耶林区
+                "point-3-1010",                                                             // 传送锚点
                 "point-3-1012",                                                             // 传送锚点
                 "point-3-1013",                                                             // 传送锚点
                 "point-3-1014",                                                             // 传送锚点
                 "point-3-1015",                                                             // 传送锚点
                 "point-3-1016",                                                             // 传送锚点
-                "point-3-1021",                                                             // 传送锚点
                 "point-3-1022",                                                             // 传送锚点
-                "point-3-1028",                                                             // 传送锚点
-                "point-3-1029",                                                             // 传送锚点
-                "point-3-103",                                                              // 传送锚点
-                "point-3-1030",                                                             // 传送锚点
-                "point-3-1031",                                                             // 传送锚点
                 "point-3-1032",                                                             // 传送锚点
-                "point-3-1036",                                                             // 《蒸汽鸟报》主编
-                "point-3-1037",                                                             // 炼金
-                "point-3-1038",                                                             // 冒险家协会
-                "point-3-1039",                                                             // 白棠珍奇屋
-                "point-3-104",                                                              // 传送锚点
-                "point-3-1041",                                                             // 博蒙特工坊
-                "point-3-1042",                                                             // 枫丹钓鱼协会
-                "point-3-1045",                                                             // 传送锚点
-                "point-3-1047",                                                             // 露泽咖啡厅
-                "point-3-105",                                                              // 传送锚点
-                "point-3-1056",                                                             // 「公爵」办公室
-                // "point-3-1058",                                                             // 未提供名称
-                "point-3-1059",                                                             // 福利餐
-                "point-3-1060",                                                             // 「破烂骨头商店」
-                // "point-3-1061",                                                             // 未提供名称
                 "point-3-1062",                                                             // 传送锚点
                 "point-3-1063",                                                             // 传送锚点
-                "point-3-1064",                                                             // 传送锚点
-                "point-3-1065",                                                             // 传送锚点
-                "point-3-107",                                                              // 无妄引咎密宫
+                "point-3-1081",                                                             // 传送锚点
+                "point-3-1087",                                                             // 传送锚点
+                "point-3-922",                                                              // 七天神像-水
+                // #endregion places:world-area-50600
+
+                // #region places:world-area-50700 莫尔泰区
+                "point-3-1028",                                                             // 传送锚点
+                "point-3-1029",                                                             // 传送锚点
+                "point-3-1030",                                                             // 传送锚点
+                "point-3-1031",                                                             // 传送锚点
                 "point-3-1070",                                                             // 传送锚点
                 "point-3-1071",                                                             // 传送锚点
                 "point-3-1072",                                                             // 传送锚点
-                "point-3-1081",                                                             // 传送锚点
                 "point-3-1084",                                                             // 传送锚点
-                "point-3-1085",                                                             // 异界余影
-                "point-3-1087",                                                             // 传送锚点
                 "point-3-1095",                                                             // 传送锚点
-                "point-3-11",                                                               // 传送锚点
-                "point-3-1104",                                                             // 传送锚点
                 "point-3-1105",                                                             // 传送锚点
-                "point-3-1113",                                                             // 揭示之书
                 // "point-3-1114",                                                             // 格式塔的探索
                 // "point-3-1115",                                                             // 格式塔的探索
                 // "point-3-1116",                                                             // 格式塔的探索
@@ -1174,239 +1973,177 @@ const data = {
                 // "point-3-1118",                                                             // 格式塔的探索
                 // "point-3-1119",                                                             // 格式塔的探索
                 // "point-3-1120",                                                             // 格式塔的探索
-                "point-3-1121",                                                             // 七天神像-水
                 "point-3-1122",                                                             // 传送锚点
+                "point-3-1142",                                                             // 临瀑之城
+                // "point-3-1519",                                                             // 未提供名称
+                "point-3-923",                                                              // 七天神像-水
+                "point-3-926",                                                              // 传送锚点
+                // #endregion places:world-area-50700
+
+                // #region places:world-area-50800 诺思托伊区
+                "point-3-1121",                                                             // 七天神像-水
                 "point-3-1125",                                                             // 传送锚点
                 "point-3-1126",                                                             // 传送锚点
                 "point-3-1127",                                                             // 传送锚点
                 "point-3-1128",                                                             // 传送锚点
                 "point-3-1129",                                                             // 传送锚点
                 "point-3-1130",                                                             // 传送锚点
-                "point-3-1136",                                                             // 传送锚点
-                "point-3-114",                                                              // 传送锚点
-                "point-3-1142",                                                             // 临瀑之城
-                "point-3-1144",                                                             // 传送锚点
-                "point-3-1148",                                                             // 传送锚点
-                "point-3-1149",                                                             // 锦落庭·祀珑
                 "point-3-1151",                                                             // 褪色的剧场
-                "point-3-1155",                                                             // 传送锚点
-                "point-3-1158",                                                             // 传送锚点
-                "point-3-116",                                                              // 传送锚点
-                // "point-3-1160",                                                             // 未提供名称
+                // #endregion places:world-area-50800
+
+                // #region places:world-area-60100 坚岩隘谷
                 "point-3-1166",                                                             // 七天神像-火
-                "point-3-1167",                                                             // 七天神像-火
-                "point-3-1168",                                                             // 七天神像-火
-                "point-3-1169",                                                             // 七天神像-火
-                "point-3-117",                                                              // 华清归藏密宫
                 "point-3-1170",                                                             // 传送锚点
                 "point-3-1172",                                                             // 传送锚点
                 "point-3-1173",                                                             // 传送锚点
-                "point-3-1174",                                                             // 传送锚点
                 "point-3-1175",                                                             // 传送锚点
                 "point-3-1176",                                                             // 传送锚点
                 "point-3-1177",                                                             // 传送锚点
-                "point-3-1178",                                                             // 传送锚点
-                "point-3-1179",                                                             // 传送锚点
-                "point-3-1181",                                                             // 传送锚点
                 "point-3-1182",                                                             // 传送锚点
-                "point-3-1183",                                                             // 传送锚点
+                "point-3-1220",                                                             // 传送锚点
+                "point-3-1237",                                                             // 传送锚点
+                "point-3-1239",                                                             // 传送锚点
+                "point-3-1252",                                                             // 传送锚点
+                "point-3-1273",                                                             // 传送锚点
+                "point-3-1304",                                                             // 传送锚点
+                "point-3-1337",                                                             // 传送锚点
+                "point-3-1345",                                                             // 歇息处的入口
+                // "point-3-1354",                                                             // 未提供名称
+                "point-3-1419",                                                             // 传送锚点
+                // #endregion places:world-area-60100
+
+                // #region places:world-area-60200 万火之瓯
+                "point-3-1167",                                                             // 七天神像-火
+                "point-3-1174",                                                             // 传送锚点
                 "point-3-1184",                                                             // 传送锚点
                 "point-3-1185",                                                             // 传送锚点
-                "point-3-1186",                                                             // 蕴火的幽墟
-                "point-3-1188",                                                             // 深古瞭望所
-                "point-3-1190",                                                             // 虹灵的净土
-                "point-3-12",                                                               // 传送锚点
-                "point-3-1200",                                                             // 传送锚点
-                "point-3-1201",                                                             // 传送锚点
-                "point-3-1204",                                                             // 七天神像-岩
-                "point-3-1205",                                                             // 春茗茶坊
-                "point-3-1206",                                                             // 传送锚点
-                "point-3-121",                                                              // 传送锚点
-                "point-3-1218",                                                             // 秘境入口
-                "point-3-1219",                                                             // 传送锚点
-                "point-3-122",                                                              // 传送锚点
-                "point-3-1220",                                                             // 传送锚点
-                "point-3-1227",                                                             // 传送锚点
-                "point-3-1228",                                                             // 传送锚点
-                "point-3-1232",                                                             // 七天神像-火
-                "point-3-1233",                                                             // 七天神像-火
-                "point-3-1234",                                                             // 缄默之殿
-                "point-3-1237",                                                             // 传送锚点
-                "point-3-1238",                                                             // 传送锚点
-                "point-3-1239",                                                             // 传送锚点
-                "point-3-1240",                                                             // 传送锚点
-                "point-3-1241",                                                             // 零落丘墟
-                "point-3-1243",                                                             // 传送锚点
-                "point-3-1244",                                                             // 传送锚点
-                "point-3-1245",                                                             // 传送锚点
                 "point-3-1246",                                                             // 传送锚点
                 "point-3-1249",                                                             // 传送锚点
                 "point-3-1250",                                                             // 传送锚点
                 "point-3-1251",                                                             // 传送锚点
-                "point-3-1252",                                                             // 传送锚点
-                "point-3-1253",                                                             // 传送锚点
-                "point-3-1254",                                                             // 传送锚点
-                "point-3-1268",                                                             // 传送锚点
-                "point-3-1269",                                                             // 传送锚点
-                "point-3-127",                                                              // 传送锚点
-                "point-3-1270",                                                             // 传送锚点
-                "point-3-1271",                                                             // 传送锚点
-                "point-3-1272",                                                             // 传送锚点
-                "point-3-1273",                                                             // 传送锚点
                 "point-3-1274",                                                             // 传送锚点
-                "point-3-128",                                                              // 传送锚点
-                "point-3-1284",                                                             // 传送锚点
                 "point-3-1295",                                                             // 倦意之屋
-                "point-3-1297",                                                             // 传送锚点
-                "point-3-1298",                                                             // 传送锚点
-                "point-3-1299",                                                             // 传送锚点
-                "point-3-13",                                                               // 传送锚点
-                "point-3-1300",                                                             // 传送锚点
-                "point-3-1301",                                                             // 传送锚点
-                "point-3-1302",                                                             // 传送锚点
-                "point-3-1303",                                                             // 传送锚点
-                "point-3-1304",                                                             // 传送锚点
-                "point-3-1305",                                                             // 传送锚点
                 "point-3-1306",                                                             // 传送锚点
-                "point-3-131",                                                              // 太山府
-                "point-3-1314",                                                             // 传送锚点
-                "point-3-1316",                                                             // 传送锚点
                 "point-3-1317",                                                             // 「话事处」
-                "point-3-1318",                                                             // 传送锚点
-                "point-3-1319",                                                             // 传送锚点
-                "point-3-1320",                                                             // 传送锚点
-                "point-3-1324",                                                             // 传送锚点
-                "point-3-1325",                                                             // 传送锚点
-                "point-3-1327",                                                             // 传送锚点
-                "point-3-1329",                                                             // 传送锚点
-                "point-3-133",                                                              // 墟散人离之处
-                "point-3-1332",                                                             // 传送锚点
-                "point-3-1333",                                                             // 传送锚点
-                "point-3-1334",                                                             // 传送锚点
-                "point-3-1336",                                                             // 传送锚点
-                "point-3-1337",                                                             // 传送锚点
-                "point-3-1340",                                                             // 海露港港口
-                "point-3-1341",                                                             // 传送锚点
-                "point-3-1345",                                                             // 歇息处的入口
-                "point-3-1349",                                                             // 传送锚点
-                "point-3-135",                                                              // 震雷连山密宫
-                "point-3-1350",                                                             // 传送锚点
-                // "point-3-1352",                                                             // 未提供名称
-                // "point-3-1353",                                                             // 未提供名称
-                // "point-3-1354",                                                             // 未提供名称
-                "point-3-1359",                                                             // 七天神像-火
-                "point-3-1363",                                                             // 传送锚点
                 "point-3-1368",                                                             // 传送锚点
-                "point-3-137",                                                              // 孤云凌霄之处
-                "point-3-1371",                                                             // 传送锚点
-                "point-3-1372",                                                             // 传送锚点
-                "point-3-1373",                                                             // 传送锚点
-                "point-3-1374",                                                             // 传送锚点
-                "point-3-1376",                                                             // 七天神像-火
                 "point-3-1377",                                                             // 神庙·煅石之轮
                 "point-3-1381",                                                             // 冒险家协会
                 "point-3-1382",                                                             // 「龙遗物研究协会」
                 "point-3-1384",                                                             // 炼金
                 "point-3-1385",                                                             // 皈礼熔炉
                 "point-3-1386",                                                             // 扎坎小吃摊
-                "point-3-139",                                                              // 华池岩岫
+                "point-3-1464",                                                             // 纳塔钓鱼协会
+                // #endregion places:world-area-60200
+
+                // #region places:world-area-60300 涌流地
+                "point-3-1168",                                                             // 七天神像-火
+                "point-3-1178",                                                             // 传送锚点
+                "point-3-1190",                                                             // 虹灵的净土
+                "point-3-1228",                                                             // 传送锚点
+                "point-3-1238",                                                             // 传送锚点
+                "point-3-1254",                                                             // 传送锚点
+                "point-3-1270",                                                             // 传送锚点
+                "point-3-1272",                                                             // 传送锚点
+                "point-3-1297",                                                             // 传送锚点
+                // "point-3-1353",                                                             // 未提供名称
+                "point-3-1407",                                                             // 传送锚点
+                "point-3-1408",                                                             // 传送锚点
+                "point-3-1418",                                                             // 传送锚点
+                "point-3-1511",                                                             // 金贝乐棚
+                // #endregion places:world-area-60300
+
+                // #region places:world-area-60400 踞石山
+                "point-3-1169",                                                             // 七天神像-火
+                "point-3-1179",                                                             // 传送锚点
+                "point-3-1181",                                                             // 传送锚点
+                "point-3-1183",                                                             // 传送锚点
+                "point-3-1186",                                                             // 蕴火的幽墟
+                "point-3-1188",                                                             // 深古瞭望所
+                "point-3-1219",                                                             // 传送锚点
+                "point-3-1227",                                                             // 传送锚点
+                "point-3-1253",                                                             // 传送锚点
+                "point-3-1271",                                                             // 传送锚点
+                "point-3-1324",                                                             // 传送锚点
+                "point-3-1327",                                                             // 传送锚点
+                "point-3-1336",                                                             // 传送锚点
+                "point-3-1341",                                                             // 传送锚点
+                // "point-3-1352",                                                             // 未提供名称
+                // #endregion places:world-area-60400
+
+                // #region places:world-area-60500 镜璧山
+                "point-3-1232",                                                             // 七天神像-火
+                "point-3-1298",                                                             // 传送锚点
+                "point-3-1300",                                                             // 传送锚点
+                "point-3-1301",                                                             // 传送锚点
+                "point-3-1302",                                                             // 传送锚点
+                "point-3-1318",                                                             // 传送锚点
+                "point-3-1319",                                                             // 传送锚点
+                "point-3-1325",                                                             // 传送锚点
+                // "point-3-1425",                                                             // 未提供名称
+                "point-3-1427",                                                             // 传送锚点
+                "point-3-1432",                                                             // 传送锚点
+                "point-3-1466",                                                             // 悬浮小屋
+                "point-3-1468",                                                             // 悬浮小屋
+                // "point-3-1469",                                                             // 马尼菲科的摄影点位
+                "point-3-1478",                                                             // 北部营地
+                "point-3-1480",                                                             // 传送锚点
+                "point-3-1488",                                                             // 碑碣的记录
+                // #endregion places:world-area-60500
+
+                // #region places:world-area-60600 奥奇卡纳塔
+                "point-3-1233",                                                             // 七天神像-火
+                "point-3-1245",                                                             // 传送锚点
+                "point-3-1268",                                                             // 传送锚点
+                "point-3-1269",                                                             // 传送锚点
+                "point-3-1303",                                                             // 传送锚点
+                "point-3-1305",                                                             // 传送锚点
+                "point-3-1314",                                                             // 传送锚点
+                "point-3-1316",                                                             // 传送锚点
+                "point-3-1320",                                                             // 传送锚点
+                "point-3-1332",                                                             // 传送锚点
+                "point-3-1333",                                                             // 传送锚点
+                "point-3-1334",                                                             // 传送锚点
+                "point-3-1349",                                                             // 传送锚点
+                "point-3-1363",                                                             // 传送锚点
+                "point-3-1417",                                                             // 传送锚点
+                "point-3-1421",                                                             // 传送锚点
+                "point-3-1422",                                                             // 传送锚点
+                "point-3-1449",                                                             // 传送锚点
+                "point-3-1476",                                                             // 天蛇船
+                "point-3-1477",                                                             // 传送锚点
+                "point-3-1479",                                                             // 传送锚点
+                "point-3-1490",                                                             // 传送锚点
+                "point-3-1512",                                                             // 源火之圣座
+                // #endregion places:world-area-60600
+
+                // #region places:world-area-60700 安饶之野
+                "point-3-1359",                                                             // 七天神像-火
+                "point-3-1371",                                                             // 传送锚点
+                "point-3-1372",                                                             // 传送锚点
+                "point-3-1373",                                                             // 传送锚点
+                "point-3-1374",                                                             // 传送锚点
                 "point-3-1392",                                                             // 传送锚点
                 "point-3-1394",                                                             // 传送锚点
                 "point-3-1395",                                                             // 传送锚点
                 "point-3-1396",                                                             // 传送锚点
-                "point-3-14",                                                               // 传送锚点
                 "point-3-1405",                                                             // 传送锚点
-                "point-3-1407",                                                             // 传送锚点
-                "point-3-1408",                                                             // 传送锚点
-                "point-3-1417",                                                             // 传送锚点
-                "point-3-1418",                                                             // 传送锚点
-                "point-3-1419",                                                             // 传送锚点
-                "point-3-1421",                                                             // 传送锚点
-                "point-3-1422",                                                             // 传送锚点
-                // "point-3-1424",                                                             // 未提供名称
-                // "point-3-1425",                                                             // 未提供名称
-                "point-3-1427",                                                             // 传送锚点
                 "point-3-1428",                                                             // 传送锚点
-                "point-3-1429",                                                             // 七天神像-火
-                "point-3-1432",                                                             // 传送锚点
                 "point-3-1437",                                                             // 传送锚点
                 "point-3-1438",                                                             // 传送锚点
                 "point-3-1439",                                                             // 传送锚点
                 "point-3-1440",                                                             // 传送锚点
                 "point-3-1448",                                                             // 传送锚点
-                "point-3-1449",                                                             // 传送锚点
-                "point-3-1452",                                                             // 千音雅集·乐器试用
-                "point-3-146",                                                              // 曲径通幽之处
-                "point-3-1464",                                                             // 纳塔钓鱼协会
                 "point-3-1465",                                                             // 传送锚点
-                "point-3-1466",                                                             // 悬浮小屋
-                "point-3-1467",                                                             // 悬浮小屋
-                "point-3-1468",                                                             // 悬浮小屋
-                // "point-3-1469",                                                             // 马尼菲科的摄影点位
-                // "point-3-1470",                                                             // 马尼菲科的摄影点位
-                // "point-3-1471",                                                             // 马尼菲科的摄影点位
                 "point-3-1473",                                                             // 荒废砌造坞
-                "point-3-1476",                                                             // 天蛇船
-                "point-3-1477",                                                             // 传送锚点
-                "point-3-1478",                                                             // 北部营地
-                "point-3-1479",                                                             // 传送锚点
-                "point-3-1480",                                                             // 传送锚点
-                "point-3-1482",                                                             // 秋沙钱汤
-                "point-3-1488",                                                             // 碑碣的记录
-                "point-3-1490",                                                             // 传送锚点
-                "point-3-15",                                                               // 传送锚点
-                "point-3-151",                                                              // 海灯节
-                "point-3-1511",                                                             // 金贝乐棚
-                "point-3-1512",                                                             // 源火之圣座
-                "point-3-1515",                                                             // 新月神像
-                "point-3-1516",                                                             // 新月神像
-                "point-3-1517",                                                             // 新月神像
                 "point-3-1518",                                                             // 传送锚点
-                // "point-3-1519",                                                             // 未提供名称
-                "point-3-152",                                                              // 传送锚点
                 "point-3-1526",                                                             // 传送锚点
                 // "point-3-1529",                                                             // 未提供名称
-                "point-3-153",                                                              // 传送锚点
                 "point-3-1535",                                                             // 传送锚点
-                "point-3-154",                                                              // 传送锚点
                 "point-3-1542",                                                             // 传送锚点
-                "point-3-1545",                                                             // 传送锚点
-                "point-3-1546",                                                             // 传送锚点
-                "point-3-1547",                                                             // 传送锚点
-                "point-3-1548",                                                             // 传送锚点
-                "point-3-1549",                                                             // 传送锚点
-                "point-3-155",                                                              // 传送锚点
-                "point-3-1555",                                                             // 传送锚点
-                "point-3-1556",                                                             // 传送锚点
-                "point-3-1557",                                                             // 传送锚点
-                "point-3-1558",                                                             // 传送锚点
-                "point-3-1559",                                                             // 传送锚点
-                "point-3-156",                                                              // 传送锚点
-                "point-3-1560",                                                             // 传送锚点
-                "point-3-1561",                                                             // 传送锚点
-                "point-3-1562",                                                             // 传送锚点
-                "point-3-1563",                                                             // 传送锚点
-                "point-3-1565",                                                             // 传送锚点
-                "point-3-1568",                                                             // 传送锚点
-                "point-3-157",                                                              // 铁匠铺
-                "point-3-1571",                                                             // 传送锚点
-                "point-3-1572",                                                             // 传送锚点
-                "point-3-1576",                                                             // 待解「弈局」
-                "point-3-1578",                                                             // 传送锚点
-                "point-3-1579",                                                             // 传送锚点
-                "point-3-158",                                                              // 冒险家协会
-                "point-3-1580",                                                             // 传送锚点
-                "point-3-1581",                                                             // 传送锚点
-                "point-3-1582",                                                             // 传送锚点
-                "point-3-1583",                                                             // 传送锚点
-                "point-3-1584",                                                             // 传送锚点
-                "point-3-1585",                                                             // 传送锚点
-                "point-3-1586",                                                             // 传送锚点
-                "point-3-1587",                                                             // 传送锚点
-                "point-3-1588",                                                             // 传送锚点
-                "point-3-1589",                                                             // 传送锚点
-                "point-3-159",                                                              // 万民堂
-                "point-3-1590",                                                             // 传送锚点
+                // #endregion places:world-area-60700
+
+                // #region places:world-area-60800 悠悠度假村
+                "point-3-1376",                                                             // 七天神像-火
                 "point-3-1592",                                                             // 传送锚点
                 "point-3-1593",                                                             // 传送锚点
                 "point-3-1594",                                                             // 传送锚点
@@ -1422,62 +2159,75 @@ const data = {
                 "point-3-1606",                                                             // 传送锚点
                 "point-3-1607",                                                             // 传送锚点
                 "point-3-1609",                                                             // 传送锚点
-                "point-3-161",                                                              // 明星斋
                 "point-3-1610",                                                             // 传送锚点
                 "point-3-1611",                                                             // 传送锚点
-                "point-3-1613",                                                             // 新月神像
-                "point-3-1614",                                                             // 新月神像
-                "point-3-1615",                                                             // 新月神像
-                "point-3-162",                                                              // 传送锚点
-                "point-3-1628",                                                             // 「幽境危战」
-                // "point-3-1630",                                                             // 进入
                 "point-3-1643",                                                             // 传送锚点
                 "point-3-1644",                                                             // 传送锚点
                 "point-3-1645",                                                             // 传送锚点
                 "point-3-1646",                                                             // 传送锚点
                 "point-3-1647",                                                             // 传送锚点
                 "point-3-1649",                                                             // 传送锚点
-                "point-3-165",                                                              // 传送锚点
                 "point-3-1650",                                                             // 传送锚点
                 // "point-3-1651",                                                             // 未提供名称
                 // "point-3-1652",                                                             // 未提供名称
                 // "point-3-1653",                                                             // 未提供名称
                 // "point-3-1654",                                                             // 未提供名称
-                "point-3-166",                                                              // 传送锚点
-                "point-3-1665",                                                             // 传送锚点
-                "point-3-1666",                                                             // 传送锚点
-                "point-3-1667",                                                             // 传送锚点
-                "point-3-1668",                                                             // 传送锚点
-                "point-3-1669",                                                             // 传送锚点
-                "point-3-167",                                                              // 传送锚点
-                "point-3-1670",                                                             // 传送锚点
-                "point-3-1671",                                                             // 传送锚点
-                "point-3-1672",                                                             // 传送锚点
-                "point-3-1673",                                                             // 传送锚点
-                "point-3-1674",                                                             // 传送锚点
-                "point-3-1675",                                                             // 传送锚点
-                "point-3-1676",                                                             // 传送锚点
-                "point-3-1677",                                                             // 传送锚点
-                "point-3-1678",                                                             // 传送锚点
-                "point-3-1679",                                                             // 传送锚点
-                "point-3-168",                                                              // 传送锚点
-                "point-3-1680",                                                             // 传送锚点
+                // #endregion places:world-area-60800
+
+                // #region places:world-area-60900 翘枝崖
+                "point-3-1243",                                                             // 传送锚点
+                "point-3-1244",                                                             // 传送锚点
+                "point-3-1284",                                                             // 传送锚点
+                "point-3-1299",                                                             // 传送锚点
+                "point-3-1329",                                                             // 传送锚点
+                "point-3-1350",                                                             // 传送锚点
+                // "point-3-1424",                                                             // 未提供名称
+                "point-3-1429",                                                             // 七天神像-火
+                "point-3-1467",                                                             // 悬浮小屋
+                // "point-3-1470",                                                             // 马尼菲科的摄影点位
+                // "point-3-1471",                                                             // 马尼菲科的摄影点位
+                // #endregion places:world-area-60900
+
+                // #region places:world-area-70100 帕哈岛
+                "point-3-1515",                                                             // 新月神像
+                "point-3-1555",                                                             // 传送锚点
+                "point-3-1556",                                                             // 传送锚点
+                "point-3-1557",                                                             // 传送锚点
+                "point-3-1558",                                                             // 传送锚点
+                "point-3-1559",                                                             // 传送锚点
+                "point-3-1560",                                                             // 传送锚点
+                "point-3-1561",                                                             // 传送锚点
+                "point-3-1562",                                                             // 传送锚点
+                "point-3-1563",                                                             // 传送锚点
+                "point-3-1568",                                                             // 传送锚点
+                "point-3-1578",                                                             // 传送锚点
+                "point-3-1587",                                                             // 传送锚点
+                "point-3-1588",                                                             // 传送锚点
+                "point-3-1589",                                                             // 传送锚点
+                "point-3-1590",                                                             // 传送锚点
+                "point-3-1692",                                                             // 霜凝的机枢
+                // "point-3-1713",                                                             // 秘境入口
+                "point-3-1734",                                                             // 传送锚点
+                "point-3-1866",                                                             // 传送锚点
+                // #endregion places:world-area-70100
+
+                // #region places:world-area-70200 伦波岛
+                "point-3-1516",                                                             // 新月神像
+                "point-3-1579",                                                             // 传送锚点
+                "point-3-1580",                                                             // 传送锚点
+                "point-3-1581",                                                             // 传送锚点
+                "point-3-1582",                                                             // 传送锚点
+                "point-3-1583",                                                             // 传送锚点
+                "point-3-1584",                                                             // 传送锚点
+                "point-3-1585",                                                             // 传送锚点
+                "point-3-1586",                                                             // 传送锚点
                 "point-3-1681",                                                             // 传送锚点
                 "point-3-1682",                                                             // 传送锚点
                 "point-3-1684",                                                             // 冒险家协会
                 "point-3-1687",                                                             // 炼金
                 "point-3-1690",                                                             // 无光的深都
-                "point-3-1692",                                                             // 霜凝的机枢
-                "point-3-1694",                                                             // 失落的月庭
-                "point-3-1698",                                                             // 传送锚点
-                "point-3-170",                                                              // 炼金
-                "point-3-1707",                                                             // 传送锚点
                 "point-3-1712",                                                             // 传送锚点
-                // "point-3-1713",                                                             // 秘境入口
                 "point-3-1719",                                                             // 传送锚点
-                // "point-3-1721",                                                             // 秘境入口
-                "point-3-1724",                                                             // 传送锚点
-                "point-3-1725",                                                             // 传送锚点
                 "point-3-1726",                                                             // 传送锚点
                 "point-3-1727",                                                             // 传送锚点
                 "point-3-1728",                                                             // 传送锚点
@@ -1486,636 +2236,246 @@ const data = {
                 "point-3-1731",                                                             // 传送锚点
                 "point-3-1732",                                                             // 传送锚点
                 "point-3-1733",                                                             // 传送锚点
-                "point-3-1734",                                                             // 传送锚点
                 "point-3-1735",                                                             // 传送锚点
                 "point-3-1736",                                                             // 传送锚点
+                // "point-3-1788",                                                             // 调查虚影
+                // "point-3-1804",                                                             // 返回剧情
+                // "point-3-1822",                                                             // 隐月之息
+                // #endregion places:world-area-70200
+
+                // #region places:world-area-70300 希汐岛
+                "point-3-1517",                                                             // 新月神像
+                "point-3-1545",                                                             // 传送锚点
+                "point-3-1546",                                                             // 传送锚点
+                "point-3-1547",                                                             // 传送锚点
+                "point-3-1548",                                                             // 传送锚点
+                "point-3-1549",                                                             // 传送锚点
+                "point-3-1565",                                                             // 传送锚点
+                "point-3-1571",                                                             // 传送锚点
+                "point-3-1572",                                                             // 传送锚点
+                "point-3-1694",                                                             // 失落的月庭
+                "point-3-1724",                                                             // 传送锚点
+                "point-3-1725",                                                             // 传送锚点
+                // "point-3-1806",                                                             // 前往月球
+                // "point-3-1820",                                                             // 隐月之息
+                // #endregion places:world-area-70300
+
+                // #region places:world-area-70400 虚海望
+                "point-3-1613",                                                             // 新月神像
+                "point-3-1665",                                                             // 传送锚点
+                "point-3-1666",                                                             // 传送锚点
+                "point-3-1667",                                                             // 传送锚点
+                "point-3-1668",                                                             // 传送锚点
+                "point-3-1669",                                                             // 传送锚点
+                "point-3-1670",                                                             // 传送锚点
+                "point-3-1803",                                                             // 传送锚点
+                "point-3-1831",                                                             // 传送锚点
+                "point-3-1954",                                                             // 传送锚点
+                // #endregion places:world-area-70400
+
+                // #region places:world-area-70500 逐浪野
+                "point-3-1614",                                                             // 新月神像
+                "point-3-1671",                                                             // 传送锚点
+                "point-3-1672",                                                             // 传送锚点
+                "point-3-1673",                                                             // 传送锚点
+                "point-3-1675",                                                             // 传送锚点
+                "point-3-1679",                                                             // 传送锚点
+                "point-3-1698",                                                             // 传送锚点
+                "point-3-1707",                                                             // 传送锚点
+                "point-3-1829",                                                             // 传送锚点
+                "point-3-1830",                                                             // 传送锚点
+                "point-3-1873",                                                             // 传送锚点
+                "point-3-1956",                                                             // 传送锚点
+                "point-3-1957",                                                             // 传送锚点
+                "point-3-1960",                                                             // 传送锚点
+                // #endregion places:world-area-70500
+
+                // #region places:world-area-70600 烟硌山峰
+                "point-3-1615",                                                             // 新月神像
+                "point-3-1674",                                                             // 传送锚点
+                "point-3-1676",                                                             // 传送锚点
+                "point-3-1677",                                                             // 传送锚点
+                "point-3-1678",                                                             // 传送锚点
+                "point-3-1680",                                                             // 传送锚点
                 "point-3-1742",                                                             // 传送锚点
+                "point-3-1811",                                                             // 月童的库藏
+                // "point-3-1827",                                                             // 进入研究所
+                "point-3-1919",                                                             // 赝月的研究所
+                "point-3-1953",                                                             // 传送锚点
+                // #endregion places:world-area-70600
+
+                // #region places:world-area-70700 杜南纳深坑
                 "point-3-1752",                                                             // 新月神像
-                "point-3-1757",                                                             // 七天神像-冰
-                "point-3-1758",                                                             // 七天神像-冰
-                "point-3-1759",                                                             // 七天神像-冰
-                "point-3-1760",                                                             // 七天神像-冰
-                "point-3-1761",                                                             // 七天神像-冰
-                // "point-3-1766",                                                             // 秘境入口
                 "point-3-1770",                                                             // 传送锚点
                 "point-3-1771",                                                             // 传送锚点
                 "point-3-1772",                                                             // 传送锚点
-                "point-3-1785",                                                             // 传送锚点
-                // "point-3-1788",                                                             // 调查虚影
-                // "point-3-1797",                                                             // 秘境入口
-                // "point-3-1798",                                                             // 秘境入口
-                "point-3-180",                                                              // 传送锚点
-                "point-3-1803",                                                             // 传送锚点
-                // "point-3-1804",                                                             // 返回剧情
-                // "point-3-1806",                                                             // 前往月球
-                // "point-3-1809",                                                             // 秘境入口
-                "point-3-181",                                                              // 传送锚点
-                "point-3-1811",                                                             // 月童的库藏
-                "point-3-182",                                                              // 七天神像-岩
-                // "point-3-1820",                                                             // 隐月之息
-                // "point-3-1822",                                                             // 隐月之息
-                // "point-3-1827",                                                             // 进入研究所
-                "point-3-1829",                                                             // 传送锚点
-                "point-3-1830",                                                             // 传送锚点
-                "point-3-1831",                                                             // 传送锚点
-                "point-3-1833",                                                             // 传送锚点
-                "point-3-1834",                                                             // 传送锚点
-                "point-3-1835",                                                             // 传送锚点
-                "point-3-1842",                                                             // 传送锚点
-                "point-3-1865",                                                             // 传送锚点
-                "point-3-1866",                                                             // 传送锚点
-                "point-3-1873",                                                             // 传送锚点
-                "point-3-1884",                                                             // 传送锚点
-                "point-3-1885",                                                             // 七天神像-风
                 "point-3-1886",                                                             // 传送锚点
-                "point-3-1914",                                                             // 传送锚点
-                "point-3-1915",                                                             // 传送锚点
-                "point-3-1916",                                                             // 传送锚点
-                "point-3-1917",                                                             // 传送锚点
-                "point-3-1918",                                                             // 传送锚点
-                "point-3-1919",                                                             // 赝月的研究所
-                "point-3-1922",                                                             // 传送锚点
-                "point-3-1923",                                                             // 传送锚点
-                "point-3-1924",                                                             // 传送锚点
-                "point-3-1925",                                                             // 传送锚点
+                "point-3-2155",                                                             // 传送锚点
+                // #endregion places:world-area-70700
+
+                // #region places:world-area-80100 古兽冰原
+                "point-3-1757",                                                             // 七天神像-冰
+                "point-3-1842",                                                             // 传送锚点
+                "point-3-2071",                                                             // 传送锚点
+                "point-3-2121",                                                             // 传送锚点
+                "point-3-2128",                                                             // 传送锚点
+                "point-3-2134",                                                             // 传送锚点
+                "point-3-2135",                                                             // 传送锚点
+                "point-3-2185",                                                             // 传送锚点
+                "point-3-2198",                                                             // 传送锚点
+                "point-3-2228",                                                             // 传送锚点
+                // #endregion places:world-area-80100
+
+                // #region places:world-area-80200 永凝冻土
+                "point-3-1758",                                                             // 七天神像-冰
                 "point-3-1927",                                                             // 传送锚点
-                "point-3-1930",                                                             // 传送锚点
-                "point-3-1931",                                                             // 传送锚点
-                "point-3-1932",                                                             // 传送锚点
-                "point-3-1933",                                                             // 传送锚点
-                "point-3-1934",                                                             // 传送锚点
-                "point-3-1939",                                                             // 传送锚点
-                "point-3-1953",                                                             // 传送锚点
-                "point-3-1954",                                                             // 传送锚点
-                "point-3-1956",                                                             // 传送锚点
-                "point-3-1957",                                                             // 传送锚点
-                "point-3-1959",                                                             // 传送锚点
-                "point-3-1960",                                                             // 传送锚点
                 "point-3-1963",                                                             // 传送锚点
                 "point-3-1969",                                                             // 传送锚点
-                "point-3-197",                                                              // 传送锚点
-                "point-3-1970",                                                             // 传送锚点
                 "point-3-1997",                                                             // 传送锚点
-                // "point-3-1998",                                                             // 进入房间
-                "point-3-20",                                                               // 西风之鹰的庙宇
-                "point-3-200",                                                              // 传送锚点
-                "point-3-2003",                                                             // 山风的荆冕
-                "point-3-2004",                                                             // 传送锚点
-                "point-3-2009",                                                             // 传送锚点
-                "point-3-201",                                                              // 炼金
                 "point-3-2014",                                                             // 传送锚点
                 "point-3-2015",                                                             // 传送锚点
                 // "point-3-2025",                                                             // 返回特殊剧情模式
                 // "point-3-2027",                                                             // 返回特殊剧情模式
                 // "point-3-2029",                                                             // 返回特殊剧情模式
-                "point-3-2033",                                                             // 传送锚点
-                "point-3-2034",                                                             // 传送锚点
-                "point-3-204",                                                              // 七天神像-风
-                "point-3-205",                                                              // 传送锚点
-                "point-3-2051",                                                             // 传送锚点
-                "point-3-2052",                                                             // 传送锚点
-                "point-3-2053",                                                             // 万有涅槃缚境
-                "point-3-206",                                                              // 传送锚点
                 "point-3-2064",                                                             // 传送锚点
-                "point-3-207",                                                              // 「西风骑士团」后勤
-                "point-3-2071",                                                             // 传送锚点
-                "point-3-2074",                                                             // 荒坠的圣迹
                 "point-3-2075",                                                             // 逆悬的冰河
-                "point-3-208",                                                              // 传送锚点
-                "point-3-2080",                                                             // 传送锚点
                 "point-3-2081",                                                             // 传送锚点
-                "point-3-209",                                                              // 传送锚点
-                "point-3-210",                                                              // 传送锚点
                 "point-3-2106",                                                             // 妄念的创痕
-                "point-3-211",                                                              // 传送锚点
-                // "point-3-2112",                                                             // 秘境入口
-                "point-3-212",                                                              // 传送锚点
-                "point-3-2121",                                                             // 传送锚点
-                "point-3-2122",                                                             // 传送锚点
                 "point-3-2123",                                                             // 传送锚点
-                // "point-3-2124",                                                             // 开始驱除邪祟
-                // "point-3-2126",                                                             // 驱使藤人
-                "point-3-2128",                                                             // 传送锚点
-                "point-3-213",                                                              // 传送锚点
                 "point-3-2130",                                                             // 传送锚点
-                "point-3-2134",                                                             // 传送锚点
-                "point-3-2135",                                                             // 传送锚点
                 "point-3-2136",                                                             // 传送锚点
-                "point-3-2137",                                                             // 传送锚点
-                "point-3-2138",                                                             // 传送锚点
-                "point-3-2139",                                                             // 传送锚点
-                "point-3-214",                                                              // 传送锚点
-                "point-3-2140",                                                             // 传送锚点
-                "point-3-2141",                                                             // 传送锚点
                 "point-3-2144",                                                             // 传送锚点
                 "point-3-2145",                                                             // 传送锚点
                 "point-3-2146",                                                             // 传送锚点
                 "point-3-2147",                                                             // 传送锚点
                 "point-3-2148",                                                             // 传送锚点
-                "point-3-215",                                                              // 「璃月总务司」干事
-                "point-3-2150",                                                             // 传送锚点
-                "point-3-2152",                                                             // 传送锚点
-                "point-3-2155",                                                             // 传送锚点
                 // "point-3-2159",                                                             // 秘境入口
-                "point-3-216",                                                              // 莫娜
                 "point-3-2164",                                                             // 传送锚点
                 // "point-3-2165",                                                             // 返回剧情
                 "point-3-2168",                                                             // 冒险家协会
                 "point-3-2174",                                                             // 传送锚点
-                "point-3-218",                                                              // 进入「黄金屋」
-                "point-3-2185",                                                             // 传送锚点
                 "point-3-2186",                                                             // 传送锚点
                 "point-3-2187",                                                             // 传送锚点
-                // "point-3-2188",                                                             // 开始施术
-                // "point-3-2189",                                                             // 开始施术
-                // "point-3-2190",                                                             // 开始施术
-                // "point-3-2195",                                                             // 秘境入口
-                "point-3-2198",                                                             // 传送锚点
-                "point-3-22",                                                               // 南风之狮的庙宇
                 "point-3-2204",                                                             // 传送锚点
                 "point-3-2205",                                                             // 传送锚点
-                "point-3-221",                                                              // 芬德尼尔之顶
-                "point-3-2219",                                                             // 传送锚点
-                "point-3-222",                                                              // 传送锚点
                 "point-3-2220",                                                             // 传送锚点
-                "point-3-2225",                                                             // 传送锚点
-                "point-3-2228",                                                             // 传送锚点
-                "point-3-225",                                                              // 传送锚点
-                "point-3-226",                                                              // 忍冬之树
+                // #endregion places:world-area-80200
+
+                // #region places:world-area-80300 霜殛寒峰
+                "point-3-1759",                                                             // 七天神像-冰
+                "point-3-1930",                                                             // 传送锚点
+                "point-3-1931",                                                             // 传送锚点
+                "point-3-1932",                                                             // 传送锚点
+                "point-3-1933",                                                             // 传送锚点
+                "point-3-1934",                                                             // 传送锚点
+                "point-3-2074",                                                             // 荒坠的圣迹
+                "point-3-2080",                                                             // 传送锚点
+                "point-3-2122",                                                             // 传送锚点
+                "point-3-2137",                                                             // 传送锚点
+                "point-3-2138",                                                             // 传送锚点
+                "point-3-2139",                                                             // 传送锚点
+                "point-3-2140",                                                             // 传送锚点
+                "point-3-2141",                                                             // 传送锚点
+                "point-3-2152",                                                             // 传送锚点
+                "point-3-2219",                                                             // 传送锚点
                 "point-3-2262",                                                             // 传送锚点
-                // "point-3-227",                                                              // 未提供名称
-                "point-3-228",                                                              // 传送锚点
-                "point-3-231",                                                              // 恨繁囿兮作土…
-                "point-3-234",                                                              // 七天神像-雷
-                "point-3-235",                                                              // 七天神像-雷
-                "point-3-236",                                                              // 七天神像-雷
-                // "point-3-238",                                                              // 未提供名称
-                "point-3-241",                                                              // 传送锚点
-                "point-3-242",                                                              // 传送锚点
-                "point-3-244",                                                              // 传送锚点
-                "point-3-245",                                                              // 传送锚点
-                "point-3-246",                                                              // 传送锚点
-                "point-3-247",                                                              // 传送锚点
-                "point-3-248",                                                              // 传送锚点
-                "point-3-249",                                                              // 传送锚点
-                "point-3-250",                                                              // 传送锚点
-                "point-3-251",                                                              // 传送锚点
-                "point-3-252",                                                              // 传送锚点
-                "point-3-253",                                                              // 传送锚点
-                "point-3-254",                                                              // 传送锚点
-                "point-3-255",                                                              // 传送锚点
-                "point-3-256",                                                              // 传送锚点
-                "point-3-257",                                                              // 传送锚点
-                "point-3-258",                                                              // 传送锚点
-                // "point-3-259",                                                              // 「机关棋谭·代理人」驹形
-                // "point-3-268",                                                              // 风花节
-                "point-3-271",                                                              // 「伏龙树」之底
-                "point-3-282",                                                              // 山脊守望
-                // "point-3-286",                                                              // 「导能原盘」胡塞尼
-                "point-3-29",                                                               // 七天神像-风
-                "point-3-293",                                                              // 七天神像-雷
-                "point-3-296",                                                              // 传送锚点
-                "point-3-298",                                                              // 传送锚点
-                "point-3-3",                                                                // 七天神像-风
-                "point-3-301",                                                              // 传送锚点
-                "point-3-302",                                                              // 传送锚点
-                "point-3-304",                                                              // 传送锚点
-                "point-3-305",                                                              // 传送锚点
-                "point-3-306",                                                              // 传送锚点
-                "point-3-307",                                                              // 传送锚点
-                "point-3-308",                                                              // 借景之馆
-                "point-3-310",                                                              // 菫色之庭
-                "point-3-316",                                                              // 七天神像-雷
-                "point-3-318",                                                              // 七天神像-雷
-                "point-3-319",                                                              // 传送锚点
-                "point-3-320",                                                              // 传送锚点
-                "point-3-321",                                                              // 传送锚点
-                "point-3-322",                                                              // 传送锚点
-                "point-3-324",                                                              // 传送锚点
-                "point-3-325",                                                              // 传送锚点
-                "point-3-326",                                                              // 传送锚点
-                "point-3-327",                                                              // 传送锚点
-                "point-3-328",                                                              // 传送锚点
-                "point-3-329",                                                              // 传送锚点
-                "point-3-33",                                                               // 传送锚点
-                "point-3-330",                                                              // 传送锚点
-                "point-3-331",                                                              // 传送锚点
-                "point-3-332",                                                              // 传送锚点
-                "point-3-34",                                                               // 传送锚点
-                "point-3-341",                                                              // 鸣神大社·神樱
-                "point-3-342",                                                              // 炼金
-                "point-3-343",                                                              // 「社奉行」吏僚
-                // "point-3-344",                                                              // 「机关棋谭·代理人」驹形
-                "point-3-35",                                                               // 传送锚点
-                "point-3-350",                                                              // 千门虚舟
-                "point-3-351",                                                              // 池中宅邸
-                // "point-3-354",                                                              // 筑机战阵
-                "point-3-359",                                                              // 阵代屋敷
-                "point-3-36",                                                               // 传送锚点
-                "point-3-361",                                                              // 椛染之庭
-                "point-3-365",                                                              // 传送锚点
-                "point-3-366",                                                              // 传送锚点
-                "point-3-368",                                                              // 砂流之庭
-                "point-3-37",                                                               // 传送锚点
-                "point-3-370",                                                              // 神里屋敷
-                "point-3-371",                                                              // 天目锻冶屋
-                "point-3-372",                                                              // 志村屋
-                "point-3-373",                                                              // 冒险家协会
-                "point-3-374",                                                              // 根付之源
-                "point-3-375",                                                              // 木漏茶室
-                "point-3-38",                                                               // 深入风龙废墟
-                "point-3-380",                                                              // 传送锚点
-                "point-3-381",                                                              // 传送锚点
-                "point-3-382",                                                              // 传送锚点
-                "point-3-383",                                                              // 传送锚点
-                "point-3-384",                                                              // 传送锚点
-                // "point-3-388",                                                              // 琳阳
-                "point-3-391",                                                              // 蒙德钓鱼协会
-                "point-3-396",                                                              // 鸣神岛·天守
-                "point-3-4",                                                                // 七天神像-风
-                "point-3-40",                                                               // 鹰之门
-                "point-3-400",                                                              // 璃月钓鱼协会
-                "point-3-401",                                                              // 稻妻钓鱼协会
-                "point-3-408",                                                              // 「梦里生花」·咲耶
-                // "point-3-409",                                                              // 未提供名称
-                // "point-3-410",                                                              // 未提供名称
-                // "point-3-411",                                                              // 未提供名称
-                // "point-3-412",                                                              // 未提供名称
-                // "point-3-413",                                                              // 未提供名称
-                // "point-3-414",                                                              // 未提供名称
-                // "point-3-415",                                                              // 未提供名称
-                "point-3-42",                                                               // 铭记之谷
-                "point-3-424",                                                              // 茂知之壳
-                // "point-3-428",                                                              // 「导能原盘」胡塞尼
-                "point-3-429",                                                              // 「设计师」若紫
-                "point-3-432",                                                              // 传送锚点
-                "point-3-433",                                                              // 沉眠之庭
-                "point-3-434",                                                              // 「玩具摊」
-                "point-3-435",                                                              // 传送锚点
-                "point-3-438",                                                              // 传送锚点
-                "point-3-439",                                                              // 南十字·死兆星
-                "point-3-44",                                                               // 忘却之峡
-                "point-3-442",                                                              // 七天神像-岩
-                "point-3-443",                                                              // 传送锚点
-                "point-3-444",                                                              // 传送锚点
-                "point-3-445",                                                              // 传送锚点
-                "point-3-446",                                                              // 传送锚点
-                "point-3-45",                                                               // 深境螺旋
-                "point-3-462",                                                              // 七天神像-草
-                "point-3-463",                                                              // 七天神像-草
-                "point-3-464",                                                              // 七天神像-草
-                "point-3-465",                                                              // 七天神像-草
-                // "point-3-467",                                                              // 灯中妙影
-                "point-3-468",                                                              // 群玉阁
-                "point-3-471",                                                              // 七天神像-草
-                "point-3-472",                                                              // 七天神像-草
-                "point-3-48",                                                               // 仲夏庭园
-                "point-3-480",                                                              // 传送锚点
-                "point-3-481",                                                              // 传送锚点
-                "point-3-482",                                                              // 传送锚点
-                "point-3-483",                                                              // 传送锚点
-                "point-3-484",                                                              // 传送锚点
-                "point-3-485",                                                              // 传送锚点
-                "point-3-486",                                                              // 传送锚点
-                "point-3-487",                                                              // 传送锚点
-                "point-3-488",                                                              // 传送锚点
-                "point-3-489",                                                              // 传送锚点
-                "point-3-490",                                                              // 传送锚点
-                "point-3-491",                                                              // 传送锚点
-                "point-3-492",                                                              // 传送锚点
-                "point-3-493",                                                              // 传送锚点
-                "point-3-494",                                                              // 传送锚点
-                "point-3-495",                                                              // 传送锚点
-                "point-3-496",                                                              // 传送锚点
-                "point-3-497",                                                              // 传送锚点
-                "point-3-498",                                                              // 传送锚点
-                "point-3-499",                                                              // 传送锚点
-                "point-3-5",                                                                // 传送锚点
-                "point-3-50",                                                               // 塞西莉亚苗圃
-                "point-3-500",                                                              // 传送锚点
-                "point-3-501",                                                              // 传送锚点
-                "point-3-502",                                                              // 传送锚点
-                "point-3-503",                                                              // 梦想乐土之殁
-                "point-3-505",                                                              // 昏识塔
-                "point-3-507",                                                              // 缘觉塔
-                "point-3-509",                                                              // 有顶塔
-                // "point-3-511",                                                              // 未提供名称
-                "point-3-516",                                                              // 岩中幽谷
-                "point-3-517",                                                              // 传送锚点
-                "point-3-518",                                                              // 传送锚点
-                "point-3-519",                                                              // 传送锚点
-                "point-3-523",                                                              // 「教令院」联络官
-                "point-3-524",                                                              // 兰巴德酒馆
-                "point-3-525",                                                              // 冒险家协会
-                "point-3-526",                                                              // 炼金
-                "point-3-527",                                                              // 梅娜卡里商铺
-                "point-3-528",                                                              // 须弥钓鱼协会
-                "point-3-529",                                                              // 铁匠铺
-                "point-3-530",                                                              // 净善宫
-                "point-3-531",                                                              // 普斯帕咖啡馆
-                "point-3-532",                                                              // 智慧宫
-                "point-3-534",                                                              // 七天神像-草
-                "point-3-535",                                                              // 七天神像-草
-                "point-3-536",                                                              // 七天神像-草
-                "point-3-537",                                                              // 传送锚点
-                "point-3-538",                                                              // 传送锚点
-                "point-3-539",                                                              // 传送锚点
-                "point-3-54",                                                               // 西风骑士团
-                "point-3-540",                                                              // 传送锚点
-                "point-3-541",                                                              // 传送锚点
-                "point-3-542",                                                              // 传送锚点
-                "point-3-543",                                                              // 传送锚点
-                "point-3-544",                                                              // 传送锚点
-                "point-3-545",                                                              // 传送锚点
-                "point-3-546",                                                              // 传送锚点
-                "point-3-547",                                                              // 传送锚点
-                "point-3-548",                                                              // 传送锚点
-                "point-3-549",                                                              // 传送锚点
-                "point-3-55",                                                               // 西风大教堂
-                "point-3-550",                                                              // 传送锚点
-                "point-3-551",                                                              // 传送锚点
-                "point-3-552",                                                              // 传送锚点
-                "point-3-553",                                                              // 传送锚点
-                "point-3-555",                                                              // 传送锚点
-                "point-3-557",                                                              // 传送锚点
-                "point-3-558",                                                              // 传送锚点
-                "point-3-56",                                                               // 天使的馈赠
-                // "point-3-563",                                                              // 未提供名称
-                // "point-3-564",                                                              // 未提供名称
-                // "point-3-565",                                                              // 未提供名称
-                // "point-3-566",                                                              // 未提供名称
-                "point-3-57",                                                               // 传送锚点
-                "point-3-570",                                                              // 荒泷豪鼓祭
-                // "point-3-574",                                                              // 未提供名称
-                "point-3-575",                                                              // 传送锚点
-                "point-3-577",                                                              // 传送锚点
-                // "point-3-578",                                                              // 未提供名称
-                "point-3-58",                                                               // 传送锚点
-                // "point-3-580",                                                              // 未提供名称
-                "point-3-586",                                                              // 传送锚点
-                "point-3-587",                                                              // 传送锚点
-                "point-3-588",                                                              // 传送锚点
-                "point-3-589",                                                              // 传送锚点
-                "point-3-59",                                                               // 传送锚点
-                "point-3-598",                                                              // 传送锚点
-                "point-3-599",                                                              // 传送锚点
-                "point-3-6",                                                                // 传送锚点
-                "point-3-60",                                                               // 传送锚点
-                "point-3-600",                                                              // 河谷的黯道
-                "point-3-602",                                                              // 传送锚点
-                "point-3-603",                                                              // 传送锚点
-                "point-3-604",                                                              // 传送锚点
-                "point-3-605",                                                              // 传送锚点
-                "point-3-606",                                                              // 传送锚点
-                "point-3-607",                                                              // 童梦的切片
-                "point-3-61",                                                               // 传送锚点
-                "point-3-612",                                                              // 传送锚点
-                "point-3-615",                                                              // 传送锚点
-                "point-3-616",                                                              // 传送锚点
-                "point-3-618",                                                              // 伞盖的荫蔽
-                "point-3-62",                                                               // 猎鹿人
-                // "point-3-622",                                                              // 未提供名称
-                "point-3-623",                                                              // 传送锚点
-                "point-3-625",                                                              // 七天神像-草
-                "point-3-626",                                                              // 传送锚点
-                "point-3-629",                                                              // 七天神像-草
-                "point-3-631",                                                              // 传送锚点
-                "point-3-632",                                                              // 传送锚点
-                "point-3-633",                                                              // 传送锚点
-                "point-3-634",                                                              // 传送锚点
-                "point-3-635",                                                              // 传送锚点
-                "point-3-636",                                                              // 传送锚点
-                "point-3-637",                                                              // 传送锚点
-                "point-3-638",                                                              // 传送锚点
-                "point-3-639",                                                              // 传送锚点
-                "point-3-64",                                                               // 荣光之风
-                "point-3-640",                                                              // 传送锚点
-                "point-3-641",                                                              // 传送锚点
-                "point-3-642",                                                              // 传送锚点
-                "point-3-643",                                                              // 传送锚点
-                "point-3-644",                                                              // 传送锚点
-                "point-3-645",                                                              // 传送锚点
-                "point-3-646",                                                              // 晴雨的经纬
-                "point-3-648",                                                              // 猫尾酒馆
-                "point-3-65",                                                               // 铁匠铺
-                "point-3-650",                                                              // 梦之树
-                "point-3-652",                                                              // 传送锚点
-                "point-3-653",                                                              // 传送锚点
-                "point-3-655",                                                              // 传送锚点
-                "point-3-665",                                                              // 传送锚点
-                "point-3-666",                                                              // 传送锚点
-                "point-3-667",                                                              // 传送锚点
-                "point-3-668",                                                              // 传送锚点
-                // "point-3-669",                                                              // 筑机战阵
-                "point-3-671",                                                              // 蜃景祭场
-                "point-3-674",                                                              // 赤沙之槛
-                "point-3-675",                                                              // 千柱的花园
-                "point-3-676",                                                              // 传送锚点
-                // "point-3-686",                                                              // 未提供名称
-                // "point-3-687",                                                              // 未提供名称
-                // "point-3-688",                                                              // 未提供名称
-                "point-3-69",                                                               // 传送锚点
-                "point-3-691",                                                              // 传送锚点
-                // "point-3-694",                                                              // 未提供名称
-                // "point-3-695",                                                              // 未提供名称
-                // "point-3-696",                                                              // 未提供名称
-                "point-3-7",                                                                // 七天神像-风
-                "point-3-702",                                                              // 传送锚点
-                "point-3-703",                                                              // 传送锚点
-                "point-3-706",                                                              // 传送锚点
-                // "point-3-707",                                                              // 未提供名称
-                "point-3-72",                                                               // 七天神像-岩
-                "point-3-727",                                                              // 「亡者之城」
-                "point-3-729",                                                              // 五绿洲之殿堂
-                "point-3-73",                                                               // 七天神像-岩
-                "point-3-731",                                                              // 净琉璃工坊
-                // "point-3-736",                                                              // 未提供名称
-                // "point-3-737",                                                              // 未提供名称
-                // "point-3-738",                                                              // 未提供名称
-                // "point-3-739",                                                              // 未提供名称
-                "point-3-74",                                                               // 七天神像-岩
-                // "point-3-740",                                                              // 未提供名称
-                "point-3-744",                                                              // 七天神像-草
-                "point-3-745",                                                              // 传送锚点
-                "point-3-746",                                                              // 传送锚点
-                "point-3-747",                                                              // 传送锚点
-                "point-3-748",                                                              // 传送锚点
-                "point-3-749",                                                              // 传送锚点
-                "point-3-75",                                                               // 七天神像-岩
-                "point-3-750",                                                              // 传送锚点
-                "point-3-751",                                                              // 传送锚点
-                "point-3-752",                                                              // 传送锚点
-                "point-3-753",                                                              // 传送锚点
-                "point-3-754",                                                              // 传送锚点
-                // "point-3-757",                                                              // 未提供名称
-                "point-3-758",                                                              // 赤金的城墟
-                "point-3-76",                                                               // 传送锚点
-                // "point-3-760",                                                              // 未提供名称
-                "point-3-764",                                                              // 传送锚点
-                "point-3-767",                                                              // 传送锚点
-                // "point-3-768",                                                              // 未提供名称
-                // "point-3-769",                                                              // 未提供名称
-                "point-3-77",                                                               // 传送锚点
-                "point-3-770",                                                              // 七天神像-水
-                "point-3-771",                                                              // 七天神像-水
-                "point-3-772",                                                              // 七天神像-水
-                // "point-3-773",                                                              // 未提供名称
-                "point-3-78",                                                               // 传送锚点
-                "point-3-782",                                                              // 传送锚点
-                "point-3-783",                                                              // 传送锚点
-                "point-3-784",                                                              // 传送锚点
-                "point-3-79",                                                               // 传送锚点
-                // "point-3-791",                                                              // 未提供名称
-                // "point-3-792",                                                              // 未提供名称
-                // "point-3-793",                                                              // 未提供名称
-                "point-3-797",                                                              // 传送锚点
-                "point-3-798",                                                              // 传送锚点
-                // "point-3-799",                                                              // 未提供名称
-                "point-3-8",                                                                // 传送锚点
-                "point-3-803",                                                              // 熔铁的孤塞
-                "point-3-805",                                                              // 净罪之井
-                "point-3-807",                                                              // 地中的香海
-                "point-3-809",                                                              // 花海·甘露池
-                "point-3-81",                                                               // 传送锚点
-                "point-3-811",                                                              // 七天神像-草
-                "point-3-814",                                                              // 七天神像-水
-                "point-3-815",                                                              // 七天神像-水
-                "point-3-817",                                                              // 传送锚点
-                "point-3-818",                                                              // 传送锚点
-                "point-3-819",                                                              // 传送锚点
-                "point-3-82",                                                               // 传送锚点
-                "point-3-820",                                                              // 传送锚点
-                "point-3-821",                                                              // 传送锚点
-                "point-3-822",                                                              // 传送锚点
-                "point-3-823",                                                              // 传送锚点
-                "point-3-824",                                                              // 传送锚点
-                "point-3-825",                                                              // 传送锚点
-                "point-3-826",                                                              // 传送锚点
-                "point-3-827",                                                              // 传送锚点
-                "point-3-828",                                                              // 传送锚点
-                "point-3-829",                                                              // 传送锚点
-                "point-3-830",                                                              // 传送锚点
-                "point-3-831",                                                              // 传送锚点
-                "point-3-832",                                                              // 梅洛彼得堡
-                "point-3-833",                                                              // 传送锚点
-                // "point-3-834",                                                              // 与纯水精灵安的冒险
-                // "point-3-835",                                                              // 未提供名称
-                // "point-3-836",                                                              // 未提供名称
-                "point-3-84",                                                               // 传送锚点
-                // "point-3-840",                                                              // 未提供名称
-                "point-3-841",                                                              // 传送锚点
-                "point-3-842",                                                              // 传送锚点
-                // "point-3-843",                                                              // 未提供名称
-                // "point-3-844",                                                              // 未提供名称
-                // "point-3-845",                                                              // 未提供名称
-                // "point-3-846",                                                              // 未提供名称
-                // "point-3-847",                                                              // 未提供名称
-                "point-3-848",                                                              // 肇始之乡
-                "point-3-85",                                                               // 传送锚点
-                // "point-3-852",                                                              // 未提供名称
-                "point-3-855",                                                              // 传送锚点
-                "point-3-856",                                                              // 传送锚点
-                "point-3-857",                                                              // 传送锚点
-                "point-3-858",                                                              // 传送锚点
-                "point-3-859",                                                              // 深潮的余响
-                "point-3-86",                                                               // 传送锚点
-                "point-3-861",                                                              // 传送锚点
-                "point-3-862",                                                              // 传送锚点
-                "point-3-864",                                                              // 传送锚点
-                "point-3-865",                                                              // 苍白的遗荣
-                "point-3-867",                                                              // 传送锚点
-                "point-3-868",                                                              // 传送锚点
-                "point-3-87",                                                               // 传送锚点
-                "point-3-870",                                                              // 传送锚点
-                "point-3-871",                                                              // 传送锚点
-                "point-3-872",                                                              // 传送锚点
-                "point-3-873",                                                              // 传送锚点
-                "point-3-874",                                                              // 传送锚点
-                "point-3-875",                                                              // 传送锚点
-                "point-3-876",                                                              // 传送锚点
-                "point-3-877",                                                              // 传送锚点
-                "point-3-878",                                                              // 传送锚点
-                "point-3-879",                                                              // 传送锚点
-                "point-3-880",                                                              // 传送锚点
-                "point-3-881",                                                              // 传送锚点
-                "point-3-882",                                                              // 传送锚点
-                "point-3-883",                                                              // 传送锚点
-                "point-3-884",                                                              // 传送锚点
-                "point-3-885",                                                              // 传送锚点
-                "point-3-887",                                                              // 传送锚点
-                // "point-3-895",                                                              // 与纯水精灵安的冒险
-                // "point-3-896",                                                              // 与纯水精灵安的冒险
-                // "point-3-897",                                                              // 与纯水精灵安的冒险
-                "point-3-898",                                                              // 沫芒宫
-                "point-3-900",                                                              // 德波大饭店
-                "point-3-902",                                                              // 欧庇克莱歌剧院
-                "point-3-904",                                                              // 传送锚点
-                "point-3-905",                                                              // 传送锚点
-                "point-3-906",                                                              // 传送锚点
-                "point-3-909",                                                              // 传送锚点
-                "point-3-91",                                                               // 传送锚点
-                "point-3-910",                                                              // 传送锚点
-                "point-3-911",                                                              // 传送锚点
-                "point-3-912",                                                              // 传送锚点
-                "point-3-915",                                                              // 传送锚点
-                // "point-3-916",                                                              // 未提供名称
-                // "point-3-917",                                                              // 未提供名称
-                // "point-3-918",                                                              // 未提供名称
-                // "point-3-919",                                                              // 未提供名称
-                "point-3-92",                                                               // 传送锚点
-                // "point-3-920",                                                              // 未提供名称
-                "point-3-921",                                                              // 传送锚点
-                "point-3-922",                                                              // 七天神像-水
-                "point-3-923",                                                              // 七天神像-水
-                "point-3-926",                                                              // 传送锚点
-                "point-3-929",                                                              // 传送锚点
-                "point-3-93",                                                               // 传送锚点
-                "point-3-933",                                                              // 传送锚点
-                "point-3-934",                                                              // 传送锚点
-                "point-3-935",                                                              // 传送锚点
-                // "point-3-936",                                                              // 未提供名称
-                // "point-3-937",                                                              // 未提供名称
-                // "point-3-938",                                                              // 未提供名称
-                // "point-3-939",                                                              // 未提供名称
-                // "point-3-940",                                                              // 未提供名称
-                // "point-3-941",                                                              // 未提供名称
-                // "point-3-942",                                                              // 未提供名称
-                // "point-3-943",                                                              // 未提供名称
-                "point-3-944",                                                              // 水仙十字结社
-                "point-3-947",                                                              // 七天神像-岩
-                "point-3-948",                                                              // 七天神像-岩
-                "point-3-949",                                                              // 传送锚点
-                "point-3-95",                                                               // 传送锚点
-                "point-3-950",                                                              // 传送锚点
-                "point-3-951",                                                              // 传送锚点
-                "point-3-952",                                                              // 传送锚点
-                "point-3-953",                                                              // 传送锚点
-                "point-3-954",                                                              // 传送锚点
-                "point-3-955",                                                              // 传送锚点
-                "point-3-956",                                                              // 传送锚点
-                "point-3-957",                                                              // 传送锚点
-                "point-3-958",                                                              // 传送锚点
-                "point-3-959",                                                              // 传送锚点
-                "point-3-96",                                                               // 传送锚点
-                "point-3-960",                                                              // 传送锚点
-                "point-3-961",                                                              // 传送锚点
-                "point-3-962",                                                              // 传送锚点
-                "point-3-963",                                                              // 传送锚点
-                "point-3-964",                                                              // 传送锚点
-                "point-3-965",                                                              // 传送锚点
-                "point-3-966",                                                              // 传送锚点
-                "point-3-97",                                                               // 传送锚点
-                "point-3-971",                                                              // 传送锚点
-                // "point-3-974",                                                              // 未提供名称
-                // "point-3-975",                                                              // 未提供名称
-                "point-3-98",                                                               // 冒险家协会
-                "point-3-980",                                                              // 露景泉
-                "point-3-982",                                                              // 罪祸的终末
-                "point-3-985",                                                              // 传送锚点
-                "point-3-99",                                                               // 传送锚点
-                "point-3-990",                                                              // 传送锚点
-                "point-3-999",                                                              // 传送锚点
-                // #endregion places:point
+                // #endregion places:world-area-80300
+
+                // #region places:world-area-80400 焰羽谷
+                "point-3-1760",                                                             // 七天神像-冰
+                "point-3-1914",                                                             // 传送锚点
+                "point-3-1915",                                                             // 传送锚点
+                "point-3-1916",                                                             // 传送锚点
+                "point-3-1917",                                                             // 传送锚点
+                "point-3-1918",                                                             // 传送锚点
+                "point-3-1970",                                                             // 传送锚点
+                "point-3-2150",                                                             // 传送锚点
+                // #endregion places:world-area-80400
+
+                // #region places:world-area-80500 白桦雪葬地
+                "point-3-1761",                                                             // 七天神像-冰
+                "point-3-1785",                                                             // 传送锚点
+                "point-3-1833",                                                             // 传送锚点
+                "point-3-1834",                                                             // 传送锚点
+                "point-3-1835",                                                             // 传送锚点
+                "point-3-1939",                                                             // 传送锚点
+                "point-3-2004",                                                             // 传送锚点
+                "point-3-2225",                                                             // 传送锚点
+                // #endregion places:world-area-80500
+
+                // #region places:world-area-82000 新基捷城
+                // "point-3-1975",                                                          // 七天神像（源未提供名称）；缺少双语名称、描述或可核验位置
+                "point-3-2021",                                                             // 传送锚点
+                "point-3-2022",                                                             // 传送锚点
+                "point-3-2023",                                                             // 传送锚点
+                "point-3-2024",                                                             // 传送锚点
+                "point-3-2175",                                                             // 传送锚点
+                "point-3-2176",                                                             // 传送锚点
+                "point-3-2197",                                                             // 传送锚点
+                // "point-3-2212",                                                          // 进入皇家轨道运输局；缺少双语名称、描述或可核验位置
+                "point-3-2230",                                                             // 传送锚点
+                "point-3-2237",                                                             // 传送锚点
+                "point-3-2239",                                                             // 传送锚点
+                "point-3-2240",                                                             // 传送锚点
+                "point-3-2241",                                                             // 传送锚点
+                "point-3-2242",                                                             // 传送锚点
+                "point-3-2243",                                                             // 传送锚点
+                "point-3-2352",                                                             // 传送锚点
+                "point-3-2354",                                                             // 传送锚点
+                // "point-3-2363",                                                          // 南十字·死兆星；源明确排除显示
+                // "point-3-2372",                                                          // 源未提供名称；缺少双语名称、描述或可核验位置
+                // "point-3-2392",                                                          // 源未提供名称；缺少双语名称、描述或可核验位置
+                // #endregion places:world-area-82000
+
+                // #region places:world-area-83000 如翼之峰
+                // "point-3-1976",                                                          // 七天神像（源未提供名称）；缺少双语名称、描述或可核验位置
+                "point-3-1992",                                                             // 传送锚点
+                "point-3-1993",                                                             // 传送锚点
+                "point-3-1994",                                                             // 传送锚点
+                "point-3-2044",                                                             // 传送锚点
+                "point-3-2059",                                                             // 传送锚点
+                "point-3-2151",                                                             // 传送锚点
+                "point-3-2157",                                                             // 传送锚点
+                "point-3-2202",                                                             // 传送锚点
+                "point-3-2203",                                                             // 传送锚点
+                "point-3-2210",                                                             // 传送锚点
+                "point-3-2211",                                                             // 传送锚点
+                "point-3-2231",                                                             // 传送锚点
+                "point-3-2232",                                                             // 传送锚点
+                "point-3-2233",                                                             // 传送锚点
+                // "point-3-2260",                                                          // 源未提供名称；缺少双语名称、描述或可核验位置
+                "point-3-2261",                                                             // 传送锚点
+                "point-3-2278",                                                             // 传送锚点
+                // "point-3-2280",                                                          // 源未提供名称；缺少双语名称、描述或可核验位置
+                "point-3-2320",                                                             // 传送锚点
+                // "point-3-2328",                                                          // 源未提供名称；缺少双语名称、描述或可核验位置
+                // "point-3-2331",                                                          // 源未提供名称；缺少双语名称、描述或可核验位置
+                // "point-3-2332",                                                          // 源未提供名称；缺少双语名称、描述或可核验位置
+                // "point-3-2334",                                                          // 源未提供名称；缺少双语名称、描述或可核验位置
+                // "point-3-2335",                                                          // 源未提供名称；缺少双语名称、描述或可核验位置
+                // "point-3-2336",                                                          // 源未提供名称；缺少双语名称、描述或可核验位置
+                // "point-3-2337",                                                          // 源未提供名称；缺少双语名称、描述或可核验位置
+                // "point-3-2338",                                                          // 源未提供名称；缺少双语名称、描述或可核验位置
+                // "point-3-2339",                                                          // 源未提供名称；缺少双语名称、描述或可核验位置
+                // "point-3-2340",                                                          // 源未提供名称；缺少双语名称、描述或可核验位置
+                // "point-3-2341",                                                          // 源未提供名称；缺少双语名称、描述或可核验位置
+                // "point-3-2342",                                                          // 源未提供名称；缺少双语名称、描述或可核验位置
+                // "point-3-2343",                                                          // 源未提供名称；缺少双语名称、描述或可核验位置
+                // "point-3-2344",                                                          // 源未提供名称；缺少双语名称、描述或可核验位置
+                // "point-3-2345",                                                          // 源未提供名称；缺少双语名称、描述或可核验位置
+                // "point-3-2359",                                                          // 源未提供名称；缺少双语名称、描述或可核验位置
+                // "point-3-2378",                                                          // 源未提供名称；缺少双语名称、描述或可核验位置
+                // #endregion places:world-area-83000
+
+                // #region places:unassigned 待分区
+                "point-3-1991",                                                             // 传送锚点
+                "point-3-2206",                                                             // 传送锚点
+                "point-3-2209",                                                             // 传送锚点
+                "point-3-2319",                                                             // 传送锚点
+                "point-3-2353",                                                             // 传送锚点
+                "point-3-2360",                                                             // 传送锚点
+                "point-3-2391",                                                             // 传送锚点
+                // #endregion places:unassigned
             ],
             "areas": [
                 "world-area-10600",                                                         // 风息山（一级区域）
@@ -2590,6 +2950,25 @@ const data = {
                 "world-area-80503",                                                         // ？？？（二级区域）
                 "world-area-80504",                                                         // 霜冻的王厅（二级区域）
                 "world-area-80505",                                                         // 永恒无忧的庭院（二级区域）
+                "world-area-82000",                                                         // 新基捷城（一级区域）
+                "world-area-82001",                                                         // 雪桦车站（二级区域）
+                "world-area-82002",                                                         // 「大枢纽」（二级区域）
+                "world-area-82003",                                                         // 皇家轨道运输局（二级区域）
+                "world-area-82004",                                                         // 新基捷城市区（二级区域）
+                "world-area-82005",                                                         // 晶矿精炼厂（二级区域）
+                "world-area-82007",                                                         // 晶树溶洞（二级区域）
+                // "world-area-82008",                                                      // 无双语名称（二级区域）
+                "world-area-82009",                                                         // 贝洛沃迪港（二级区域）
+                "world-area-82010",                                                         // 矿底的阴影浮流之地（二级区域）
+                "world-area-83000",                                                         // 如翼之峰（一级区域）
+                "world-area-82006",                                                         // 克什尼克矿区（二级区域）
+                "world-area-83001",                                                         // 特普洛绿洲（二级区域）
+                "world-area-83002",                                                         // 慈皑圣原（二级区域）
+                "world-area-83003",                                                         // 星贯长峡（二级区域）
+                "world-area-83004",                                                         // 旧基捷城（二级区域）
+                "world-area-83005",                                                         // 古鳞者空窟（二级区域）
+                // "world-area-83006",                                                      // 无双语名称（二级区域）
+                "world-area-83007",                                                         // 影中高塔之谷（二级区域）
                 "world-area-99100",                                                         // 未提供名称（一级区域）
                 "world-area-99101",                                                         // 未提供名称（一级区域）
             ],
@@ -2608,19 +2987,19 @@ const data = {
             // #endregion maskGroups
             "labels": [
                 // #region surfaceLabels 地表及独立场景原生文字
-                "map-place-0a18e0191795a61df6778088",                                       // 八衢彦之地
-                "map-place-193d4d0ea68b95f82402ee8c",                                       // 歧之地
-                "map-place-21e4d62e4921b06cc967e5ae",                                       // 八衢姬之地
-                "map-place-33bfa19e5666e1e0273d47ce",                                       // 大日御舆
-                "map-place-6e40a3eee2d38216c3a91e53",                                       // 蛇肠之路
-                "map-place-87141db1c4f4b8394a432723",                                       // 狭间之街
-                "map-place-94ed079321f254cfcab84b8c",                                       // 渊下宫
-                "map-place-950dba5e9ef25b80caa29a0d",                                       // 蛇心之地
-                "map-place-b46aa1fd17e3029368117221",                                       // 常夜灵庙
+                "map-place-57e3fb8fab74628484765abe",                                       // 八衢彦之地
+                "map-place-d99bd98ef645d0905dc74da5",                                       // 歧之地
+                "map-place-362db3aa405efd8648dcecd7",                                       // 八衢姬之地
+                "map-place-687461e5edae52a160aed0ee",                                       // 大日御舆
+                "map-place-df816bd96e74bd7bd9ff9f52",                                       // 蛇肠之路
+                "map-place-45806e62edd94e9d647bc288",                                       // 狭间之街
+                "map-place-f609931a9a988f5df1dd393c",                                       // 渊下宫
+                "map-place-778283c777b552760ceaa88f",                                       // 蛇心之地
+                "map-place-24ee1878409bb53178982a50",                                       // 常夜灵庙
                 // #endregion surfaceLabels
             ],
             "places": [
-                // #region places:point 地图点位
+                // #region places:world-area-3700 渊下宫
                 "point-5-1",                                                                // 传送锚点
                 "point-5-10",                                                               // 传送锚点
                 "point-5-12",                                                               // 传送锚点
@@ -2645,7 +3024,10 @@ const data = {
                 "point-5-4",                                                                // 传送锚点
                 "point-5-6",                                                                // 传送锚点
                 "point-5-9",                                                                // 传送锚点
-                // #endregion places:point
+                // #endregion places:world-area-3700
+
+                // #region places:unassigned 待分区
+                // #endregion places:unassigned
             ],
             "areas": [
                 "world-area-3700",                                                          // 渊下宫（一级区域）
@@ -2674,18 +3056,18 @@ const data = {
             // #endregion maskGroups
             "labels": [
                 // #region surfaceLabels 地表及独立场景原生文字
-                "map-place-04c56db2e820a23fa9f32234",                                       // 巨渊主矿区
-                "map-place-2e12e78ff1817a91b0bfadb9",                                       // 荧光狭道
-                "map-place-415d00f651932e4db99859ee",                                       // 临时主矿道
-                "map-place-42304eebe63bcd0a59f83741",                                       // 巨蛇岩洞
-                "map-place-4d625d785a6866e2b1ce1be8",                                       // 层岩巨渊·地下矿区
-                "map-place-58cb43a1ad6a9eedd0b39de4",                                       // 无名遗迹
-                "map-place-8338148a4576f26f43a9bbe1",                                       // 崎岖石厅
-                "map-place-f385d833e66c994c27861781",                                       // 地下水泽
+                "map-place-7c8c7e8705ed2630a6b6b5fc",                                       // 巨渊主矿区
+                "map-place-3fba39a1cffaa214a592cd67",                                       // 荧光狭道
+                "map-place-6dc26c746c1f6a28cc85d17f",                                       // 临时主矿道
+                "map-place-cf3a9b584e395318d38f2861",                                       // 巨蛇岩洞
+                "map-place-81a62ffa028fb4f783f60fc0",                                       // 层岩巨渊·地下矿区
+                "map-place-1fbb890eeed9b794efc9e326",                                       // 无名遗迹
+                "map-place-6fd02d3172b68de743f877f4",                                       // 崎岖石厅
+                "map-place-40204312bd923ab084b32de2",                                       // 地下水泽
                 // #endregion surfaceLabels
             ],
             "places": [
-                // #region places:point 地图点位
+                // #region places:world-area-3900 层岩巨渊·地下矿区
                 "point-6-1",                                                                // 传送锚点
                 "point-6-10",                                                               // 传送锚点
                 "point-6-11",                                                               // 传送锚点
@@ -2705,7 +3087,10 @@ const data = {
                 "point-6-7",                                                                // 传送锚点
                 "point-6-8",                                                                // 传送锚点
                 "point-6-9",                                                                // 传送锚点
-                // #endregion places:point
+                // #endregion places:world-area-3900
+
+                // #region places:unassigned 待分区
+                // #endregion places:unassigned
             ],
             "areas": [
                 "world-area-3900",                                                          // 层岩巨渊·地下矿区（一级区域）
@@ -2730,70 +3115,82 @@ const data = {
             "maskGroups": {
                 // 地图区域 30；保留该片区的全部图像。
                 "mask-area-30": [
-                    "resource-atlas-26d493991277a1fd1e62cd3a",
-                    "resource-atlas-2fcf6925f3935437c789539e",
-                    "resource-atlas-5ddf57459b5d38c0c23bb080",
-                    "resource-atlas-7165b289ab131fec0ad9402f",
-                    "resource-atlas-80b4957a87f6ef22643cb5a1",
-                    "resource-atlas-cc0d3d65ecc6b0629f4bf69e",
-                    "resource-atlas-d7555589138fe9a99d7980d3",
-                    "resource-atlas-ec042a283f2c77c43a72fc43",
-                    "resource-atlas-f50fa3b7c2051c5267274647",
-                    "resource-atlas-fbbfe15d1b2d047a3e7afc49",
+                    "resource-atlas-0a06e9983e646d7025ae27cc",
+                    "resource-atlas-02aeedb5f8bfaab1544e2294",
+                    "resource-atlas-041869108f6650f625c301be",
+                    "resource-atlas-f4dad6cf9d2ec3d9a4436695",
+                    "resource-atlas-32de18edd34c90c80abf95d4",
+                    "resource-atlas-f4379fc8e0e7270c6a5dd24a",
+                    "resource-atlas-c0fefa9bd7f164577bd9e1cd",
+                    "resource-atlas-2505123cd84ddb598609849c",
+                    "resource-atlas-30ee021e2b6a7720c25014d8",
+                    "resource-atlas-2e52912a8a91d88aae0d472d",
                 ],
                 // 地图区域 31；保留该片区的全部图像。
                 "mask-area-31": [
-                    "resource-atlas-2518ab54cfb0497cb9d0d9bc",
-                    "resource-atlas-4b70c9b4286d1c7395a13efd",
-                    "resource-atlas-83acaca1c1affb45a5a784f7",
-                    "resource-atlas-e011f7852461bbb07f78ee0d",
+                    "resource-atlas-1e2083f284c92e3cdf09725f",
+                    "resource-atlas-08813192fad06bf62ae38dc5",
+                    "resource-atlas-56a704c3cc6647740aff3675",
+                    "resource-atlas-15a33fb6dfdfd140a688bbd1",
                 ],
                 // 地图区域 32；保留该片区的全部图像。
                 "mask-area-32": [
-                    "resource-atlas-2e94a6b1cbee4d50a4e65c60",
-                    "resource-atlas-50219a6e4545e2c0628a2e4d",
-                    "resource-atlas-f9ac078c29b6042cf98576e8",
+                    "resource-atlas-7b8a40bff984ee7663f03d17",
+                    "resource-atlas-f5176894beaeadceb84d0c43",
+                    "resource-atlas-10336cd3813847e2e330411c",
                 ],
                 // 地图区域 33；保留该片区的全部图像。
                 "mask-area-33": [
-                    "resource-atlas-4827b7eac948cbf2c0d98876",
-                    "resource-atlas-f584a00739c4bf6436af53d8",
+                    "resource-atlas-a003f4812de730cbffd2ba2d",
+                    "resource-atlas-33dc832e3ce19cbdeaa9e5f2",
                 ],
             },
             // #endregion maskGroups
             "labels": [
                 // #region surfaceLabels 地表及独立场景原生文字
-                "map-place-7fb3b4c69e365a5de077efc3",                                       // 双双岛
-                "map-place-ed8bd1e6c52d5bb84ac95cf0",                                       // 破破岛
-                "map-place-ef02d8f42394f99d575b9c0a",                                       // 危危岛
-                "map-place-f42fe58e3fbe47f057d9d75b",                                       // 布丁岛
+                "map-place-6d77ba033e0c953981787131",                                       // 双双岛
+                "map-place-a3d6e8abba0808b67c55eb7d",                                       // 破破岛
+                "map-place-da4d3dbf92a104023625fcbe",                                       // 危危岛
+                "map-place-403162ce3560a505fa5860e7",                                       // 布丁岛
                 // #endregion surfaceLabels
             ],
             "places": [
-                // #region places:point 地图点位
+                // #region places:world-area-102100 布丁岛
                 // "point-9-11",                                                               // 未提供名称
                 // "point-9-13",                                                               // 未提供名称
+                // "point-9-48",                                                               // 未提供名称
+                "point-9-5",                                                                // 传送锚点
+                "point-9-56",                                                               // 传送锚点
+                // "point-9-9",                                                                // 未提供名称
+                // #endregion places:world-area-102100
+
+                // #region places:world-area-102200 双双岛
                 // "point-9-15",                                                               // 未提供名称
                 // "point-9-17",                                                               // 未提供名称
                 // "point-9-19",                                                               // 未提供名称
-                // "point-9-27",                                                               // 未提供名称
-                // "point-9-29",                                                               // 未提供名称
-                "point-9-33",                                                               // 传送锚点
-                "point-9-34",                                                               // 传送锚点
                 "point-9-35",                                                               // 传送锚点
-                // "point-9-48",                                                               // 未提供名称
-                "point-9-5",                                                                // 传送锚点
                 // "point-9-50",                                                               // 未提供名称
                 // "point-9-52",                                                               // 未提供名称
-                // "point-9-54",                                                               // 未提供名称
-                "point-9-56",                                                               // 传送锚点
                 "point-9-6",                                                                // 传送锚点
-                "point-9-60",                                                               // 传送锚点
                 "point-9-62",                                                               // 传送锚点
+                // #endregion places:world-area-102200
+
+                // #region places:world-area-102300 破破岛
+                // "point-9-27",                                                               // 未提供名称
+                "point-9-34",                                                               // 传送锚点
+                "point-9-60",                                                               // 传送锚点
                 "point-9-7",                                                                // 传送锚点
+                // #endregion places:world-area-102300
+
+                // #region places:world-area-102400 危危岛
+                // "point-9-29",                                                               // 未提供名称
+                "point-9-33",                                                               // 传送锚点
+                // "point-9-54",                                                               // 未提供名称
                 "point-9-8",                                                                // 传送锚点
-                // "point-9-9",                                                                // 未提供名称
-                // #endregion places:point
+                // #endregion places:world-area-102400
+
+                // #region places:unassigned 待分区
+                // #endregion places:unassigned
             ],
             "areas": [
                 "world-area-102100",                                                        // 布丁岛（一级区域）
@@ -2815,21 +3212,35 @@ const data = {
                 "map-place-915aae35479e207c7033e85a",                                       // 寄想者剧场
             ],
             "places": [
+                // #region places:world-area-102500 银瓶庭院
                 "point-10-2",                                                               // 传送锚点
                 "point-10-3",                                                               // 传送锚点
-                "point-10-4",                                                               // 传送锚点
-                "point-10-5",                                                               // 传送锚点
-                "point-10-6",                                                               // 传送锚点
                 // "point-10-7",                                                            // 召唤浪船；缺少图标、描述
                 "point-10-8",                                                               // 传送锚点
+                // "point-10-18",                                                           // 缺少原始名称、描述
+                // #endregion places:world-area-102500
+
+                // #region places:world-area-102600 蔓生溪谷
+                "point-10-4",                                                               // 传送锚点
                 "point-10-9",                                                               // 传送锚点
+                "point-10-20",                                                              // 传送锚点
+                // #endregion places:world-area-102600
+
+                // #region places:world-area-102700 隐众游园
+                "point-10-5",                                                               // 传送锚点
+                // "point-10-16",                                                           // 缺少原始名称
+                // "point-10-19",                                                           // 缺少原始名称、描述
+                // #endregion places:world-area-102700
+
+                // #region places:world-area-102800 寄想者剧场
+                "point-10-6",                                                               // 传送锚点
                 // "point-10-10",                                                           // 召唤浪船；缺少图标、描述
                 // "point-10-12",                                                           // 召唤浪船；缺少图标、描述
                 "point-10-13",                                                              // 传送锚点
-                // "point-10-16",                                                           // 缺少原始名称
-                // "point-10-18",                                                           // 缺少原始名称、描述
-                // "point-10-19",                                                           // 缺少原始名称、描述
-                "point-10-20",                                                              // 传送锚点
+                // #endregion places:world-area-102800
+
+                // #region places:unassigned 待分区
+                // #endregion places:unassigned
             ],
             "areas": [
                 "world-area-102500",                                                        // 银瓶庭院（一级区域）
@@ -2850,54 +3261,54 @@ const data = {
             "maskGroups": {
                 // 分层地图：雅努斯通道 / 卡皮托利姆；按源图层组归类，条件独立计算。
                 "mask-layer-group-1160004": [
-                    "resource-atlas-2d655bf0b654aec58daef5d8",
-                    "resource-atlas-774c1dd44ce2a8fee55132c1",
-                    "resource-atlas-a3b3f3253cf526b55eded2b5",
+                    "resource-atlas-7967f5fb279ec5e9750ca46f",
+                    "resource-atlas-26b78bce8393f68011692e17",
+                    "resource-atlas-e7fd2d1b2c124fd400b07b25",
                 ],
                 // 分层地图：黄金宫殿·下层 / 黄金宫殿·上层；按源图层组归类，条件独立计算。
                 "mask-layer-group-1160007": [
-                    "resource-atlas-d745c8e9732b0583e250a78e",
-                    "resource-atlas-e3c464c980f128764447f971",
+                    "resource-atlas-53a734423046dddaf2873beb",
+                    "resource-atlas-13dfe690f1fa8b0cd402f8b0",
                 ],
             },
             // #endregion maskGroups
             "labels": [
                 // #region labels 原生地图文字；本身不需要图标。
-                "map-place-03858aa2824bce9e49898b4a",                                       // 卡皮托林山
-                "map-place-0800674f69c737d167c27cab",                                       // 优恩花园
-                "map-place-28c3563f0f8100a8125cb825",                                       // 谐律院
-                "map-place-2c10904ee885b97923db09e0",                                       // 安提库旧港
-                "map-place-368cd300ae6ef97c889afb03",                                       // 沙中故里
-                "map-place-4fd658d9bf5d64b3c1f1f50f",                                       // 卡皮托林山
-                "map-place-51c202e31751cdfca9b9168a",                                       // 崇高大道
-                "map-place-85d37b1ef0573af60be85d9f",                                       // 崇高大道
-                "map-place-92be6e6e14f70ac7e9792dad",                                       // 沙中故里
-                "map-place-a1e1b52957aeb0484cf3d430",                                       // 卡皮托林山
-                "map-place-a7f0d092c9e2d585b2a74e1b",                                       // 安提库旧港
-                "map-place-af31223305b2f6f5e1a579aa",                                       // 谐律院
-                "map-place-b2a35e500ced970119a6227b",                                       // 切萨勒姆宫
-                "map-place-cafb3421904d3e7d22340504",                                       // 失梦的国土
-                "map-place-daea66ec86046f7be9056e35",                                       // 失梦的国土
-                "map-place-e43439348b0c1298e7209eba",                                       // 谐律院
-                "map-place-ea1af9760f4f723be574f530",                                       // 雅努斯之门
-                "map-place-ea7a78862d1c1d4477dddf78",                                       // 沙中故里
-                "map-place-f5aca5ab59a1661c5b8e97cd",                                       // 崇高大道
-                "map-place-fa1784b2a22ba68919843153",                                       // 谐律院
-                "map-place-fa27abef62fcc40dff777a98",                                       // 失梦的国土
+                "map-place-47300de05ea4d6f0c21e0718",                                       // 卡皮托林山
+                "map-place-e97acbdd454ac464a1de5269",                                       // 优恩花园
+                "map-place-1bac966b923eb6353b8791fc",                                       // 谐律院
+                "map-place-ca6798a7bf9106c794e56a11",                                       // 安提库旧港
+                "map-place-e97fcb830deb962764f37998",                                       // 沙中故里
+                "map-place-13d3685bd6eacbe65ffb0aff",                                       // 卡皮托林山
+                "map-place-3cfd6e285a59c95dea847c1f",                                       // 崇高大道
+                "map-place-98fdbda53c20cd91f408aec1",                                       // 崇高大道
+                "map-place-03750e7bc7abdafedb25c5f8",                                       // 沙中故里
+                "map-place-2b1856192fff77e9e4e5c131",                                       // 卡皮托林山
+                "map-place-11dc850c0a1a59a479754279",                                       // 安提库旧港
+                "map-place-e2ca4f1480d384ad28ee619b",                                       // 谐律院
+                "map-place-64b29a5f153ab5957b3c230b",                                       // 切萨勒姆宫
+                "map-place-e661ed616867c74bfe95ef3c",                                       // 失梦的国土
+                "map-place-3b7f977491b4efb0772798b3",                                       // 失梦的国土
+                "map-place-db8611dd33dcc4be3ddff17c",                                       // 谐律院
+                "map-place-0b9d8e3e6e8361ee7902caab",                                       // 雅努斯之门
+                "map-place-ed6d2dc98cf2eb95e4c0fe92",                                       // 沙中故里
+                "map-place-5d6b9ec73b0202273c8f2426",                                       // 崇高大道
+                "map-place-7d5315c192ff5c513bf39281",                                       // 谐律院
+                "map-place-4e19e6737c8e3b22aa778241",                                       // 失梦的国土
                 // #endregion labels
                 // #region surfaceLabels 地表及独立场景原生文字
-                "map-place-2a479bef4d2edb6dfc1900d4",                                       // 切萨勒姆宫
-                "map-place-3132f33b241d044d2dad9bfc",                                       // 安提库旧港
-                "map-place-863c076025bd3f74cfeef325",                                       // 优恩花园
-                "map-place-8dfa11b221d9b429d55ac3f7",                                       // 旧日之海
-                "map-place-cd34f1eebbaef66eb5e3af66",                                       // 谐律院
-                "map-place-d7477c572bc5fa590e40433b",                                       // 崇高大道
-                "map-place-deb14d58902667e1bfbf7a5f",                                       // 卡皮托林山
-                "map-place-eb451bbbc35fefc8dc79d6ad",                                       // 雅努斯之门
+                "map-place-2cfde07de8b7539918e20ff6",                                       // 切萨勒姆宫
+                "map-place-dbc26f90824ceb478a7f9d2f",                                       // 安提库旧港
+                "map-place-7f0a999d52d237f0eb7bb76d",                                       // 优恩花园
+                "map-place-6ef95224de3255228a8235ad",                                       // 旧日之海
+                "map-place-52e1c3ee91cee4fcbe7a9741",                                       // 谐律院
+                "map-place-23d7ba58be7acfcd05ce8c9f",                                       // 崇高大道
+                "map-place-4abbcecd02f26c5936cca333",                                       // 卡皮托林山
+                "map-place-c6aaa1367a589ce695b57682",                                       // 雅努斯之门
                 // #endregion surfaceLabels
             ],
             "places": [
-                // #region places:point 地图点位
+                // #region places:world-area-560000 旧日之海
                 "point-11-1",                                                               // 传送锚点
                 "point-11-10",                                                              // 传送锚点
                 "point-11-11",                                                              // 传送锚点
@@ -2915,7 +3326,10 @@ const data = {
                 "point-11-5",                                                               // 传送锚点
                 "point-11-7",                                                               // 传送锚点
                 "point-11-9",                                                               // 传送锚点
-                // #endregion places:point
+                // #endregion places:world-area-560000
+
+                // #region places:unassigned 待分区
+                // #endregion places:unassigned
             ],
             "areas": [
                 "world-area-560000",                                                        // 旧日之海（一级区域）
@@ -2946,35 +3360,44 @@ const data = {
             // #endregion maskGroups
             "labels": [
                 // #region labels 原生地图文字；本身不需要图标。
-                "map-place-aa56fb05c9cde3389ada4dc3",                                       // 沙中故里
-                "map-place-e98980b0798b0eb031448ff8",                                       // 失梦的国土
+                "map-place-97beea8e51a57acebf8cc64c",                                       // 沙中故里
+                "map-place-f31b2568e9a904206706ef29",                                       // 失梦的国土
                 // #endregion labels
                 // #region surfaceLabels 地表及独立场景原生文字
-                "map-place-6d8edc255eda0a91eb87adcd",                                       // 赐福森林
-                "map-place-c80b62b49056b7a8b41d8f68",                                       // 破碎之海
-                "map-place-d10d1ca95026b9122a32d528",                                       // 星轨王城
+                "map-place-70c93aba940eb84faf809e84",                                       // 赐福森林
+                "map-place-e3ab1210892a05e3608f6167",                                       // 破碎之海
+                "map-place-8f63e837cc9cb4b775d7883d",                                       // 星轨王城
                 // #endregion surfaceLabels
             ],
             "places": [
-                // #region places:point 地图点位
+                // #region places:world-area-102900 赐福森林
                 "point-100-11",                                                             // 传送锚点
-                "point-100-12",                                                             // 传送锚点
-                "point-100-13",                                                             // 传送锚点
-                "point-100-14",                                                             // 传送锚点
-                "point-100-15",                                                             // 传送锚点
-                "point-100-16",                                                             // 传送锚点
                 "point-100-17",                                                             // 传送锚点
-                "point-100-2",                                                              // 传送锚点
-                "point-100-20",                                                             // 传送锚点
-                "point-100-3",                                                              // 传送锚点
-                "point-100-31",                                                             // 传送锚点
-                "point-100-4",                                                              // 传送锚点
                 "point-100-5",                                                              // 传送锚点
                 "point-100-6",                                                              // 传送锚点
                 "point-100-7",                                                              // 传送锚点
                 "point-100-8",                                                              // 传送锚点
                 "point-100-9",                                                              // 传送锚点
-                // #endregion places:point
+                // #endregion places:world-area-102900
+
+                // #region places:world-area-103000 星轨王城
+                "point-100-12",                                                             // 传送锚点
+                "point-100-13",                                                             // 传送锚点
+                "point-100-14",                                                             // 传送锚点
+                "point-100-15",                                                             // 传送锚点
+                "point-100-16",                                                             // 传送锚点
+                // #endregion places:world-area-103000
+
+                // #region places:world-area-103100 破碎之海
+                "point-100-2",                                                              // 传送锚点
+                "point-100-20",                                                             // 传送锚点
+                "point-100-3",                                                              // 传送锚点
+                "point-100-31",                                                             // 传送锚点
+                "point-100-4",                                                              // 传送锚点
+                // #endregion places:world-area-103100
+
+                // #region places:unassigned 待分区
+                // #endregion places:unassigned
             ],
             "areas": [
                 "world-area-102900",                                                        // 赐福森林（一级区域）
@@ -3000,43 +3423,43 @@ const data = {
             "maskGroups": {
                 // 地图区域 70；保留该片区的全部图像。
                 "mask-area-70": [
-                    "resource-atlas-2af8838b9d2fb8c61cabafd1",
+                    "resource-atlas-c8f5542bceda89593050de1f",
                 ],
                 // 分层地图：圣山之心 / 远古圣山的龙居地；按源图层组归类，条件独立计算。
                 "mask-layer-group-10180001": [
-                    "resource-atlas-0e32c1f360c3b5de49debce8",
-                    "resource-atlas-7a45ba92194d373be0d93fb0",
-                    "resource-atlas-a1769b68646d945b7d8c9fc2",
-                    "resource-atlas-b2ee63b7712ba1219aae2ba9",
-                    "resource-atlas-d390bdb12f0416f7670f0af4",
-                    "resource-atlas-e2639f68d5cfaba74a745668",
-                    "resource-atlas-e885ea2374492919b0737431",
+                    "resource-atlas-dbb3b8f9c4fb8f66404fb0f8",
+                    "resource-atlas-4f77fdaeaeb0c6b864f90637",
+                    "resource-atlas-89cd46450af391be84484fe4",
+                    "resource-atlas-a789bbdeee218f970fd5a2bf",
+                    "resource-atlas-7c7c61e205d30d1d666cd56d",
+                    "resource-atlas-ba5b3ebb7e7748ad335fdad7",
+                    "resource-atlas-27ab772db3cc69abc6567d8d",
                 ],
             },
             // #endregion maskGroups
             "labels": [
                 // #region labels 原生地图文字；本身不需要图标。
-                "map-place-02b0aad0c3e5f3eeb405bb4a",                                       // 支离武备所
-                "map-place-0b1adc8342e9829ec7ade2f2",                                       // 力向逆心
-                "map-place-198930d79e225f3aaabc5b53",                                       // 审议之庭
-                "map-place-5bf61317603d767e18fc7c90",                                       // 衍术阵列
-                "map-place-9a8bb4f788007c5a9afd8592",                                       // 圣山之心
-                "map-place-e08e80273b6cfcc36fa7d28f",                                       // 拟星的台座
+                "map-place-d79c50f4613ec4651ce9a81e",                                       // 支离武备所
+                "map-place-304d4faeb5145e26306b8c8e",                                       // 力向逆心
+                "map-place-32d5ac3572be5f27fd3db154",                                       // 审议之庭
+                "map-place-46d760506089d348b4f2b245",                                       // 衍术阵列
+                "map-place-32d2b5a1aa114f7a9c4713cc",                                       // 圣山之心
+                "map-place-03560c29ccba837aacde322f",                                       // 拟星的台座
                 // #endregion labels
                 // #region surfaceLabels 地表及独立场景原生文字
-                "map-place-5988bf1c2d7bea7b5f2460b8",                                       // 聚火祭验所
-                "map-place-6b3ed02cb74f7f972adfb50b",                                       // 分流识海
-                "map-place-814b7f67a9df0ab179925d9d",                                       // 大日御舆
-                "map-place-93fdf8ce10dc52a09b16582f",                                       // 候召的厅堂
-                "map-place-a1e04079b6344637ea150490",                                       // 蛇心之地
-                "map-place-b0207c0d56022d64aa2f4596",                                       // 远古圣山
-                "map-place-bf07cbfa1a065cbeefd81081",                                       // 八衢彦之地
-                "map-place-dd6cff82f79f466e3f7b2b84",                                       // 八衢姬之地
-                "map-place-fb5076ad9c0430a6b5c3acc5",                                       // 歧之地
+                "map-place-be74bd848f88598a438a4932",                                       // 聚火祭验所
+                "map-place-a53a15f58882ef9df5e888c3",                                       // 分流识海
+                "map-place-4486341060124f7b977e0fd5",                                       // 大日御舆
+                "map-place-d8ce8c2a70ea4384343068c5",                                       // 候召的厅堂
+                "map-place-496a4c3ec3b4f59208d82663",                                       // 蛇心之地
+                "map-place-d32d640e9a61cda40a092b3d",                                       // 远古圣山
+                "map-place-e4f133be9f7e7b093de565b1",                                       // 八衢彦之地
+                "map-place-7a5ec668b1c1ee2fd8799957",                                       // 八衢姬之地
+                "map-place-978ee62af514f6466beb64cb",                                       // 歧之地
                 // #endregion surfaceLabels
             ],
             "places": [
-                // #region places:point 地图点位
+                // #region places:world-area-680000 远古圣山
                 "point-101-11",                                                             // 传送锚点
                 "point-101-12",                                                             // 传送锚点
                 "point-101-13",                                                             // 传送锚点
@@ -3056,7 +3479,10 @@ const data = {
                 "point-101-6",                                                              // 传送锚点
                 "point-101-7",                                                              // 传送锚点
                 "point-101-8",                                                              // 传送锚点
-                // #endregion places:point
+                // #endregion places:world-area-680000
+
+                // #region places:unassigned 待分区
+                // #endregion places:unassigned
             ],
             "areas": [
                 "world-area-680000",                                                        // 远古圣山（一级区域）
@@ -3083,22 +3509,26 @@ const data = {
             // #region maskGroups 遮罩片区；仅整理查看入口，不合并条件或推断互斥。
             // 标记位置由组内每张图片的中心取算术平均，不维护手工坐标。
             "maskGroups": {
+                // 地图区域 123；原生覆盖图，不与外围雾合并。
+                "mask-area-123": [
+                    "resource-atlas-17838e1c9865f78fc7082d65",
+                ],
                 // 地图区域 140；保留该片区的全部图像。
                 "mask-area-140": [
-                    "resource-atlas-989fee3e79f94c5f6f55f21d",
+                    "resource-atlas-87309460e1b0e8b50993e246",
                 ],
                 // 分层地图：乌吉恩圈·动力引擎 / 天攀艏；按源图层组归类，条件独立计算。
                 "mask-layer-group-10290003": [
-                    "resource-atlas-47a8977257e0d9389d0e6b7e",
-                    "resource-atlas-d1ddd40d265b8617c524b5ef",
+                    "resource-atlas-8fc51bce8d84d61a77ee49d0",
+                    "resource-atlas-f3f16f7b0f4433c6b8aa44b9",
                 ],
                 // 分层地图：卡菈格警备场；按源图层组归类，条件独立计算。
                 "mask-layer-group-10290005": [
-                    "resource-atlas-4de3a6542c97e869453cf48c",
+                    "resource-atlas-57f6ed7bf0ac379a8e33901d",
                 ],
                 // 分层地图：努尔寂石阵列；按源图层组归类，条件独立计算。
                 "mask-layer-group-10290012": [
-                    "resource-atlas-56be2025fd1a0d810615e249",
+                    "resource-atlas-4ea97741a08d9ff0075a7ca2",
                 ],
                 // 分层地图：水源浮岛；按源图层组归类，条件独立计算。
                 "mask-layer-group-10290009": [
@@ -3106,64 +3536,73 @@ const data = {
                 ],
                 // 分层地图：乌吉恩圈·地下洞穴；按源图层组归类，条件独立计算。
                 "mask-layer-group-10290002": [
-                    "resource-atlas-ce659ad7a0629e68710f0e8d",
-                    "resource-atlas-d42e4fab060857afa0d4d795",
+                    "resource-atlas-87c5982eebff66dd67252223",
+                    "resource-atlas-430b688ce3636be7fad87b0c",
                 ],
             },
             // #endregion maskGroups
             "labels": [
                 // #region surfaceLabels 地表及独立场景原生文字
-                "map-place-08bf35b3ecd045af2ef80d38",                                       // 努尔寂石阵列
-                "map-place-191731afc9b85889a98d7253",                                       // 月之暗面
-                "map-place-1ea9fc5b901c04bccadd1b1d",                                       // 乌吉恩圈
-                "map-place-4a0cbb137e5bfe45682066f3",                                       // 伊比尼伯龙之眼
-                "map-place-7b7d6ada17532ee02802d7f0",                                       // 月之暗面
-                "map-place-8cacf90d75952126c71a8044",                                       // 幕形态黑体物质笼实验室
-                "map-place-947715b7ed3bd499f6e6f5c9",                                       // 金屋
-                "map-place-b41e5e2450bf84285271b690",                                       // 月荡海
-                "map-place-b8475a0449cfc668c0719562",                                       // 旅者环形山
-                "map-place-ce65dce715bf1ab2d099695a",                                       // 月之高地
-                "map-place-cf272dbb440756675fd6171c",                                       // 古月风暴研究所
-                "map-place-d66aafd28e252b7ede3f41c8",                                       // 月荡海
-                "map-place-f5f3eb1f9aa5b3d7f92e4962",                                       // 浮沤泊
+                "map-place-ddb0fd12e0fa1ed21ffbcff0",                                       // 努尔寂石阵列
+                "map-place-c52e18383c66855c9f4f4788",                                       // 月之暗面
+                "map-place-02256b95067471148479f7c8",                                       // 乌吉恩圈
+                "map-place-3460e704e361409d24c70016",                                       // 伊比尼伯龙之眼
+                "map-place-e344741f565bf86eb803cbdd",                                       // 月之暗面
+                "map-place-3f53c4acf22f9960280ce1f2",                                       // 幕形态黑体物质笼实验室
+                "map-place-c492d7b0a7daf8f0ec154923",                                       // 金屋
+                "map-place-fa12ad11513b3fc41a9eba5a",                                       // 月荡海
+                "map-place-ab5a220d208df0ed3c5defc0",                                       // 旅者环形山
+                "map-place-afdc77b1f92cd1db5303b421",                                       // 月之高地
+                "map-place-83d19e08ff8dae4988068e31",                                       // 古月风暴研究所
+                "map-place-9a3c7258111097ba10d6c292",                                       // 月荡海
+                "map-place-ed7e6cd6c8352c496c93ea46",                                       // 浮沤泊
                 // #endregion surfaceLabels
             ],
             "places": [
-                // #region places:point 地图点位
+                // #region places:world-area-770000 月之高地
                 "point-102-11",                                                             // 传送锚点
                 "point-102-15",                                                             // 传送锚点
                 "point-102-16",                                                             // 传送锚点
                 "point-102-17",                                                             // 传送锚点
-                "point-102-18",                                                             // 传送锚点
-                "point-102-19",                                                             // 传送锚点
                 "point-102-2",                                                              // 传送锚点
                 "point-102-20",                                                             // 传送锚点
-                "point-102-24",                                                             // 传送锚点
-                "point-102-25",                                                             // 传送锚点
                 "point-102-3",                                                              // 传送锚点
-                "point-102-32",                                                             // 传送锚点
-                "point-102-33",                                                             // 传送锚点
-                "point-102-34",                                                             // 传送锚点
                 "point-102-36",                                                             // 传送锚点
                 "point-102-37",                                                             // 传送锚点
-                "point-102-39",                                                             // 传送锚点
                 "point-102-4",                                                              // 传送锚点
-                "point-102-43",                                                             // 传送锚点
                 "point-102-45",                                                             // 传送锚点
                 "point-102-46",                                                             // 传送锚点
                 "point-102-47",                                                             // 传送锚点
                 "point-102-48",                                                             // 传送锚点
                 "point-102-49",                                                             // 传送锚点
                 "point-102-5",                                                              // 传送锚点
-                "point-102-50",                                                             // 传送锚点
-                "point-102-51",                                                             // 传送锚点
                 "point-102-54",                                                             // 传送锚点
                 "point-102-56",                                                             // 传送锚点
                 "point-102-6",                                                              // 传送锚点
-                "point-102-62",                                                             // 传送锚点
                 "point-102-7",                                                              // 传送锚点
                 "point-102-8",                                                              // 传送锚点
-                // #endregion places:point
+                // #endregion places:world-area-770000
+
+                // #region places:world-area-770100 月荡海
+                "point-102-18",                                                             // 传送锚点
+                "point-102-19",                                                             // 传送锚点
+                "point-102-34",                                                             // 传送锚点
+                "point-102-39",                                                             // 传送锚点
+                "point-102-43",                                                             // 传送锚点
+                "point-102-50",                                                             // 传送锚点
+                "point-102-62",                                                             // 传送锚点
+                // #endregion places:world-area-770100
+
+                // #region places:world-area-770200 月之暗面
+                "point-102-24",                                                             // 传送锚点
+                "point-102-25",                                                             // 传送锚点
+                "point-102-32",                                                             // 传送锚点
+                "point-102-33",                                                             // 传送锚点
+                "point-102-51",                                                             // 传送锚点
+                // #endregion places:world-area-770200
+
+                // #region places:unassigned 待分区
+                // #endregion places:unassigned
             ],
             "areas": [
                 "world-area-770000",                                                        // 月之高地（一级区域）
@@ -3206,53 +3645,53 @@ const data = {
                 ],
                 // 分层地图：沙上楼阁·倒影；按源图层组归类，条件独立计算。
                 "mask-layer-group-7": [
-                    "resource-atlas-01d48d536e19e5b89c6e2173",
+                    "resource-atlas-06d2adec73c1c1d5dc5322c5",
                 ],
                 // 分层地图：无想之间；按源图层组归类，条件独立计算。
                 "mask-layer-group-2": [
-                    "resource-atlas-16ef06152310410ff753963a",
+                    "resource-atlas-30d201db77e1f51307bb315b",
                 ],
                 // 分层地图：大方广之间·图书馆二层 / 大方广之间·图书馆一层；按源图层组归类，条件独立计算。
                 "mask-layer-group-6": [
-                    "resource-atlas-5c200f036c6ee25b142c07d0",
-                    "resource-atlas-613a750e5a6f9781d14f844e",
-                    "resource-atlas-7572c618653b15a1964a05a2",
-                    "resource-atlas-c7b4e567bdd0119f988aec8a",
-                    "resource-atlas-ddaf19a0ac0bfe21b5276dc9",
-                    "resource-atlas-e9863ab54af5f43202934a7b",
+                    "resource-atlas-8e8a741650b31cf374bb1a92",
+                    "resource-atlas-8b85b9d69b9601bb4ab61da2",
+                    "resource-atlas-5911615c233744f3fddfe312",
+                    "resource-atlas-04fa7e650749089efd99e6a7",
+                    "resource-atlas-19f135f7f8967d576462c80a",
+                    "resource-atlas-81d54bf96841f10a6bf2974e",
                 ],
             },
             // #endregion maskGroups
             "labels": [
                 // #region labels 原生地图文字；本身不需要图标。
-                "map-place-0732619295418bf9250c3667",                                       // 沙中故里
-                "map-place-2d1d5463e5eea0c85b09cb2f",                                       // 无想之间
-                "map-place-38783b8ab7cb12e231b36c0a",                                       // 遗世之路
-                "map-place-3d5cb89a370da80a479f891e",                                       // 非有非无有之笼
-                "map-place-424b629a422aa75741e5aeb4",                                       // 失梦的国土
-                "map-place-5148f2031e566b98f73f0caa",                                       // 失梦的国土
-                "map-place-54b2cabb571c8b12e111ae17",                                       // 失梦的国土
-                "map-place-653851628ccacaf459db0434",                                       // 失梦的国土
-                "map-place-827e11a16d0fe8dc1ca27b0a",                                       // 沙中故里
-                "map-place-93465ed44de3e8471c6cca64",                                       // 失梦的国土
-                "map-place-99f684abd2ba000442100d77",                                       // 沙中故里
-                "map-place-a9f262f2fb826576eb9432cc",                                       // 失梦的国土
-                "map-place-cb4af5e8e960396465e73886",                                       // 沙中故里
-                "map-place-d3edcb357ab4d2d33535400e",                                       // 沙中故里
+                "map-place-9c7a9ad0605cc9fa5770e6af",                                       // 沙中故里
+                "map-place-1463813f2e5d7bfe37ffb47f",                                       // 无想之间
+                "map-place-c189dd44e761450888469901",                                       // 遗世之路
+                "map-place-d5dc0ee74356945f4810a048",                                       // 非有非无有之笼
+                "map-place-06b74d75b26acfc2241cc8a4",                                       // 失梦的国土
+                "map-place-325ae0410de118cfeb5f1e99",                                       // 失梦的国土
+                "map-place-3d7e974d4ee25dd59d293c7e",                                       // 失梦的国土
+                "map-place-bc7cd5a6482e86c7b344fd0e",                                       // 失梦的国土
+                "map-place-117b1d85a437e6eb9f4972e0",                                       // 沙中故里
+                "map-place-081beb3477b2b308c96dbebe",                                       // 失梦的国土
+                "map-place-fbb5e9724a46b161c84442e9",                                       // 沙中故里
+                "map-place-800b02d95c420f1a4579f775",                                       // 失梦的国土
+                "map-place-cc75c5dec54715237bb47b1e",                                       // 沙中故里
+                "map-place-028c744e4f4246db6ed35d4c",                                       // 沙中故里
                 // #endregion labels
                 // #region surfaceLabels 地表及独立场景原生文字
-                "map-place-236d77892e674045c510fbc1",                                       // 遗世之路
-                "map-place-3ad2de73863857b6f9065404",                                       // 柱殿中央区
-                "map-place-52a506bfc099bc0dd5425813",                                       // 空之神殿
-                "map-place-7b921e1cdb08a550fa2bc5d6",                                       // 大方广
-                "map-place-7bcd1da66f1e9653fffc3e39",                                       // 无想之间
-                "map-place-9892d914e01400c845a87eaf",                                       // 非有非无有之笼
-                "map-place-b02887fa5172b07d7e279d93",                                       // 「沙上楼阁」
-                "map-place-d925be2995cd3689b29d3935",                                       // 麓阳书院
+                "map-place-91aa5ce6baa8701884c215fc",                                       // 遗世之路
+                "map-place-c573a7768a81f56661fc7cf0",                                       // 柱殿中央区
+                "map-place-fe073bd3e8ac6e3e2b9c97d0",                                       // 空之神殿
+                "map-place-ce9481c47541c3bce2759c00",                                       // 大方广
+                "map-place-04e8f076cbb9a350ed4ede97",                                       // 无想之间
+                "map-place-2c2da05e5574656774197682",                                       // 非有非无有之笼
+                "map-place-be8ff20aeb9e29a32abffb8f",                                       // 「沙上楼阁」
+                "map-place-18de3d8c5403b4f913ffb40a",                                       // 麓阳书院
                 // #endregion surfaceLabels
             ],
             "places": [
-                // #region places:point 地图点位
+                // #region places:world-area-10700 空之神殿
                 "point-103-1",                                                              // 传送锚点
                 "point-103-10",                                                             // 传送锚点
                 "point-103-11",                                                             // 传送锚点
@@ -3274,7 +3713,10 @@ const data = {
                 "point-103-7",                                                              // 传送锚点
                 "point-103-8",                                                              // 传送锚点
                 "point-103-9",                                                              // 传送锚点
-                // #endregion places:point
+                // #endregion places:world-area-10700
+
+                // #region places:unassigned 待分区
+                // #endregion places:unassigned
             ],
             "areas": [
                 "world-area-10700",                                                         // 空之神殿（一级区域）

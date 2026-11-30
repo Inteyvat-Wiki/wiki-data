@@ -1,6 +1,7 @@
 import { create_page, export_category } from '~/utils/page';
 
-import { GeographyData } from "~/utils/data";
+import { GeographyData, MapData } from "~/utils/data";
+import { geography_location } from "~/utils/map_page_locations";
 import { ConvertRaw } from "~/utils/convert_raw";
 import { Lang } from "~/utils/i18n";
 import { Geography, GeographyPages } from "@inteyvat-wiki/wiki-contracts/geography";
@@ -15,6 +16,7 @@ const geography_areas: Record<number, GeographyArea> = {
     5: 'fontaine',
     6: 'natlan',
     7: 'nod-krai',
+    8: 'snezhnaya',
 };
 
 function get_geography_data(name: string, lang: Lang, type: GeographyType) {
@@ -35,6 +37,7 @@ export function get_geography(name: string, lang: Lang, type: GeographyType): Ge
     const geography_data = get_geography_data(name, lang, type);
 
     const res: Geography = {
+        ...geography_location(geography_data, id => MapData.get_record(id, lang)),
         name: geography_data.name?? "",
         description: geography_data.description,
         image: ConvertRaw.get_images_url(geography_data.images.filename_image, `geography/${name}/${name}_image`),

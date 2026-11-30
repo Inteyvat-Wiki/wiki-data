@@ -52,32 +52,43 @@ export function map_directory_entries(value: unknown): MapSelection {
     }
     return result;
 }
-export function select_map_directory(records: MapRecord[], value: unknown): MapSelection {
+export function inspect_map_directory(records: MapRecord[], value: unknown) {
     const selection = map_directory_entries(value), byId = new Map(records.map(record => [record.id, record]));
+    const baseScenes = new Set(records.filter(record => record.kind === 'resource' && record.data.category === 'base-tile')
+        .map(record => record.data.scene_id));
+    const issues: string[] = [];
     for (const entry of selection.values()) {
         const scene = byId.get(entry.source);
-        if (!scene || scene.kind !== 'scene' || scene.data.scene_id !== entry.sceneId) throw new Error(`Missing map scene source ${entry.source}`);
-        if (!records.some(record => record.kind === 'resource' && record.data.category === 'base-tile' && record.data.scene_id === entry.sceneId)) throw new Error(`Selected map scene has no native base: ${entry.id}`);
+        if (!scene || scene.kind !== 'scene' || scene.data.scene_id !== entry.sceneId) issues.push(`Missing map scene source ${entry.source}`);
+        if (!baseScenes.has(entry.sceneId)) issues.push(`Selected map scene has no native base: ${entry.id}`);
         if (entry.boundary) {
             const boundary = byId.get(entry.boundary);
             if (!boundary || boundary.kind !== 'resource' || boundary.data.category !== 'native-boundary' || boundary.data.scene_id !== entry.sceneId)
-                throw new Error(`Missing or mismatched fixed map boundary: ${entry.id}/${entry.boundary}`);
-            if (Array.isArray(boundary.data.parts)) entry.boundaryParts = boundary.data.parts.length;
+                issues.push(`Missing or mismatched fixed map boundary: ${entry.id}/${entry.boundary}`);
+            else if (Array.isArray(boundary.data.parts)) entry.boundaryParts = boundary.data.parts.length;
         }
         for (const id of Object.values(entry.maskGroups).flat()) {
             const record = byId.get(id);
             if (!record || record.kind !== 'resource' || record.data.category !== 'atlas-image' || record.data.scene_id !== entry.sceneId)
-                throw new Error(`Missing or mismatched mask group source: ${entry.id}/${id}`);
+                issues.push(`Missing or mismatched mask group source: ${entry.id}/${id}`);
         }
         for (const [key, sources] of [['places', entry.places], ['labels', entry.labels], ['areas', entry.areas]] as const) for (const id of sources) {
             const record = byId.get(id);
             const kinds: string[] = key === 'places' ? ['point','viewpoint','npc_instance'] : key === 'labels' ? ['map_place'] : ['world_area'];
-            if (!record || !kinds.includes(record.kind) || record.data.scene_id !== entry.sceneId) throw new Error(`Missing or mismatched map directory source: ${entry.id}/${key}/${id}`);
+            if (!record || !kinds.includes(record.kind) || record.data.scene_id !== entry.sceneId) {
+                issues.push(`Missing or mismatched map directory source: ${entry.id}/${key}/${id}`);
+                continue;
+            }
             if (key === 'areas') for (const parent of record.relations.filter(link => link.role === 'parent_area')) {
-                if (!entry.areas.has(parent.id)) throw new Error(`Selected area requires its parent in the directory: ${id}/${parent.id}`);
+                if (!entry.areas.has(parent.id)) issues.push(`Selected area requires its parent in the directory: ${id}/${parent.id}`);
             }
         }
     }
+    return { selection, issues };
+}
+export function select_map_directory(records: MapRecord[], value: unknown): MapSelection {
+    const { selection, issues } = inspect_map_directory(records, value);
+    if (issues.length) throw new Error(issues.join('\n'));
     return selection;
 }
 export function selected_map_scenes(scenes: MapScene[], selection: MapSelection): MapScene[] {

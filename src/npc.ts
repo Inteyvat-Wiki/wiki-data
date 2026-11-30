@@ -2,6 +2,7 @@ import type { Npc as SourceNpc } from '@inteyvat-wiki/genshin-db';
 import npc_index from '~/data/npcs';
 import { create_page, export_category } from '~/utils/page';
 import { NpcData } from '~/utils/data';
+import { npc_birth_location } from '~/utils/map_page_locations';
 import { Lang } from '~/utils/i18n';
 import { get_key_map, get_source_dialog, get_talk_dialogs, map_ids } from '~/utils/dialogue';
 import { get_task_conditions } from '~/utils/task_condition';
@@ -33,6 +34,7 @@ export function get_npc(source: SourceNpc, lang: Lang): Npc {
         title: source.title || null,
         npc_id: source.id,
         birth_points: source.birthPoints.map(point => ({
+            ...npc_birth_location(point),
             scene_id: point.sceneId,
             id: point.id,
             position: point.position,
@@ -40,7 +42,6 @@ export function get_npc(source: SourceNpc, lang: Lang): Npc {
             ...(point.groupId !== undefined ? { group_id: point.groupId } : {}),
             ...(point.suiteIds ? { suite_ids: point.suiteIds } : {}),
             ...(point.priority !== undefined ? { priority: point.priority } : {}),
-            ...(point.rawConditions ? { raw_conditions: point.rawConditions } : {}),
             ...(point.platform ? { platform: {
                 group_id: point.platform.groupId,
                 config_id: point.platform.configId,

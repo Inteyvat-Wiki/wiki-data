@@ -8,6 +8,7 @@ import type { MapRecord } from '@inteyvat-wiki/genshin-db';
 import { evaluateMapPredicate, isMapScene } from '@inteyvat-wiki/wiki-contracts/map';
 import { reference_choices, reference_predicate } from '../src/utils/map_conditions';
 import { build_map_scenes, map_edge_style } from '../src/map_scenes';
+import { convert_map_record } from '../src/utils/map_catalogue';
 import { compose_boundary_pixels, convert_native_boundary, convert_sprite_boundary } from '../src/utils/map_boundary';
 import { map_icon_exporter, map_layer_marker_icons } from '../src/utils/map_icons';
 import { ConvertRaw } from '../src/utils/convert_raw';
@@ -48,6 +49,29 @@ test('reference conditions use exact groups, finite ranges and conjunctions', ()
     assert.throws(()=>reference_predicate('阶段:.*',conditions),/syntax/);
 });
 function record(kind:string,id:string,data:Record<string,unknown>):MapRecord { return {schema:1,kind:kind as MapRecord['kind'],id,name:'Original <name>',description:'Original description',texts:[],relations:[],data,source:{file:'test',id:'1',hashes:[],fields:[]},diagnostics:[]}; }
+
+test('catalogue and scene use the same static line breaks but different escaping boundaries', () => {
+    const raw = '<br> &amp;\\n{NICKNAME}\r\n[[iw:material/meat]]\\r\\n"end"\n\n';
+    const plain = '<br> &amp;\n{NICKNAME}\n[[iw:material/meat]]\n"end"\n\n';
+    const escaped = '&lt;br&gt; &amp;amp;\n{NICKNAME}\n[[iw:material/meat]]\n&quot;end&quot;\n\n';
+    const point = record('point', 'point-3-1', {scene_id:3, position:{x:1,z:2}});
+    const area = record('world_area', 'world-area-1', {scene_id:3, area_id:1, area_1_id:1, level:'LEVEL_1'});
+    for (const source of [point, area]) {
+        source.name = source.description = raw;
+        source.texts = [{role:'name', text:raw}];
+        const item = convert_map_record(source, 'en');
+        assert.equal(item.label, escaped);
+        assert.equal(item.description, escaped);
+        assert.equal(item.texts[0]?.text, escaped);
+    }
+    const scene = build_map_scenes([point, area], 'en')[0]!;
+    for (const item of [scene.markers[0]!, scene.areas![0]!]) {
+        assert.equal(item.label, plain);
+        assert.equal(item.description, plain);
+    }
+    assert.equal(point.description, raw);
+    assert.equal(area.description, raw);
+});
 
 test('layer state writes join exact image layers and share task controls with floor renaming', () => {
     const floor = record('floor','floor-3460401',{ alternate_name:'Warm cave', name_condition:{type:'MAP_FLOOR_NAME_CHANGE_QUEST',parameters:[7502012]} });
@@ -307,8 +331,8 @@ test('ordinary masks export ordered writes with converted task identities and no
     assert.throws(()=>add_map_mask_conditions(make(),[changed,image,event],new Map([[image.id,image]]),'en'),/Invalid map state model/);
 });
 
-test('Fontaine level-state transitions write every sibling mask with converted task steps', () => {
-    const profile='level-tag-groups-7.1-v1', task='fontaine_research_institute_stagnating_in_the_rubble';
+for (const profile of ['level-tag-groups-7.1-v1', 'level-tag-groups-7.2-v1']) test(`Fontaine level-state transitions write every sibling mask (${profile})`, () => {
+    const task='fontaine_research_institute_stagnating_in_the_rubble';
     const records:MapRecord[]=[], images:MapRecord[]=[];
     for(const [index,tag] of [108,109,110].entries()) {
         const id=51+index;
@@ -337,7 +361,7 @@ test('Fontaine level-state transitions write every sibling mask with converted t
         assert(!group.rules.some(rule=>rule.previewOption));
         assert.deepEqual(group.rules.filter(rule=>rule.write).map(rule=>(rule.when[0] as any).step),[40,59]);
     }
-    assert(!/series_id|visible_tags|level_tag_change|level-tag-groups-7.1/.test(JSON.stringify(scene)));
+    assert(!/series_id|visible_tags|level_tag_change|level-tag-groups-/.test(JSON.stringify(scene)));
     refs.delete(7405369); const missing=make();add_map_mask_conditions(missing,records,new Map(images.map(image=>[image.id,image])),'en',refs);
     assert(missing.maskConditions!.every(group=>!group.replay && group.rules.every(rule=>!rule.write)));
 });

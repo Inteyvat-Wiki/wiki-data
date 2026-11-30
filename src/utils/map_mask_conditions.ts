@@ -3,6 +3,7 @@ import type { MapMaskConditions, MapMaskRule, MapOverlay, MapScene } from '@inte
 import type { TaskCondition, TaskStepReference } from '../types/task';
 import { escape_map_text, map_id } from './map_catalogue';
 import { map_initial_state, map_state_write, map_level_state, map_level_write } from './map_state_replay';
+import { map_mask_controllers } from './map_atlas_layouts';
 
 type Locale = 'zh_hans' | 'en';
 // A record's generic name can be a developer comment or an asset filename.
@@ -34,7 +35,7 @@ export function add_map_mask_conditions(scene: MapScene, records: MapRecord[], s
     };
     const groups = new Map<string, { group: MapMaskConditions; entries: Array<{ overlay: MapOverlay; source?: MapRecord }>; controller?: string }>();
     for (const overlay of scene.overlays) {
-        const source = sources.get(overlay.id), controllers = source?.relations.filter(relation => relation.role === 'variant_controller' && relation.category === 'maps') || [];
+        const source = sources.get(overlay.id), controllers = map_mask_controllers(source);
         if (overlay.kind !== 'cover' && !controllers.length) continue;
         const controller = controllers.length === 1 ? controllers[0]!.id : undefined;
         const id = controller ? `mask-${controller}` : `mask-${overlay.id}`;

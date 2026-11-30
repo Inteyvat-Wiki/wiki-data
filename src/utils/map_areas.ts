@@ -1,5 +1,6 @@
 import type { MapRecord } from '@inteyvat-wiki/genshin-db';
 import type { MapArea, MapAreaPolygon } from '@inteyvat-wiki/wiki-contracts/map';
+import { map_text_lines } from './map_text';
 
 function object(value: unknown, allowed: string[], context: string): Record<string, unknown> {
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`Invalid ${context}`);
@@ -55,7 +56,7 @@ export function map_area(record: MapRecord, records: ReadonlyMap<string, MapReco
     if (data.polygons !== undefined && !Array.isArray(data.polygons)) throw new Error(`Invalid area polygons: ${record.id}`);
     // Scene labels are plain text, like markers, and are rendered with textContent.
     // Rich catalogue text is escaped separately by convert_map_record.
-    return { id: record.id, recordId: record.id, label: record.name, description: record.description, level,
+    return { id: record.id, recordId: record.id, label: map_text_lines(record.name), description: map_text_lines(record.description), level,
         ...(parentLink ? { parentId: parentLink.id } : {}),
         polygons: (data.polygons as unknown[] | undefined || []).map((value, i) => map_area_polygon(value, `${record.id} polygon ${i}`)) };
 }

@@ -1,9 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import type { Language, MapRecord } from '@inteyvat-wiki/genshin-db';
-import { isMapScene, isMapSceneIndex, type MapScene, type MapSceneIndex, type MapCoordinate, type MapOverlay, type MapPredicate } from '@inteyvat-wiki/wiki-contracts/map';
-import genshindb from './utils/genshin';
+import type { MapRecord } from '@inteyvat-wiki/genshin-db';
+import { isMapScene, type MapScene, type MapSceneIndex, type MapCoordinate, type MapOverlay, type MapPredicate } from '@inteyvat-wiki/wiki-contracts/map';
+import { build_map_scene_index } from './utils/map_scene_index';
+import { get_map_records } from './utils/map_source';
 import { images } from './utils/images';
 import { checked_map_image, convert_native_boundary, convert_sprite_boundary } from './utils/map_boundary';
 import { render_outside_fog } from './utils/map_fog';
@@ -11,6 +12,7 @@ import { map_icon_exporter, map_layer_marker_icons } from './utils/map_icons';
 import { ConvertRaw } from './utils/convert_raw';
 import { t } from './utils/i18n';
 import { map_area } from './utils/map_areas';
+import { map_text_lines } from './utils/map_text';
 import { add_map_mask_conditions } from './utils/map_mask_conditions';
 import { add_map_mask_groups } from './utils/map_mask_groups';
 import { add_map_layer_conditions } from './utils/map_layer_conditions';
@@ -18,6 +20,7 @@ import { get_task_step_references } from './task';
 import type { TaskStepReference } from './types/task';
 import mapDirectory from '~/data/maps';
 import { map_directory_entries, select_map_directory, selected_map_scenes, type MapSelection } from './utils/map_directory';
+import { map_atlas_key, map_atlas_layouts } from './utils/map_atlas_layouts';
 
 type Locale = 'zh_hans' | 'en';
 type Bounds = [MapCoordinate, MapCoordinate];
@@ -79,7 +82,7 @@ export function build_map_scenes(records: MapRecord[], lang: Locale,
         backdropExtents.set(data.scene_id, extend(backdropExtents.get(data.scene_id), bounds)!);
         addExtent(data.scene_id, bounds);
     }
-    const atlasRecords = records.filter(record => record.kind === 'resource' && record.data.category === 'atlas-image' && (!selection || selection.has(record.data.scene_id as number)));
+    const { images: atlasRecords, conflicts: atlasConflicts } = map_atlas_layouts(records, selection);
     const hierarchy = (record: MapRecord): number[] | undefined => {
         const order = record.data.render_order as {scope?:unknown;hierarchy?:unknown} | undefined;
         if (!order) return undefined;
@@ -95,7 +98,6 @@ export function build_map_scenes(records: MapRecord[], lang: Locale,
         items.sort((a,b)=>{const x=hierarchy(a)!,y=hierarchy(b)!;for(let i=0;i<Math.min(x.length,y.length);i++) if(x[i]!==y[i]) return x[i]!-y[i]!;return x.length-y.length;});
         items.forEach((item,index)=>orderRanks.set(item.id,index));
     }
-    const atlasKeys = (record: MapRecord) => `${record.data.scene_id}/${record.data.asset_name}/${record.data.floor_id || 'cover'}`;
     const renderedAtlas = new Set<string>();
     for (const record of atlasRecords) {
         const data = sourceObject(record.data), display = data.display_geometry;
@@ -103,10 +105,8 @@ export function build_map_scenes(records: MapRecord[], lang: Locale,
         if (!display || display.space !== 'world-xz') { scene(data.scene_id).issues.push(zh?'部分原生图像的坐标投影尚未校准，未绘制这些图像。':'Some native image projections are uncalibrated; those images are not drawn.'); continue; }
         if (!data.image_file) { scene(data.scene_id).issues.push(zh?'部分原生图像只有资源引用，尚无已校验的图片文件。':'Some native images have resource references but no verified image file.'); continue; }
         if (!Array.isArray(display.corners) || display.corners.length !== 4 || display.corners.some((point: any) => !Number.isFinite(point.x) || !Number.isFinite(point.y))) throw new Error(`Invalid native image corners: ${record.id}`);
-        const map = scene(data.scene_id), assetKey = atlasKeys(record);
-        const variants = atlasRecords.filter(candidate => atlasKeys(candidate) === assetKey);
-        const identities = new Set(variants.map(candidate => JSON.stringify([candidate.data.display_geometry, candidate.data.component_color, candidate.data.material])));
-        if (identities.size > 1) { map.issues.push(`${zh ? '同一图像存在尚未区分的原生布局，未绘制' : 'Multiple native layouts share this image and remain unresolved; not drawn'}: ${data.asset_name}`); continue; }
+        const map = scene(data.scene_id), assetKey = map_atlas_key(record);
+        if (atlasConflicts.has(assetKey)) { map.issues.push(`${zh ? '同一图像存在尚未区分的原生布局，未绘制' : 'Multiple native layouts share this image and remain unresolved; not drawn'}: ${data.asset_name}`); continue; }
         if (renderedAtlas.has(assetKey)) continue;
         if (typeof data.image_sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(data.image_sha256)) throw new Error(`Missing native image identity: ${record.id}`);
         if (createHash('sha256').update(fs.readFileSync(String(data.image_file))).digest('hex') !== data.image_sha256) throw new Error(`Native map image changed after snapshot preparation: ${record.id}`);
@@ -214,8 +214,8 @@ export function build_map_scenes(records: MapRecord[], lang: Locale,
             const pointKind = ConvertRaw.get_map_point_marker_kind(data.point_class);
             const iconRecord = byId.get(record.relations.find(relation => relation.role === 'map_icon' && relation.category === 'maps')?.id || '');
             const minZoom = ConvertRaw.get_map_icon_min_zoom(iconRecord?.data.layer);
-            const marker: MapScene['markers'][number] = { id: record.id, recordId: record.id, label: record.name,
-                description: record.description,
+            const marker: MapScene['markers'][number] = { id: record.id, recordId: record.id, label: map_text_lines(record.name),
+                description: map_text_lines(record.description),
                 position, kind: isViewpoint ? 'viewpoint' : isNpc ? 'npc' : isPlace ? 'label' : pointKind || 'point',
                 ...(minZoom !== undefined ? { minZoom } : {}),
                 ...(isPlace && record.name ? { labelMinZoom: -2 } : {}), ...(layerId ? { layerId } : {}), ...(condition ? { condition } : {}) };
@@ -254,27 +254,22 @@ export function build_map_scenes(records: MapRecord[], lang: Locale,
     return [...scenes.values()];
 }
 
-export function get_map_scenes(lang: Locale): MapScene[] {
-    const language = (lang === 'zh_hans' ? 'ChineseSimplified' : 'English') as Language;
-    const records = genshindb.maps('names', { resultLanguage: language, queryLanguages: [language], matchCategories: true, verboseCategories: true, matchNames: false, matchAliases: false, matchAltNames: false });
-    if (!Array.isArray(records) || !records.length) throw new Error('Map source snapshot is missing');
-    if (!(records as MapRecord[]).some(record => record.kind === 'resource' && record.data.category === 'base-tile')) {
+export function get_map_scenes(lang: Locale, records = get_map_records(lang)): MapScene[] {
+    if (!records.some(record => record.kind === 'resource' && record.data.category === 'base-tile')) {
         throw new Error('Native map base tiles are missing. Prepare the client base-map resource cache before exporting scenes; manual map data is not supported.');
     }
     // The evidence catalogue stays complete. Only scenes with successfully
     // converted native base tiles enter the display index and scene documents;
     // points, area polygons, covers and floor images alone do not qualify.
-    const selection = select_map_directory(records as MapRecord[], mapDirectory);
-    const scenes = selected_map_scenes(build_map_scenes(records as MapRecord[], lang, undefined, get_task_step_references(lang, { omitHiddenText:true }), selection), selection);
+    const selection = select_map_directory(records, mapDirectory);
+    const scenes = selected_map_scenes(build_map_scenes(records, lang, undefined, get_task_step_references(lang, { omitHiddenText:true }), selection), selection);
     for (const scene of scenes) if (scene.markers.some(marker => marker.layerId) && !scene.layerMarkerIcons)
         throw new Error(`Native layer marker icons are missing for ${scene.id}. Prepare the updated map icon resource cache.`);
     return scenes;
 }
-export function gen_map_scenes(lang: Locale, directory: string): MapSceneIndex {
-    const scenes = get_map_scenes(lang);
-    const index: MapSceneIndex = { schema: 1, scenes: scenes.map(scene => ({ id: scene.id, label: scene.label,
-        counts: { overlays: scene.overlays.length, markers: scene.markers.length, regions: scene.regions.length, areas: scene.areas!.length, layers: scene.layers.length } })) };
-    if (!isMapSceneIndex(index)) throw new Error('Invalid map scene index');
+export function gen_map_scenes(lang: Locale, directory: string, records?: MapRecord[]): MapSceneIndex {
+    const scenes = get_map_scenes(lang, records);
+    const index = build_map_scene_index(scenes);
     fs.mkdirSync(path.join(directory, 'scenes'), { recursive: true });
     for (const scene of scenes) fs.writeFileSync(path.join(directory, 'scenes', `${scene.id}.json`), JSON.stringify(scene), 'utf8');
     fs.writeFileSync(path.join(directory, 'scenes.json'), JSON.stringify(index), 'utf8');

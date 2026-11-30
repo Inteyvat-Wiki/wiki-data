@@ -32,6 +32,7 @@ for (const language of ['zh_hans', 'en']) {
         assert(scene.overlays.some(overlay => overlay.kind === 'base' && overlay.evidence === 'native'), `${entry.id}: scene has no native base map`);
         assert(Array.isArray(scene.maskGroups), `${entry.id}: missing explicit mask groups`);
         assert.equal(scene.label, entry.label, `${entry.id}: stale scene title`);
+        assert.deepEqual(entry.placeIds, scene.markers.filter(marker => marker.kind !== 'label').map(marker => marker.id), `${entry.id}: stale place index`);
         if (scene.markers.some(marker => marker.layerId)) assert(scene.layerMarkerIcons, `${entry.id}: missing layer marker badges`);
         if (scene.layerMarkerIcons) { image(scene.layerMarkerIcons.normal); image(scene.layerMarkerIcons.active); }
         for (const key of ['overlays', 'markers', 'regions', 'layers'] as const) { assert.equal(scene[key].length, entry.counts[key], `${entry.id}: stale index count`); counts[key] += scene[key].length; }
