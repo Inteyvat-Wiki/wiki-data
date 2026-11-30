@@ -8,6 +8,10 @@ import type { TaskType } from '@inteyvat-wiki/wiki-contracts/task';
 // Generator inputs only. Each JS catalogue declares its own type so both its
 // maintained contents and its consumers are checked, without wildcard modules.
 export type NameList = string[];
+export type CharacterIllustrationDirectory = Record<string, Array<
+    | `https://www.miyoushe.com/ys/article/${number}`
+    | `https://www.hoyolab.com/article/${number}`
+>>;
 export type NamedDirectory<T extends string | number> = Record<string, T | Record<string, T>>;
 export type MaterialDirectory = Record<string, Array<string | string[]>>;
 export type GeographyDirectory = Record<GeographyType, string[]>;
@@ -18,7 +22,6 @@ export type TaskDirectory = Record<TaskType, Record<string, TaskSource>>;
 export type QuestItemDirectory = NamedDirectory<`QuestItem ${number}`>;
 export type ReadableDirectory = Record<string, `Document ${number}`>;
 export type NpcDirectory = Record<string, `NPC ${number}`>;
-export type WeaponRefineMaterialDirectory = Record<string, string>;
 export type OutfitDirectory = Record<OutfitType, NamedDirectory<number>>;
 
 export interface ArchiveDirectoryTypes {

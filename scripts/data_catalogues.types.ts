@@ -19,6 +19,7 @@ type Catalogues = {
     books: typeof import('~/data/books').default;
     chapters: typeof chapters;
     characters: typeof characters;
+    character_illustrations: typeof import('~/data/character_illustrations').default;
     geographies: typeof import('~/data/geographies').default;
     living_beings: typeof import('~/data/living_beings').default;
     maps: typeof maps;
@@ -35,7 +36,6 @@ type Catalogues = {
     tasks: typeof tasks;
     tcg: typeof tcg;
     weapons: typeof import('~/data/weapons').default;
-    weapon_refine_materials: typeof import('~/data/weapon_refine_materials').default;
 };
 type EveryCatalogueIsTyped = Assert<{
     [K in keyof Catalogues]: IsTyped<Catalogues[K]>;
