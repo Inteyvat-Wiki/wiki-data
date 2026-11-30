@@ -8,6 +8,10 @@
 
 代码依赖均使用 `@inteyvat-wiki` 下的明确 npm 版本，不要求仓库相邻。尚未正式发布这些版本时，使用 `npm run packages:local -- --help` 所述的本地打包/安装流程；它使用真实 npm 包，不链接源码目录，也不发布到远端。发布后消费方只需正常 `npm ci`。共享包不包含游戏数据、资源文件或 AnimeStudio。
 
+日常工作目录刷新已安装的内部包：`npm run packages:local -- install --consumer <目录> --archives <包目录> --incremental`。先用 `lock` 对齐归档和消费方锁文件。增量模式直接比对归档与磁盘文件的相对路径、SHA-512，不以版本号或隐藏锁的 integrity 判断成功；只替换锁中对应内部包的正文，保留其嵌套 `node_modules` 和其他依赖。替换失败会回滚；若回滚受文件锁阻止，错误会给出备份目录。执行前请关闭开发服务，不要同时运行其他安装程序，完成后重启以加载新代码。
+
+增量模式不安装缺失依赖，也不调整依赖树或重建 bin 链接。首次安装、依赖树或 bin 声明变更时，请去掉 `--incremental` 使用干净的 `npm ci`；部署验收仍使用 `verify`。
+
 ```sh
 npm run pipeline -- init
 # 编辑生成的 wiki-data.config.json，指定源仓库和外部资源位置
@@ -21,6 +25,14 @@ npm run pipeline -- export characters
 `wiki-data.config.json` 已忽略提交。支持 `--config FILE` 或 `WIKI_DATA_CONFIG`；文件里的相对路径按配置文件所在目录解析。已有图片可以通过 `resources.imageRoots` 原地引用，首次迁移可指定 `./src/images`，不需要搬文件。完整字段、地图/Lua 工作流及缓存更新规则见 [快照数据说明](docs/data-provider.md)。
 
 Wiki 可用 `WIKI_DATA_ROOT` 读取同一个导出目录进行本地联调；远端数据分发使用下面的专用上传入口，不与 npm 安装或普通导出混在一起。
+
+完整更新请用 `npm run pipeline -- export all`：先在目标旁边的 `.inteyvat-export-stage-*` 目录生成，目录/双语内容和地图校验通过后才替换目标。生成或校验失败保留原目录及失败现场；成功时返回 `previousOutput`，指向保留的上一份导出，不自动删除。Windows 的两次目录重命名不是崩溃原子操作：若进程恰在切换中被终止，可将 `.inteyvat-export-previous-*` 恢复到原目标。确认没有导出进程后才能移除对应 `.inteyvat-export-*.lock`。局部 `export tasks` 等仍仅原地更新选中分类，直接运行 `index.ts` 也不经过这个保护流程；上传前仍须校验完整数据。
+
+## 更新手动导出目录
+
+`src/data/version.js` 手动维护目录基线版本，初始为 `7.1`。运行 `npm run catalogues:update` 预览晚于该版本的新条目；确认后追加 `-- --apply` 写入。也可用 `--category weapons` 仅处理一个类别。工具保留已有顺序、分组、注释及被注释的条目，不自动提升版本号，也不执行正式导出或上传。
+
+类别规则、待确认项和完整参数见 [目录更新工具](docs/catalogue-updates.md)。
 
 ## 上传到 Wiki
 

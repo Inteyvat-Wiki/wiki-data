@@ -1,7 +1,6 @@
 import fs from 'fs';
 import { cp } from 'fs/promises';
 
-import { Lang } from "~/utils/i18n";
 import { ConvertRaw } from "~/utils/convert_raw";
 import { gen_character } from "~/character";
 import { gen_weapon } from "~/weapon";
@@ -28,11 +27,15 @@ import { initialize_genshin } from '~/utils/genshin';
 import { set_output_root, get_output_root } from '~/utils/output';
 import { pipeline_config } from '~/utils/config';
 import { write_image_requests } from '~/utils/images';
+import { prepare_map_export } from '~/utils/map_preflight';
 
-const languages: Lang[] = ['zh_hans', 'en'];
+const languages = ['zh_hans', 'en'] as const;
 
 async function main() {
+    console.error('Initializing the pinned source data...');
     await initialize_genshin();
+    console.error('Checking bilingual map records and maintained selections...');
+    const maps = prepare_map_export();
     const output = path.resolve(process.argv[2] || get_output_root());
     set_output_root(output);
     fs.mkdirSync(path.join(output, 'common'), { recursive: true });
@@ -40,6 +43,7 @@ async function main() {
     gen_map_task_dependencies(output);
 
     for (const lang of languages) {
+        console.error(`Exporting Wiki categories: ${lang}`);
         const directory = (category: string) => path.join(output, lang, category);
         gen_character(lang, directory('character'));
         gen_outfit(lang, directory('outfit'));
@@ -50,7 +54,7 @@ async function main() {
         gen_geography(lang, directory('geography'));
         gen_book(lang, directory('book'));
         gen_readable(lang, directory('readable'));
-        gen_map(lang, directory('map'));
+        gen_map(lang, directory('map'), maps.get(lang));
         gen_chapter_group(lang, directory('chapter_group'));
         gen_task(lang, directory('task'));
         gen_npc(lang, directory('npc'));
@@ -63,6 +67,7 @@ async function main() {
 
     fs.writeFileSync(path.join(output, 'common/menu.json'), JSON.stringify(get_menu(), null, 4), 'utf-8');
 
+    console.error('Copying project assets and writing image requests...');
     await cp(pipeline_config.output.assets, output, { recursive: true, force: true });
     write_image_requests();
 

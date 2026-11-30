@@ -178,6 +178,40 @@ test('completed POST disables network idle timeout but retains the absolute dead
     assert(!deadlines.some(([method, ms]) => method === 'GET' && ms === 0));
 });
 
+test('upload owns a fresh connection instead of inheriting the status socket idle deadline', async t => {
+    const f = fixture(t), plan = await buildManifest(f.root), sockets = [];
+    const idleAgent = new http.Agent({keepAlive: true, timeout: 25});
+    t.after(() => idleAgent.destroy());
+    const original = http.request;
+    t.mock.method(http, 'request', function (url, options, callback) {
+        return original.call(this, url, {...options, agent: options.agent ?? idleAgent}, callback);
+    });
+    const readDirectory = fs.readdirSync;
+    let delayed = false;
+    t.mock.method(fs, 'readdirSync', function (...args) {
+        if (!delayed) {
+            delayed = true;
+            // Full exports can spend seconds on their synchronous inventory check.
+            // Simulate this without a large fixture or a long-running regression.
+            const until = performance.now() + 100;
+            while (performance.now() < until) { /* synchronous preflight */ }
+        }
+        return readDirectory.apply(this, args);
+    });
+    const url = await server(t, (req, res) => {
+        sockets.push(req.socket);
+        if (req.method === 'GET') response(res, {schema: 1, releaseId: null, limits: contract.DEFAULT_UPLOAD_LIMITS});
+        else {
+            req.resume();
+            req.on('end', () => response(res, {schema: 1, releaseId: plan.releaseId,
+                fileCount: plan.manifest.files.length, totalBytes: plan.manifest.totalBytes}));
+        }
+    });
+    await uploadPlan(plan, {url, timeoutMs: 3000}, {WIKI_UPLOAD_TOKEN: token});
+    assert.equal(sockets.length, 2);
+    assert.notEqual(sockets[0], sockets[1], 'A long upload must not inherit a pooled connection deadline');
+});
+
 test('HTTP rejection/redirect is not followed, and response errors never echo secrets', async t => {
     const f = fixture(t), plan = await buildManifest(f.root);
     for (const status of [401, 302, 409]) {

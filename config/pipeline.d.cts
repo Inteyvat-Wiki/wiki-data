@@ -1,7 +1,7 @@
 export type ResourceCacheKey = 'miliastra' | 'profileFrames' | 'maps' | 'mapIcons' | 'worldAreas' | 'mapAreaConfigs' | 'mapBase' | 'mapFog' | 'mapEffects' | 'mapLimitOutlines' | 'levelTags';
 export interface PipelineConfig {
     configFile?: string;
-    source: {root?: string; historyRefs: string[]; historySeedCache?: string; versions: boolean; versionOverrides: Record<string, string>};
+    source: {root?: string; historyRefs: string[]; versions: boolean; versionOverrides: Record<string, string>};
     resources: {studio?: string; assetMap?: string; root?: string; dotnet?: string; game: string; luaRoot: string;
         imageRoots: string[]; caches: Partial<Record<ResourceCacheKey, string>>};
     cache: {root: string; exports: string; indexes: string; resources: string};

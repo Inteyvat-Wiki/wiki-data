@@ -12,7 +12,7 @@ let ready: Promise<SourceInfo> | undefined;
 let info: SourceInfo | undefined;
 let selected_folders: string[] | undefined;
 
-export function initialize_genshin(options: { folders?: string[] } = {}): Promise<SourceInfo> {
+export function initialize_genshin(options: { folders?: string[]; snapshotOnly?: boolean } = {}): Promise<SourceInfo> {
     const folders = options.folders || wiki_source_folders;
     if (!folders.length || folders.some(folder => !wiki_source_folders.includes(folder))) return Promise.reject(new Error('Invalid Wiki source folders'));
     if (selected_folders && folders.some(folder => !selected_folders!.includes(folder))) return Promise.reject(new Error('Wiki client is already pinned to a smaller selection'));
@@ -29,10 +29,10 @@ export function initialize_genshin(options: { folders?: string[] } = {}): Promis
         const indexCacheRoot = config.cache.indexes;
         // Normal runs validate input identity and reuse/rebuild upstream caches as needed.
         // Explicit snapshots (or PREPARE=0) are read-only, reproducible migration inputs.
-        const snapshot = prepare
+        const snapshot = prepare && !options.snapshotOnly
             ? await genshindb.prepare({ sourceRoot: config.source.root, cacheRoot, indexCacheRoot,
                 folders, languages: ['CHS', 'EN'],
-                historyRefs: config.source.historyRefs, historySeedCache: config.source.historySeedCache,
+                historyRefs: config.source.historyRefs,
                 versions: config.source.versions, versionOverrides: config.source.versionOverrides,
                 luaRoot: config.resources.luaRoot, resourceCaches: config.resources.caches,
                 log: message => console.error(message) })

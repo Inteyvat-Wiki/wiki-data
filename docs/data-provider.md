@@ -35,7 +35,7 @@
 }
 ```
 
-`source.root` 必须是已提交的游戏数据 Git 仓库。历史版本需要完整的相应历史引用，不用下载日期推断版本。`source.historySeedCache` 可指定已核验历史统计种子；`versionOverrides` 仍由上游按完整提交 SHA 校验。`resources.root` 可选，用于检查图片/Lua 清单的块文件是否位于指定资源目录；移动资源后应重新制作 AnimeStudio `.map`，不猜测旧绝对路径的新位置。`resources.dotnet` 可指定 .NET 主程序，不要求安装 PowerShell。
+`source.root` 必须是已提交的游戏数据 Git 仓库。条目的出现和更新版本由上游回溯指定历史引用；`versionOverrides` 仍由上游按完整提交 SHA 校验。`resources.root` 可选，用于检查图片/Lua 清单的块文件是否位于指定资源目录；移动资源后应重新制作 AnimeStudio `.map`，不猜测旧绝对路径的新位置。`resources.dotnet` 可指定 .NET 主程序，不要求安装 PowerShell。
 
 默认缓存位于系统用户缓存目录的 `Inteyvat-Wiki` 下：`genshin-data` 存上游快照，`genshin-db` 存查询索引，`resources` 存资源提取工作。可以分别配置 `cache.exports`、`cache.indexes`、`cache.resources`。不写入 `node_modules`，不把输出放进原始输入目录。旧缓存、Lua 和图片可以直接配置绝对路径复用；不会自动搬迁或删除旧文件。默认图片查找包含新资源缓存的 `images` 子目录，`imageRoots` 添加已有图片目录，同名仍选较大图。
 
@@ -49,7 +49,6 @@
 | `WIKI_DATA_CACHE` | 完整记录缓存，也接受 `GENSHIN_DATA_CACHE` |
 | `WIKI_DATA_INDEX_CACHE` | 查询索引缓存，也接受 `GENSHIN_DB_CACHE` |
 | `GENSHIN_HISTORY_REFS` | 覆盖 `source.historyRefs`，按先后顺序、逗号分隔 |
-| `GENSHIN_HISTORY_SEED` | 经上游校验后复用的历史统计缓存目录 |
 | `GENSHIN_LUA_PATH` | 上游字幕所需 Lua 输入目录 |
 | `WIKI_DATA_OUTPUT` | 默认导出目录；完整导出也接受第一个命令行参数 |
 | `WIKI_DATA_SNAPSHOT` | 固定已有快照 ID，不自动更新 |
@@ -70,9 +69,13 @@
 
 `npm run pipeline -- images` 预览图片需求，不启动 AnimeStudio；加 `--apply` 才读取资源索引并提取精确同名的所有首选候选。图片保留来源报告，提取目录直接成为通用图片读取入口，不再需要导入到 `src/images`。完成后再次导出相应栏目，生成有效图片链接。缺失名称会列出并返回状态 2；不会冒充完整提取。
 
-`npm run pipeline -- lua --plan FILE` 预览已有精确 Lua 提取清单；加 `--apply` 才提取到 `cache.resources/lua`，不会改动显式配置的已有 `luaRoot` 输入目录。清单包含资源工具的 `entries`（精确 Source、Offset、字符串 PathID 等），提取器校验 Lua 字节签名。此命令不声称能从全部资源中自动发现所有任务 Lua；完整覆盖仍需经过上游核验，已有可靠 Lua 输入可直接引用。默认 `luaRoot` 指向该缓存根目录；若配置了旧输入，应在验证新提取覆盖率后再明确切换。
+`npm run pipeline -- lua --plan FILE` 预览已有精确 Lua 提取清单；加 `--apply` 才提取到新的 `cache.resources/lua/lua-*/extracted`。历史与失败批次保留，不删除、不合并，也不改写显式配置的 `resources.luaRoot` / `GENSHIN_LUA_PATH`。若活动输入是整个提取历史目录或其祖先，命令会在提取前拒绝，避免把新批次写进当前输入树。
 
-`npm run pipeline -- resources --kind KIND --plan FILE --apply` 通过 `genshin-db.resources` 调用 GenshinData-scripts 的公开资源准备接口，不直接导入其私有源码文件。省略 `--apply` 只预览。计划中省略 `output`，程序分配新工作目录；计划的文件路径按计划文件位置解析，Prefab 路径仍是 Unity 资源标识。
+Lua 报告中的 `complete` 只证明计划指定的条目已提取，不证明当前版本全部任务 Lua 的覆盖率。命令检查报告状态、输出位置和计划条目数量，不完整或不一致则报错；即使通过，也返回 `activated:false`、`coverage:"unverified"`，不自动登记或切换活动输入。覆盖率核验完成后，请显式把 `resources.luaRoot` 设为已核验的单批次输出或已有完整输入目录，无需移动文件。未显式设置时默认读取独立的 `cache.resources/verified-lua`；本工具不创建或填充它，不再递归读取历史批次父目录。新机上应先完成核验并设置输入，缺失输入会由上游准备阶段拒绝；重复提取、局部提取及失败重试都不会替换已选输入。
+
+`npm run pipeline -- resources --kind KIND --plan FILE --apply` 通过 `genshin-db.resources` 调用 GenshinData-scripts 的公开资源准备接口，不直接导入其私有源码文件。省略 `--apply` 只预览。计划中省略 `output`，程序分配新工作目录；支持的文件路径按计划文件位置解析，包括地图 `referenceIndexReport` 和 `blockRoots[]`，`sources[]` 同样按计划目录解析，`prefabPaths[]` 仍是 Unity 资源标识，不转换成磁盘路径。
+
+计划可重复声明相同来源，但 `sourceRoot`、`source`、`data` 中任何一个都不得与配置的 `source.root` 冲突，`map` 不得覆盖配置的 `resources.assetMap` 为另一个原始索引。`mapAtlas.assetMap` 指原始 `.map`；`worldAreas` / `mapAreaConfigs` 的 `assetMap` 及 `mapFile` 指导出的 JSON 索引，其绝对 `map` 来源也必须匹配配置。冲突在预览及执行时都会报错，发生于新工作目录创建和缓存登记之前。要准备另一来源，请使用匹配的配置，而不是把新结果登记到旧来源名下。这是路径来源一致性检查，不是同路径内容未改变的证明；真正的输入内容哈希校验仍由上游执行。
 
 支持的主要顺序：
 
@@ -82,9 +85,13 @@
 4. `miliastra`、`profileFrames` 需要计划的 `index` 和 `mapFile`（已核验资源索引二进制及图片映射 JSON），不是取第一个同名资源。`tcgPortraits`、`graeaeImages` 也可准备精确图片计划。
 5. `levelTags` 需要 `rawReportFile` 指向已核验的原始提取报告；不自动选择未知资源。
 
-成功准备后，适用的缓存路径原子登记到 `cache.resources/prepared.json`；以后导出自动传递对应路径。该文件按源目录及资源索引位置区分，不存游戏语义。显式配置的 `resources.caches` 和环境变量优先于自动登记；如要以后跟随新结果，应移除对应旧覆盖项。支持键：`miliastra`、`profileFrames`、`maps`、`mapIcons`、`worldAreas`、`mapAreaConfigs`、`mapBase`、`mapFog`、`levelTags`。
+精确图片计划生成后，可用 `resources --kind images --plan FILE --apply`，计划的 `cacheFile` 指向该图片计划缓存。图片直接输出到默认搜索目录下的 `cache.resources/images/images-*/output`；再次导出即可读取，不需要搬入 `src/images` 或另加搜索目录。该结果报告 `imageRoot`，但 `registered:false`：它没有把图片登记成按游戏版本固定的资源绑定。
+
+成功准备后，适用的缓存路径原子登记到 `cache.resources/prepared.json`；以后导出自动传递对应路径。该文件按源目录及资源索引位置区分，不存游戏语义。显式配置的 `resources.caches` 和环境变量优先于自动登记；如要以后跟随新结果，应移除对应旧覆盖项。支持键：`miliastra`、`profileFrames`、`maps`、`mapIcons`、`worldAreas`、`mapAreaConfigs`、`mapBase`、`mapFog`、`mapEffects`、`mapLimitOutlines`、`levelTags`。
 
 源数据、Lua 或资源输入发生变化时，导出快照的身份检查会决定复用或重建；资源提取仍是明确执行的准备步骤，不会在 npm 安装、模块导入或普通查询时运行 AnimeStudio。输入版本不受支持、来源失效或必需缓存缺失时停止，不能用旧缓存静默替代。普通图片目录由维护者选择匹配当前资源版本的输入；更换资源版本时需重新提取并检查缺图。
+
+图片仍有独立的版本绑定限制：默认 `images` 父目录递归包含历史提取批次，ImageStore 只检查 PNG 文件头并按尺寸、字节数等择优，不读取提取来源报告来确定当前资源版本。若同名新图比旧图小，仍可能选中旧图；本次“可发现精确提取结果”的修复不解决这个问题。更新资源版本时应使用新的 `cache.resources`、排除旧的显式 `imageRoots`，并重新准备所需资源；长期的图片活动版本/provenance 绑定需要另行实现。仅在同一路径替换 source 或 assetMap，也不会改变 `prepared.json` 的路径范围，不能据此宣称版本校验完成。
 
 本地 Wiki 设置 `WIKI_DATA_ROOT` 为相同 `output.data` 后直接读取生成 JSON 和图片，无需把文件再复制到另一仓库。生产站点使用独立的数据目录，并通过以下上传流程发布。
 
@@ -166,7 +173,7 @@
 
 普通内容统一使用公共包 `registry`：由栏目选择 `ExportDocument<C>`、`ContentPage<C>`、`DisplayResponse<C>`。三类档案生成函数保留具体类别，ConvertRaw 的手动映射保留字面量并对照封闭公共枚举；未知源键仍报错。页面构造按实际覆盖与缺省规则计算返回类型，不再用 `T & PageDataTrait` 假装所有输入字段原样保留。genshin-db 的目录查询接受真实 QueryFunction，语言显式映射为其 Language 枚举。
 
-Wiki 的通用读取和前端查询也以栏目为参数，不能自行指定无关返回类型。JSON 读入先为 unknown，服务端在一个明确的可信导出边界检查容器、基础页面和已收紧的类别/加载情境字段；这不是整篇文档的完整运行时校验。历史交互解析中的 any、嵌套源对象的完整字段白名单以及全量文档深层校验，仍是后续独立工作，不用断言或放宽类型掩盖。
+Wiki 的通用读取和前端查询也以栏目为参数，不能自行指定无关返回类型。JSON 读入先为 unknown；角色、武器、书籍、材料、生物、任务道具和装扮通过公共 `DEEP_CONTENT_GUARDS` 同时接入导出检查和服务端读入/上传，地图维持独立的完整结构校验。其余栏目仍主要检查容器、基础页面、类别及部分已收紧字段，不能称为全量深层文档校验。历史交互解析中的 any、其余嵌套源对象的完整字段白名单仍待继续收紧，不用断言或放宽类型掩盖。
 
 2026-11-01 验证：公共包运行测试 13 项及 Node16/Bundler 类型反例通过；生成器无数据依赖的边界测试 10 项和源码 strict 检查通过。`check:category-export` 已扩展为中英四类的全部正文和列表对照：28,256 份文档、8 份列表与正式数据相同，同时核对公共索引和资源清单。全部生成只写临时目录。本轮复用了已有非地图快照，并显式选择其已包含的栏目，不更新正在另行开发的地图缓存。独立安装报告为 `tmp/package-integration-7P1hn0/report.json`。
 

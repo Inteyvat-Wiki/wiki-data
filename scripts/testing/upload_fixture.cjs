@@ -12,7 +12,6 @@ function writeUploadFixture(root) {
         fs.writeFileSync(name, JSON.stringify(value));
     };
     write('common/menu.json', {character: {icon: '/images/test.png'}, weapon: {icon: '/images/test.png'}, artifact: {icon: '/images/test.png'}});
-    write('common/maps.json', {});
     write('common/map/task_dependencies.json', {schema: 1, sameTaskOrder: 'ascending', edges: []});
     for (const category of CONTENT_CATEGORIES) {
         write(`common/${category}/ids.json`, []);

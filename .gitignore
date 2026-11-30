@@ -1,4 +1,5 @@
 /data
+/.inteyvat-export-*/
 /src/images
 /src/lua/**
 /src/map-data

@@ -29,12 +29,12 @@ test('explicit config wins over environment selection, environment settings over
     assert.equal(config.source.root, path.join(f.root, 'override')); assert.equal(config.query.prepare, false);
     assert.throws(() => loadConfig({file: path.join(f.root, 'missing.json'), env: {}}), /not found/);
 });
-test('child exports preserve environment-relative resource and history paths when cwd changes', t => {
+test('child exports preserve resource paths and history settings when cwd changes', t => {
     const f = fixture(t);
-    const config = loadConfig({file: f.file, cwd: f.root, env: {MAP_BASE_RESOURCE_CACHE: './base.json', GENSHIN_HISTORY_SEED: './seed', WIKI_CACHE_ROOT: './cache'}});
+    const config = loadConfig({file: f.file, cwd: f.root, env: {MAP_BASE_RESOURCE_CACHE: './base.json', GENSHIN_HISTORY_REFS: 'refs/heads/master,HEAD', WIKI_CACHE_ROOT: './cache'}});
     const reopened = loadConfig({cwd: path.dirname(f.root), env: configEnvironment(config)});
     assert.deepEqual(reopened.resources.caches, config.resources.caches);
-    assert.equal(reopened.source.historySeedCache, config.source.historySeedCache);
+    assert.deepEqual(reopened.source.historyRefs, config.source.historyRefs);
     assert.equal(reopened.cache.root, config.cache.root);
 });
 test('configuration rejects unknown fields and invalid types instead of silently ignoring them', t => {
@@ -88,10 +88,175 @@ test('Lua extraction does not write into an explicitly configured verified input
     const file = path.join(f.root, 'plan.json'); fs.writeFileSync(file, JSON.stringify({entries: [{Name: 'Verified'}]}));
     let output;
     const result = lua(f.config(), {plan: file, apply: true}, {extractLuaResources(options) {
-        output = options.output; return {output, status: 'complete', resources: []};
+        output = options.output; return {output, status: 'complete', resources: [{}]};
     }});
     assert(output.startsWith(path.join(f.root, 'cache/resources/lua') + path.sep));
     assert.equal(result.exportInput, path.join(f.root, 'verified')); assert(!fs.existsSync(result.exportInput));
+    assert.equal(result.activated, false); assert.equal(result.coverage, 'unverified');
+});
+
+function luaFixture(t, luaRoot) {
+    const f = fixture(t, {version: 1, cache: {root: './cache'}, resources: {studio: './studio', ...(luaRoot ? {luaRoot} : {})}});
+    const plan = path.join(f.root, 'lua-plan.json');
+    fs.writeFileSync(plan, JSON.stringify({entries: [{Name: 'QuestConfig', Source: '/synthetic/block', Offset: 0, PathID: '1'}]}));
+    const api = {extractLuaResources(options) {
+        fs.mkdirSync(options.output);
+        // A synthetic candidate, never parsed or passed to an actual extractor.
+        fs.writeFileSync(path.join(options.output, 'QuestConfig.luac'), 'synthetic candidate');
+        return {output: options.output, status: 'complete', resources: [{Name: 'QuestConfig'}]};
+    }};
+    return {...f, plan, api};
+}
+
+test('repeated Lua extraction keeps separate candidates and never makes the history root an input', t => {
+    const f = luaFixture(t), before = fs.readFileSync(f.file, 'utf8');
+    const a = lua(f.config(), {plan: f.plan, apply: true}, f.api);
+    const b = lua(f.config(), {plan: f.plan, apply: true}, f.api);
+    assert.notEqual(a.output, b.output);
+    for (const result of [a, b]) {
+        assert(fs.existsSync(path.join(result.output, 'QuestConfig.luac')));
+        assert.equal(result.exportInput, path.join(f.root, 'cache/resources/verified-lua'));
+        assert.equal(result.activated, false); assert.equal(result.coverage, 'unverified');
+        assert(path.relative(result.exportInput, result.output).startsWith('..' + path.sep));
+    }
+    assert(!fs.existsSync(f.config().resources.luaRoot), 'No implicit activation or copying');
+    assert(!fs.existsSync(path.join(f.root, 'cache/resources/prepared.json')));
+    assert.equal(fs.readFileSync(f.file, 'utf8'), before);
+    const reopened = loadConfig({cwd: path.dirname(f.root), env: configEnvironment(f.config())});
+    assert.equal(reopened.resources.luaRoot, f.config().resources.luaRoot);
+});
+
+test('complete, partial and failed Lua attempts preserve the explicitly selected old batch and bindings', t => {
+    const f = luaFixture(t, './cache/resources/lua/lua-previous/extracted');
+    const selected = f.config().resources.luaRoot;
+    fs.mkdirSync(selected, {recursive: true});
+    fs.writeFileSync(path.join(selected, 'QuestConfig.luac'), 'previous verified input');
+    const bindings = path.join(f.root, 'cache/resources/prepared.json');
+    fs.writeFileSync(bindings, JSON.stringify({schema: 1, caches: {}}));
+    const configBytes = fs.readFileSync(f.file, 'utf8'), bindingBytes = fs.readFileSync(bindings, 'utf8');
+    const successful = lua(f.config(), {plan: f.plan, apply: true}, f.api);
+    assert.equal(successful.exportInput, selected);
+    const attempts = [
+        report => { throw new Error('extractor failed'); },
+        report => ({...report, status: 'failed'}),
+        report => ({...report, resources: []}),
+        report => ({...report, output: selected}),
+    ];
+    const failedOutputs = [];
+    for (const alter of attempts) {
+        assert.throws(() => lua(f.config(), {plan: f.plan, apply: true}, {extractLuaResources(options) {
+            const report = f.api.extractLuaResources(options); failedOutputs.push(options.output); return alter(report);
+        }}), /extractor failed|Incomplete or inconsistent/);
+        assert.equal(f.config().resources.luaRoot, selected);
+        assert.equal(fs.readFileSync(f.file, 'utf8'), configBytes);
+        assert.equal(fs.readFileSync(bindings, 'utf8'), bindingBytes);
+        assert.equal(fs.readFileSync(path.join(selected, 'QuestConfig.luac'), 'utf8'), 'previous verified input');
+    }
+    for (const output of [successful.output, ...failedOutputs]) assert(fs.existsSync(path.join(output, 'QuestConfig.luac')), 'History and failed candidates are retained');
+    const overridden = loadConfig({file: f.file, env: {GENSHIN_LUA_PATH: './another-verified-input'}, cwd: f.root});
+    assert.equal(overridden.resources.luaRoot, path.join(f.root, 'another-verified-input'));
+});
+
+test('Lua extraction refuses to add a batch inside an explicitly selected history ancestor', t => {
+    for (const selected of ['./cache/resources/lua', './cache/resources']) {
+        const f = luaFixture(t, selected);
+        assert.throws(() => lua(f.config(), {plan: f.plan, apply: true}, {extractLuaResources() {assert.fail('must not extract');}}), /overlaps the active luaRoot/);
+        assert(!fs.existsSync(path.join(f.root, 'cache')));
+    }
+});
+
+test('map reference report and block roots are plan-relative while prefab identifiers remain unchanged', t => {
+    const f = fixture(t, {version: 1, source: {root: './raw'}, cache: {root: './cache'}, resources: {assetMap: './game.map'}});
+    const plans = path.join(f.root, 'plans'); fs.mkdirSync(plans);
+    const plan = path.join(plans, 'atlas.json');
+    fs.writeFileSync(plan, JSON.stringify({referenceIndexReport: './reports/index.json', blockRoots: ['../blocks', './more-blocks'],
+        sources: ['../blocks/one.blk'], prefabPaths: ['ART/UI/MapPrefab']}));
+    const api = {supportedKinds: ['mapAtlas'], prepare(kind, options) {
+        assert.equal(options.referenceIndexReport, path.join(plans, 'reports/index.json'));
+        assert.deepEqual(options.blockRoots, [path.join(f.root, 'blocks'), path.join(plans, 'more-blocks')]);
+        assert.deepEqual(options.sources, [path.join(f.root, 'blocks/one.blk')]);
+        assert.deepEqual(options.prefabPaths, ['ART/UI/MapPrefab']);
+        fs.mkdirSync(options.output);
+        const cachePath = path.join(options.output, 'cache.json'); fs.writeFileSync(cachePath, '{}');
+        return {cachePath};
+    }};
+    const preview = resources(f.config(), {kind: 'mapAtlas', plan}, api);
+    assert.equal(preview.options.referenceIndexReport, path.join(plans, 'reports/index.json'));
+    assert.deepEqual(preview.options.blockRoots, [path.join(f.root, 'blocks'), path.join(plans, 'more-blocks')]);
+    assert(!fs.existsSync(path.join(f.root, 'cache')));
+    assert.equal(resources(f.config(), {kind: 'mapAtlas', plan, apply: true}, api).registered, true);
+    for (const invalid of [{referenceIndexReport: 1}, {blockRoots: 'blocks'}, {blockRoots: [1]}, {blockRoots: ['']}, {blockRoots: ['\0']}]) {
+        fs.writeFileSync(plan, JSON.stringify(invalid));
+        assert.throws(() => resources(f.config(), {kind: 'mapAtlas', plan}, api), /Invalid plan/);
+    }
+});
+
+test('exact resource-image extraction feeds the default ImageStore without moving files', t => {
+    const f = fixture(t, {version: 1, cache: {root: './cache'}, resources: {studio: './studio'}});
+    const plan = path.join(f.root, 'images.json'); fs.writeFileSync(plan, JSON.stringify({cacheFile: './image-plan.json'}));
+    let extracted;
+    const result = resources(f.config(), {kind: 'images', plan, apply: true}, {supportedKinds: ['images'], prepare(kind, options) {
+        extracted = options.output; fs.mkdirSync(extracted);
+        const {PNG} = require('pngjs');
+        fs.writeFileSync(path.join(extracted, 'UI_Synthetic.png'), PNG.sync.write(new PNG({width: 1, height: 1})));
+        const cachePath = path.join(extracted, 'extraction-report.json'); fs.writeFileSync(cachePath, '{}');
+        return {cachePath, result: {status: 'complete'}};
+    }});
+    assert.equal(result.imageRoot, path.join(f.root, 'cache/resources/images'));
+    assert(extracted.startsWith(result.imageRoot + path.sep));
+    assert(f.config().resources.imageRoots.includes(result.imageRoot));
+    assert.equal(result.registered, false, 'Image visibility is not a version/provenance binding');
+    const script = `const assert = require('node:assert/strict');
+        const {ImageStore} = require('./src/utils/images.ts');
+        const store = new ImageStore(${JSON.stringify(f.config().resources.imageRoots)}, ${JSON.stringify(path.join(f.root, 'output'))});
+        assert.equal(store.fromName('UI_Synthetic', 'test/icon'), '/images/test/icon.png');`;
+    require('node:child_process').execFileSync(process.execPath, ['--import', 'tsx', '-e', script], {
+        cwd: path.resolve(__dirname, '..'), encoding: 'utf8', env: {...process.env, WIKI_DATA_CONFIG: f.file}, windowsHide: true,
+    });
+    assert(fs.existsSync(path.join(f.root, 'output/images/test/icon.png')));
+    assert(fs.existsSync(path.join(extracted, 'UI_Synthetic.png')), 'The source image stays in its extraction batch');
+});
+
+test('conflicting source aliases and original asset-map overrides fail before work or registration', t => {
+    const f = fixture(t, {version: 1, source: {root: './raw'}, cache: {root: './cache'}, resources: {assetMap: './game.map'}});
+    const plan = path.join(f.root, 'plan.json'); fs.writeFileSync(plan, JSON.stringify({rawReportFile: './report.json'}));
+    let calls = 0;
+    const api = {supportedKinds: ['levelTags', 'mapAtlas'], prepare(kind, options) {
+        calls++; fs.writeFileSync(options.output, '{}'); return {cachePath: options.output};
+    }};
+    resources(f.config(), {kind: 'levelTags', plan, apply: true}, api);
+    const binding = path.join(f.root, 'cache/resources/prepared.json'), before = fs.readFileSync(binding, 'utf8');
+    const inventory = fs.readdirSync(path.join(f.root, 'cache/resources')).sort();
+    for (const value of [{sourceRoot: './other'}, {source: './other'}, {data: './other'},
+        {sourceRoot: './raw', source: './other'}, {map: './other.map'}, {assetMap: './other.map'}]) {
+        fs.writeFileSync(plan, JSON.stringify(value));
+        for (const apply of [false, true]) assert.throws(() => resources(f.config(), {kind: 'mapAtlas', plan, apply}, api), /must match configured/);
+        assert.equal(fs.readFileSync(binding, 'utf8'), before);
+        assert.deepEqual(fs.readdirSync(path.join(f.root, 'cache/resources')).sort(), inventory);
+    }
+    assert.equal(calls, 1);
+    fs.writeFileSync(plan, JSON.stringify({sourceRoot: './raw', source: './raw/.', data: './raw', map: './game.map', assetMap: './game.map'}));
+    const preview = resources(f.config(), {kind: 'mapAtlas', plan}, api);
+    assert.equal(preview.options.sourceRoot, f.config().source.root);
+    assert.equal(preview.options.map, f.config().resources.assetMap);
+    const noIdentity = {...f.config(), source: {}, resources: {...f.config().resources, assetMap: undefined}};
+    assert.throws(() => resources(noIdentity, {kind: 'mapAtlas', plan}, api), /must match configured/);
+});
+
+test('exported asset-map JSON must name the configured original map rather than masquerade as that map', t => {
+    const f = fixture(t, {version: 1, source: {root: './raw'}, cache: {root: './cache'}, resources: {assetMap: './game.map'}});
+    const mapFile = path.join(f.root, 'asset-map.json'), plan = path.join(f.root, 'plan.json');
+    const api = {supportedKinds: ['worldAreas', 'mapAreaConfigs', 'miliastra'], prepare() {assert.fail('preview only');}};
+    for (const [kind, key] of [['worldAreas', 'assetMap'], ['mapAreaConfigs', 'assetMap'], ['miliastra', 'mapFile']]) {
+        fs.writeFileSync(plan, JSON.stringify({[key]: './asset-map.json'}));
+        fs.writeFileSync(mapFile, JSON.stringify({map: f.config().resources.assetMap, entries: []}));
+        assert.equal(resources(f.config(), {kind, plan}, api).options[key], mapFile);
+        fs.writeFileSync(mapFile, JSON.stringify({map: path.join(f.root, 'different.map'), entries: []}));
+        assert.throws(() => resources(f.config(), {kind, plan}, api), /must match configured/);
+        fs.writeFileSync(mapFile, JSON.stringify({map: './game.map', entries: []}));
+        assert.throws(() => resources(f.config(), {kind, plan}, api), /absolute map path/);
+    }
+    assert(!fs.existsSync(path.join(f.root, 'cache')));
 });
 test('configured resource root rejects a stale asset map pointing outside it', t => {
     const f = fixture(t), inside = path.join(f.root, 'blocks'), file = path.join(f.root, 'not-a-block');

@@ -155,7 +155,12 @@ function request(url, {method, token, headers = {}, body, timeoutMs = 1800000}) 
             if (error) reject(error); else resolve(value);
         };
         const req = (url.protocol === 'https:' ? https : http).request(url, {
-            method, rejectUnauthorized: true, headers: {...headers, Authorization: `Bearer ${token}`, Accept: 'application/json'},
+            // Status and publication have very different lifetimes. A full input
+            // inventory can outlive a pooled status connection's keep-alive timer
+            // before the POST sends its first bytes. Own each connection instead
+            // of inheriting that idle deadline or racing the peer's idle close.
+            method, agent: false, rejectUnauthorized: true,
+            headers: {...headers, Authorization: `Bearer ${token}`, Accept: 'application/json'},
         }, res => {
             const chunks = []; let bytes = 0;
             res.on('data', chunk => {

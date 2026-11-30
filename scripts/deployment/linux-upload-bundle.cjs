@@ -4,6 +4,60 @@ const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const {pipeline} = require('node:stream');
+const {createHash} = require('node:crypto');
+
+// Keep this entry standalone: it also runs on a host without wiki-data installed.
+// Validate before reading credentials or making any request, and upload the same
+// opened file rather than resolving the filename again after the preflight.
+function verifyBundle(fd, expected) {
+    const stat = fs.fstatSync(fd);
+    assert(stat.isFile() && Number.isSafeInteger(stat.size), 'Regular bundle file required');
+    let position = 0;
+    function read(length) {
+        assert(length <= stat.size - position, 'Truncated upload bundle');
+        const buffer = Buffer.alloc(length);
+        let offset = 0;
+        while (offset < length) {
+            const count = fs.readSync(fd, buffer, offset, length - offset, position + offset);
+            assert(count > 0, 'Truncated upload bundle');
+            offset += count;
+        }
+        position += length;
+        return buffer;
+    }
+    const magic = Buffer.from('INTEYVAT-WIKI-DATA/1\n');
+    assert(read(magic.length).equals(magic), 'Invalid upload bundle magic');
+    const length = read(4).readUInt32BE();
+    assert(length > 0 && length <= 64 * 1024 ** 2, 'Invalid upload manifest length');
+    const bytes = read(length);
+    const releaseId = createHash('sha256').update(bytes).digest('hex');
+    assert.equal(releaseId, expected, 'Bundle does not match the expected release');
+    const manifest = JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(bytes));
+    assert(manifest.schema === 1 && Array.isArray(manifest.files) && manifest.files.length > 0
+        && manifest.files.length <= 250000 && Number.isSafeInteger(manifest.totalBytes)
+        && manifest.totalBytes > 0 && manifest.totalBytes <= 20 * 1024 ** 3, 'Invalid upload manifest');
+    assert.equal(position + manifest.totalBytes + 32, stat.size, 'Upload bundle length mismatch');
+    let total = 0;
+    for (const file of manifest.files) {
+        assert(Number.isSafeInteger(file.size) && file.size > 0 && file.size <= 256 * 1024 ** 2
+            && typeof file.sha256 === 'string' && /^[a-f0-9]{64}$/.test(file.sha256), 'Invalid upload file metadata');
+        assert(file.size <= manifest.totalBytes - total, 'Upload payload length mismatch');
+        const hash = createHash('sha256');
+        for (let remaining = file.size; remaining > 0;) {
+            const chunk = read(Math.min(remaining, 1024 * 1024));
+            hash.update(chunk);
+            remaining -= chunk.length;
+        }
+        assert.equal(hash.digest('hex'), file.sha256, 'Upload bundle file checksum mismatch');
+        total += file.size;
+    }
+    assert.equal(total, manifest.totalBytes, 'Upload payload length mismatch');
+    assert.equal(read(32).toString('hex'), releaseId, 'Invalid upload bundle trailer');
+    const after = fs.fstatSync(fd);
+    for (const key of ['size', 'mtimeMs', 'ctimeMs', 'ino', 'dev'])
+        assert.equal(after[key], stat[key], 'Upload bundle changed during verification');
+    return {releaseId, size: stat.size, fileCount: manifest.files.length, totalBytes: total};
+}
 
 function publicError(body) {
     // Only known, fixed server messages may be logged. Never echo arbitrary
@@ -29,6 +83,14 @@ async function main(args = process.argv.slice(2)) {
     const [filename, expected] = args;
     assert(/^[a-f0-9]{64}$/.test(expected), 'Expected release SHA-256 is required');
     assert(fs.statSync(filename).isFile() && !fs.lstatSync(filename).isSymbolicLink(), 'Regular bundle file required');
+    const fd = fs.openSync(filename, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+    try {
+        const verified = verifyBundle(fd, expected);
+        await uploadBundle(fd, expected, allowMissingImages, verified);
+    } finally { fs.closeSync(fd); }
+}
+
+async function uploadBundle(fd, expected, allowMissingImages, verified) {
     const config = fs.readFileSync('/etc/inteyvat-wiki/environment', 'utf8');
     const token = /^WIKI_UPLOAD_TOKEN=([a-f0-9]{64})$/m.exec(config)?.[1];
     assert(token, 'Upload token is missing');
@@ -40,7 +102,7 @@ async function main(args = process.argv.slice(2)) {
         const request = http.request(url, {method: 'POST', headers: {
             Authorization: `Bearer ${token}`,
             'content-type': 'application/vnd.inteyvat-wiki.data-bundle',
-            'content-length': fs.statSync(filename).size,
+            'content-length': verified.size,
             'x-wiki-base-release': current.releaseId || 'none',
             ...(allowMissingImages ? {'x-wiki-allow-missing-images': '1'} : {}),
         }}, response => {
@@ -64,10 +126,12 @@ async function main(args = process.argv.slice(2)) {
         const deadline = setTimeout(() => request.destroy(new Error('Upload total timeout')), 35 * 60 * 1000);
         request.on('close', () => clearTimeout(deadline));
         request.on('error', reject);
-        pipeline(fs.createReadStream(filename), request, error => {if (error) reject(error);});
+        pipeline(fs.createReadStream(null, {fd, start: 0, autoClose: false}), request, error => {if (error) reject(error);});
     });
     assert.equal(result.releaseId, expected, 'Server published a different release');
+    assert.equal(result.fileCount, verified.fileCount, 'Server published a different file count');
+    assert.equal(result.totalBytes, verified.totalBytes, 'Server published a different payload size');
     console.log(JSON.stringify(result));
 }
-module.exports = {main, publicError, missingImageCount};
+module.exports = {main, publicError, missingImageCount, verifyBundle};
 if (require.main === module) main().catch(error => {console.error(error.message); process.exitCode = 1;});

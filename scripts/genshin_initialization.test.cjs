@@ -3,6 +3,17 @@ const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
+test('all generators can be imported before the public initialization boundary', () => {
+    const categories = ['character', 'outfit', 'weapon', 'artifact', 'material', 'living_being', 'geography',
+        'book', 'readable', 'map', 'map_task_dependencies', 'chapter_groups', 'task', 'npc', 'quest_item',
+        'serenitea', 'tcg', 'miliastra', 'misc', 'menu'];
+    execFileSync(process.execPath, ['--import', 'tsx', '-e', `
+        const assert = require('node:assert/strict');
+        for (const category of ${JSON.stringify(categories)}) require('./src/' + category + '.ts');
+        assert.equal(require('./src/utils/genshin.ts').genshin_source_info(), undefined);
+    `], {cwd: root, encoding: 'utf8'});
+});
+
 function check(body, environment = {}) {
     const script = `const assert=require('node:assert/strict');
         const entry=require.resolve('@inteyvat-wiki/genshin-db'); require(entry);
@@ -28,6 +39,10 @@ test('normal startup prepares once, rejects early queries and pins a separate cl
 test('explicit pinned snapshots open without extraction', () => check(`
     await moduleApi.initialize_genshin();assert.equal(prepared,0);assert.equal(opened,1);
 `, { WIKI_DATA_SNAPSHOT: 'a'.repeat(64) }));
+test('snapshot-only checks never trigger extraction even when preparation is configured', () => check(`
+    await moduleApi.initialize_genshin({folders:['maps'],snapshotOnly:true});
+    assert.equal(prepared,0);assert.equal(opened,1);
+`, { WIKI_DATA_PREPARE: '1' }));
 test('incomplete snapshots fail without silent legacy fallback', () => check(`
     snapshot.catalog=()=>[];
     await assert.rejects(moduleApi.initialize_genshin(),/Incomplete Wiki snapshot/);

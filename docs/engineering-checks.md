@@ -39,7 +39,7 @@ Put maintainer source paths in an untracked file, for example `tmp/package-sourc
 }
 ```
 
-Windows paths may use `D:/my-checkouts/...`. Relative paths resolve against the JSON file's directory. This maintainer-only file is separate from runtime `wiki-data.config.json`; do not add packaging keys to the runtime config. Precedence is repeated `--source NAME=PATH` options, then `--config FILE` (or `INTEYVAT_PACKAGE_CONFIG`), then installed npm package discovery. Discovery can find source checkouts through an existing installation, but a published dist-only package is not a substitute for a maintainer source checkout. `check:workspace` accepts `--wiki PATH` for Wiki's location.
+Windows paths may use `D:/my-checkouts/...`. Relative paths resolve against the JSON file's directory. This maintainer-only file is separate from runtime `wiki-data.config.json`; do not add packaging keys to the runtime config. Precedence is repeated `--source NAME=PATH` options, then `--config FILE` (or `INTEYVAT_PACKAGE_CONFIG`), then existing source-link discovery. Discovery accepts a link's real source checkout outside `node_modules`, not an installed distribution tarball; missing sources fail with configuration guidance before any maintainer build runs. `check:workspace` accepts `--wiki PATH` for Wiki's location.
 
 From wiki-data, pack the four repositories once:
 
@@ -76,7 +76,7 @@ The coordinated manifests now provide the following scripts; the runner checks f
 | 4 | resource-tools | `npm test`: synthetic resource fixtures |
 | 5 | GenshinData-scripts | `npm run test:unit`: fixture discovery, excluding only live-source `extract/misc/misc.test.js` |
 | 6 | genshin-db | `npm run test:unit`: synthetic `tests/*.test.js` |
-| 7 | wiki-data | `npm run check`: types and synthetic `scripts/*.test.*` |
+| 7 | wiki-data | `npm run check`: types, synthetic `scripts/*.test.*`, and deployment-tool fixtures in `scripts/deployment/*.test.cjs` |
 | 8 | Wiki | `npm run check`: app/server/shared types and focused no-formal-data checks |
 | 9 | wiki-data | `npm run check:packages`: four real tarballs, isolated consumer, synthetic prepare/cache/query integration |
 

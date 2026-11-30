@@ -52,7 +52,7 @@ function loadConfig({file, cwd = process.cwd(), env = process.env} = {}) {
     // Environment paths keep conventional cwd-relative semantics; JSON paths use its directory.
     const setting = (value, variable, label) => env[variable] ? path.resolve(cwd, env[variable]) : resolve(value, label);
     const section = (value, keys, label) => object(value === undefined ? {} : value, keys, label);
-    const source = section(raw.source, ['root', 'historyRefs', 'historySeedCache', 'versions', 'versionOverrides'], 'source');
+    const source = section(raw.source, ['root', 'historyRefs', 'versions', 'versionOverrides'], 'source');
     const resources = section(raw.resources, ['studio', 'assetMap', 'root', 'dotnet', 'game', 'luaRoot', 'imageRoots', 'caches'], 'resources');
     const cache = section(raw.cache, ['root', 'exports', 'indexes', 'resources'], 'cache');
     const output = section(raw.output, ['data', 'assets'], 'output');
@@ -93,14 +93,16 @@ function loadConfig({file, cwd = process.cwd(), env = process.env} = {}) {
             : strings(resources.imageRoots, 'resources.imageRoots').map(item => resolve(item, 'resources.imageRoots'));
     const config = validateOutputs({
         configFile: exists ? configFile : undefined,
-        source: {root: setting(source.root, 'GENSHIN_DATA_SOURCE', 'source.root'), historyRefs, versions, versionOverrides,
-            historySeedCache: setting(source.historySeedCache, 'GENSHIN_HISTORY_SEED', 'source.historySeedCache')},
+        source: {root: setting(source.root, 'GENSHIN_DATA_SOURCE', 'source.root'), historyRefs, versions, versionOverrides},
         resources: {studio: setting(resources.studio, 'ANIMESTUDIO_PATH', 'resources.studio'),
             assetMap: setting(resources.assetMap, 'ANIMESTUDIO_MAP', 'resources.assetMap'),
             root: setting(resources.root, 'GENSHIN_RESOURCE_ROOT', 'resources.root'),
             dotnet: setting(resources.dotnet, 'DOTNET_HOST_PATH', 'resources.dotnet'),
             game: text(resources.game === undefined ? 'GI' : resources.game, 'resources.game'),
-            luaRoot: setting(resources.luaRoot, 'GENSHIN_LUA_PATH', 'resources.luaRoot') || path.join(resourceRoot, 'lua'),
+            // Extraction history lives in resources/lua. Never use that aggregate
+            // directory as an input: even identical repeated quest configs are ambiguous.
+            // No preparer writes this verified-input directory or auto-selects a batch.
+            luaRoot: setting(resources.luaRoot, 'GENSHIN_LUA_PATH', 'resources.luaRoot') || path.join(resourceRoot, 'verified-lua'),
             imageRoots: [...new Set([...imageRoots, path.join(resourceRoot, 'images')])],
             caches: Object.fromEntries(resourceKeys.map((key, index) => [key, setting(caches[key], resourceEnv[index], `resources.caches.${key}`)]).filter(([, value]) => value))},
         cache: {root, resources: resourceRoot,
@@ -132,7 +134,7 @@ function configEnvironment(config) {
         WIKI_DATA_CONFIG: config.configFile || '', WIKI_CACHE_ROOT: config.cache.root,
         WIKI_DATA_OUTPUT: config.output.data, WIKI_DATA_CACHE: config.cache.exports, WIKI_DATA_INDEX_CACHE: config.cache.indexes,
         GENSHIN_DATA_SOURCE: config.source.root || '', GENSHIN_HISTORY_REFS: config.source.historyRefs.join(','),
-        GENSHIN_HISTORY_SEED: config.source.historySeedCache || '', GENSHIN_LUA_PATH: config.resources.luaRoot,
+        GENSHIN_LUA_PATH: config.resources.luaRoot,
         WIKI_IMAGE_ROOTS: config.resources.imageRoots.join(path.delimiter),
         WIKI_DATA_BACKEND: config.query.backend, WIKI_DATA_PREPARE: config.query.prepare ? '1' : '0', WIKI_DATA_SNAPSHOT: config.query.snapshot || '',
         ...Object.fromEntries(resourceKeys.map((key, index) => [resourceEnv[index], config.resources.caches[key] || ''])),

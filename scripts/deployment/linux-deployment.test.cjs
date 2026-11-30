@@ -23,6 +23,30 @@ test('deployment bundle uses the existing framed protocol and refuses overwrites
         assert(bytes.subarray(-32).equals(digest));
         assert.equal(bytes.length, magic.length + 4 + manifestLength + manifest.totalBytes + 32);
         assert.equal(JSON.parse(fs.readFileSync(output + '.json')).releaseId, digest.toString('hex'));
+        const {verifyBundle, main: uploadBundle} = require('./linux-upload-bundle.cjs');
+        const fd = fs.openSync(output, 'r');
+        try {
+            assert.deepEqual(verifyBundle(fd, digest.toString('hex')), {
+                releaseId: digest.toString('hex'), size: bytes.length,
+                fileCount: manifest.files.length, totalBytes: manifest.totalBytes,
+            });
+            assert.throws(() => verifyBundle(fd, '0'.repeat(64)), /does not match/);
+        } finally { fs.closeSync(fd); }
+        // The CLI must reject before even attempting to read the host's token.
+        await assert.rejects(uploadBundle([output, '0'.repeat(64)]), /does not match/);
+        const corruptions = [
+            [Buffer.concat([bytes, Buffer.from([0])]), /length mismatch/],
+            [bytes.subarray(0, -1), /length mismatch/],
+            [Buffer.from(bytes), /checksum mismatch/],
+            [Buffer.from(bytes), /trailer/],
+        ];
+        corruptions[2][0][magic.length + 4 + manifestLength] ^= 1;
+        corruptions[3][0][bytes.length - 1] ^= 1;
+        for (const [index, [changed, error]] of corruptions.entries()) {
+            const file = path.join(root, `invalid-${index}.bundle`);
+            fs.writeFileSync(file, changed);
+            await assert.rejects(uploadBundle([file, digest.toString('hex')]), error);
+        }
         await assert.rejects(bundleExport([fixture.root, output]), /must be new/);
     } finally { fs.rmSync(root, {recursive: true, force: true}); }
 });
