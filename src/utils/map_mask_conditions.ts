@@ -1,7 +1,10 @@
 import type { MapRecord } from '@inteyvat-wiki/genshin-db';
-import type { MapMaskConditions, MapMaskRule, MapOverlay, MapScene } from '@inteyvat-wiki/wiki-contracts/map';
+import type { MapMaskConditions, MapMaskRule, MapOverlay } from '@inteyvat-wiki/wiki-contracts/map';
 import type { TaskCondition, TaskStepReference } from '../types/task';
-import { escape_map_text, map_id } from './map_catalogue';
+import type { MapExport, ExportMapScene as MapScene, MapText } from './map_export_view';
+import { message } from './export_message';
+import { map_condition_text, unique_map_text } from './map_display_text';
+import { map_id } from './map_catalogue';
 import { map_initial_state, map_state_write, map_level_state, map_level_write } from './map_state_replay';
 import { map_mask_controllers } from './map_atlas_layouts';
 
@@ -13,27 +16,30 @@ function original_name(record?: MapRecord): string {
         && record.source.hashes.includes(entry.hash) && entry.text).map(entry => entry.text) || [])];
     return names.length === 1 ? display_text(names[0]!) : '';
 }
-function display_text(value: string): string {
+function display_text(value: string): string;
+function display_text(value: MapText): MapText;
+function display_text(value: MapText): MapText {
+    if (typeof value !== 'string') return value;
     // Explicit internal-text markers are not player-facing names, even in TextMap.
     return /\$HIDDEN|^\s*[（(\[]test[）)\]]/i.test(value) ? '' : value;
 }
 /** Pure conversion of already-associated upstream records. Manual plot descriptions are not inputs. */
-export function add_map_mask_conditions(scene: MapScene, records: MapRecord[], sources: ReadonlyMap<string, MapRecord>, lang: Locale,
+export function add_map_mask_conditions(scene: MapScene, records: MapRecord[], sources: ReadonlyMap<string, MapRecord>, _lang: Locale,
     references: ReadonlyMap<number, TaskStepReference> = new Map()) {
-    const zh = lang === 'zh_hans', byId = new Map(records.map(record => [record.id, record]));
-    const text = (cn: string, en: string) => zh ? cn : en;
+    const byId = new Map(records.map(record => [record.id, record]));
     const integer = (value: unknown, context: string): number => {
         if (typeof value !== 'number' && (typeof value !== 'string' || !/^-?\d+$/.test(value))) throw new Error(`Invalid ${context}`);
         const number = Number(value); if (!Number.isSafeInteger(number)) throw new Error(`Invalid ${context}`); return number;
     };
-    const areaLabel = (area: MapRecord): string => original_name(area) || text(`地图区域 ${integer(area.data.area_id,'mask area id')}（占位名称）`, `Map area ${integer(area.data.area_id,'mask area id')} (placeholder)`);
-    const tagLabel = (tag: MapRecord): string => original_name(tag) || text(`关卡状态 ${integer(tag.data.tag_id,'mask level state id')}（占位名称）`, `Level state ${integer(tag.data.tag_id,'mask level state id')} (placeholder)`);
-    const stepCondition = (id: number, state: 'finished' | 'failed'): TaskCondition => {
+    // Combine only native names or source IDs. Message refs are never list items or parameters.
+    const areaNameOrId = (area: MapRecord) => original_name(area) || integer(area.data.area_id, 'mask area id');
+    const tagNameOrId = (tag: MapRecord) => original_name(tag) || integer(tag.data.tag_id, 'mask level state id');
+    const stepCondition = (id: number, state: 'finished' | 'failed'): MapExport<TaskCondition> => {
         const ref = references.get(id);
         return { id: `map-task-step-${id}`, type: 'step', task: ref?.task || null, step: ref?.step ?? id, state,
-            title: escape_map_text(display_text(ref?.title || '') || text(`任务步骤 ${id}`, `Quest step ${id}`)), subtitle: escape_map_text(display_text(ref?.subtitle || '')) };
+            title: map_condition_text(display_text(ref?.title || '') || message('map.condition.quest_step', { id })), subtitle: map_condition_text(display_text(ref?.subtitle || '')) };
     };
-    const groups = new Map<string, { group: MapMaskConditions; entries: Array<{ overlay: MapOverlay; source?: MapRecord }>; controller?: string }>();
+    const groups = new Map<string, { group: MapExport<MapMaskConditions>; entries: Array<{ overlay: MapExport<MapOverlay>; source?: MapRecord }>; controller?: string }>();
     for (const overlay of scene.overlays) {
         const source = sources.get(overlay.id), controllers = map_mask_controllers(source);
         if (overlay.kind !== 'cover' && !controllers.length) continue;
@@ -41,11 +47,14 @@ export function add_map_mask_conditions(scene: MapScene, records: MapRecord[], s
         const id = controller ? `mask-${controller}` : `mask-${overlay.id}`;
         let entry = groups.get(id);
         if (!entry) {
-            const areaNames = source?.relations.filter(relation => relation.role === 'map_area').map(relation => {
+            const areaNames = [...new Set(source?.relations.filter(relation => relation.role === 'map_area').map(relation => {
                 const area = byId.get(relation.id); if (!area || area.kind !== 'map_area') throw new Error(`Missing mask area ${relation.id}`);
-                return areaLabel(area);
-            }) || [];
-            const label = [...new Set(areaNames)].join(' / ') || original_name(source) || text(`遮罩 ${groups.size + 1}（占位名称）`, `Mask ${groups.size + 1} (placeholder)`);
+                return areaNameOrId(area);
+            }) || [])];
+            const label = !areaNames.length ? original_name(source) || message('map.mask.placeholder', { index: groups.size + 1 })
+                : areaNames.every(name => typeof name === 'string') ? areaNames.join(' / ')
+                : areaNames.length === 1 && typeof areaNames[0] === 'number' ? message('map.mask.area_placeholder', { id: areaNames[0] })
+                : message('map.mask.areas', { areas: areaNames.join(' / ') });
             entry = { group: { id, label, overlayIds: [], previewKey: `preview-${id}`, rules: [], issues: [] }, entries: [], controller };
             groups.set(id,entry);
         }
@@ -53,7 +62,7 @@ export function add_map_mask_conditions(scene: MapScene, records: MapRecord[], s
     }
     for (const {group,entries,controller} of groups.values()) {
         const areaIds = new Set<string>(), tagIds = new Set<string>(), variants = new Map<number,string[]>();
-        const add = (rule: MapMaskRule) => { if (!group.rules.some(existing => existing.id === rule.id)) group.rules.push(rule); };
+        const add = (rule: MapExport<MapMaskRule>) => { if (!group.rules.some(existing => existing.id === rule.id)) group.rules.push(rule); };
         for (const {overlay,source} of entries) {
             if (!source) continue;
             for (const relation of source.relations) {
@@ -84,15 +93,15 @@ export function add_map_mask_conditions(scene: MapScene, records: MapRecord[], s
         const preview = (index: number): Pick<MapMaskRule, 'previewOption'> => completeVariants && variants.has(index) ? {previewOption:`index-${index}`} : {};
         // A selector is a verified child-group association, not proof that its parent is enabled.
         for (const [index,ids] of variants) if (!group.replay) add({ id:`${group.id}-index-${index}`, kind:'selector',
-            label:text('图像组选择', 'Image-group selector'), when:[{id:`${group.id}-index`,type:'number',comparison:'equal',value:index,
-                title:escape_map_text(group.label),subtitle:text('图像组索引', 'Image-group index')}],
-            effect:text(`选择图像组 ${index}（${ids.length} 张图像）`, `Select image group ${index} (${ids.length} images)`), ...preview(index) });
+            label:message('map.mask.image_selector'), when:[{id:`${group.id}-index`,type:'number',comparison:'equal',value:index,
+                title:map_condition_text(group.label),subtitle:message('map.mask.image_index')}],
+            effect:message('map.effect.select_images', { index, count: ids.length }), ...preview(index) });
         for (const areaId of areaIds) {
             const area = byId.get(areaId); if (!area || area.kind !== 'map_area') throw new Error(`Missing mask area ${areaId}`);
             if (area.data.state !== undefined) {
-                const labels: Record<string,string> = {MistOpen:text('开放状态','Open state'),MistClose:text('关闭状态','Closed state')};
+                const labels: Record<string,MapText> = {MistOpen:message('map.state.open'),MistClose:message('map.state.closed')};
                 const label = labels[String(area.data.state)]; if (!label) throw new Error(`Unmapped mask area state: ${area.data.state}`);
-                add({id:`${group.id}-${areaId}-configured`,kind:'requirement',label:text('配置状态（非玩家当前状态）','Configured state (not current player state)'),when:[],effect:label,recordId:area.id});
+                add({id:`${group.id}-${areaId}-configured`,kind:'requirement',label:message('map.mask.configured_state'),when:[],effect:label,recordId:area.id});
             }
         }
         for (const tagId of tagIds) {
@@ -100,14 +109,17 @@ export function add_map_mask_conditions(scene: MapScene, records: MapRecord[], s
             if (levelReplay) continue;
             const links = (tag.data.map_areas as Array<{area_id:number;index?:number}> || []).filter(area => areaIds.has(`map-area-${area.area_id}`));
             for (const link of links) {
+                const tagName = tagNameOrId(tag);
                 if (link.index === undefined) {
-                    group.issues.push(text(`${tagLabel(tag)}的图像组索引未提供，未补成 0。`, `The image-group index for ${tagLabel(tag)} is unspecified; zero is not assumed.`));
+                    group.issues.push(typeof tagName === 'string'
+                        ? message('map.issues.no_image_index', { name: tagName })
+                        : message('map.issues.no_level_image_index', { id: tagName }));
                     continue;
                 }
                 const index=integer(link.index,'level-tag mask index');
-                add({id:`${group.id}-${tagId}-${link.area_id}-${index}`,kind:'selector',label:text('关卡状态映射','Level-state mapping'),
-                    when:[{id:`map-level-state-${tag.data.tag_id}`,type:'boolean',value:true,title:escape_map_text(tagLabel(tag)),subtitle:text('关卡状态生效','Level state active')}],
-                    effect:text(`地图区域 ${link.area_id} → 图像组 ${index}`,`Map area ${link.area_id} → image group ${index}`),recordId:tag.id,...preview(index)});
+                add({id:`${group.id}-${tagId}-${link.area_id}-${index}`,kind:'selector',label:message('map.mask.level_mapping'),
+                    when:[{id:`map-level-state-${tag.data.tag_id}`,type:'boolean',value:true,title:map_condition_text(typeof tagName === 'string' ? tagName : message('map.mask.level_placeholder', { id: tagName })),subtitle:message('map.mask.level_active')}],
+                    effect:message('map.effect.map_area_index', { area: link.area_id, index }),recordId:tag.id,...preview(index)});
             }
         }
         // Every transition in the same upstream state group affects this image,
@@ -118,13 +130,23 @@ export function add_map_mask_conditions(scene: MapScene, records: MapRecord[], s
             const data = event.data, phase = data.phase;
             if (phase !== 'finish' && phase !== 'fail') throw new Error(`Unmapped mask event phase: ${phase}`);
             const step = integer(data.quest_id,'mask quest step');
-            let effect: string;
+            let effect: MapText;
             if (data.action === 'QUEST_EXEC_CHANGE_MAP_AREA_STATE') {
                 const state = integer(data.state,'mask state action');
                 const areas=event.relations.filter(relation=>relation.role==='target'&&areaIds.has(relation.id));
-                effect=areas.map(relation=>text(`${areaLabel(byId.get(relation.id)!)}：设置状态值 ${state}`,`${areaLabel(byId.get(relation.id)!)}: set state value ${state}`)).join(' / ');
+                const names = areas.map(relation => areaNameOrId(byId.get(relation.id)!));
+                effect = !names.length ? '' : names.length === 1 && typeof names[0] === 'number'
+                    ? message('map.effect.set_unnamed_area', { id: names[0], state })
+                    : names.every(name => typeof name === 'string')
+                        ? message('map.effect.set_area', { areas: names.join(' / '), state })
+                        : message('map.effect.set_areas', { areas: names.join(' / '), state });
             } else if (data.action === 'QUEST_EXEC_CHANGE_SCENE_LEVEL_TAG') {
-                effect=text('切换关卡状态：','Change level state: ')+event.relations.filter(relation=>relation.role==='target'&&targets.has(relation.id)).map(relation=>tagLabel(byId.get(relation.id)!)).join(' / ');
+                const names = event.relations.filter(r => r.role === 'target' && targets.has(r.id)).map(r => tagNameOrId(byId.get(r.id)!));
+                effect = names.length === 1 && typeof names[0] === 'number'
+                    ? message('map.effect.change_unnamed_level', { id: names[0] })
+                    : names.every(name => typeof name === 'string')
+                        ? message('map.effect.change_level', { levels: names.join(' / ') })
+                        : message('map.effect.change_levels', { levels: names.join(' / ') });
             } else throw new Error(`Unmapped mask state-changing action: ${data.action}`);
             const condition = stepCondition(step,phase==='finish'?'finished':'failed');
             const tagWrite = map_level_write(event);
@@ -135,33 +157,33 @@ export function add_map_mask_conditions(scene: MapScene, records: MapRecord[], s
             // not an empty history: the group cannot safely fall back to its initial state.
             if (group.replay && (!write || condition.type !== 'step' || !condition.task)) {
                 delete group.replay;
-                group.issues.push(text('部分状态写入尚无可用的任务步骤关联，未自动计算此遮罩。','Some state writes lack an exported task-step binding; this mask is not computed automatically.'));
+                group.issues.push(message('map.issues.unbound_mask_write'));
             }
-            add({id:event.id,kind:'event',label:phase==='finish'?text('步骤完成时','When the step completes'):text('步骤失败时','When the step fails'),
+            add({id:event.id,kind:'event',label:phase==='finish'?message('map.event.step_completes'):message('map.event.step_fails'),
                 when:[condition],effect,recordId:map_id(event.id),...(group.replay && write ? {write:{visible:write.visible,order:write.order}} : {})});
         }
-        if (group.replay) group.issues.push(text('按任务顺序计算区域状态；开启对应显示是经图片与任务交叉核对的推断，未还原全部客户端显示逻辑。','Area states follow ordered quest writes. Open-to-visible is corroborated inference, not a reconstruction of every client display rule.'));
+        if (group.replay) group.issues.push(message('map.issues.inferred_mask_visibility'));
         else {
             for (const rule of group.rules) delete rule.write;
             // If a later unbound write prevented replay, restore the explicit selector.
-            if (ordinary || levelReplay) for (const [index,ids] of variants) add({id:`${group.id}-index-${index}`,kind:'selector',label:text('图像组选择','Image-group selector'),
-                when:[{id:`${group.id}-index`,type:'number',comparison:'equal',value:index,title:escape_map_text(group.label),subtitle:text('图像组索引','Image-group index')}],
-                effect:text(`选择图像组 ${index}（${ids.length} 张图像）`,`Select image group ${index} (${ids.length} images)`),...preview(index)});
-            group.issues.unshift(text('此控制器的完整显示规则尚未确认，保留显式图像选择。','The complete display rule for this controller remains unconfirmed; explicit image selection is retained.'));
+            if (ordinary || levelReplay) for (const [index,ids] of variants) add({id:`${group.id}-index-${index}`,kind:'selector',label:message('map.mask.image_selector'),
+                when:[{id:`${group.id}-index`,type:'number',comparison:'equal',value:index,title:map_condition_text(group.label),subtitle:message('map.mask.image_index')}],
+                effect:message('map.effect.select_images', { index, count: ids.length }),...preview(index)});
+            group.issues.unshift(message('map.issues.unconfirmed_mask_rule'));
         }
-        if (!areaIds.size && !controller) group.issues.push(text('尚未找到此图像与源条件的可靠关联。','A reliable source-condition association for this image has not been found.'));
-        group.issues=[...new Set(group.issues)];
+        if (!areaIds.size && !controller) group.issues.push(message('map.issues.no_mask_association'));
+        group.issues=unique_map_text(group.issues);
         // Independent, explicit image preview. It never inherits a hand-written story state or default.
-        const options=[{id:'hidden',label:text('隐藏','Hidden')}];
+        const options=[{id:'hidden',label:message('map.state.hidden')}];
         if (completeVariants) {
-            for(const index of [...variants.keys()].sort((a,b)=>a-b)) options.push({id:`index-${index}`,label:text(`图像组 ${index}`,`Image group ${index}`)});
+            for(const index of [...variants.keys()].sort((a,b)=>a-b)) options.push({id:`index-${index}`,label:message('map.mask.image_group', { index })});
             for(const {overlay} of entries) {
                 const index=[...variants].find(([,ids])=>ids.includes(overlay.id))![0];
                 overlay.condition={op:'selected',key:group.previewKey,values:[`index-${index}`]};
                 overlay.conditionEvidence='unresolved';
             }
         } else {
-            options.push({id:'visible',label:text('显示','Visible')});
+            options.push({id:'visible',label:message('map.state.visible')});
             for(const {overlay} of entries) {overlay.condition={op:'selected',key:group.previewKey,values:['visible']};overlay.conditionEvidence='unresolved';}
         }
         scene.states.push({id:group.previewKey,label:group.label,evidence:'preview',default:'hidden',options});

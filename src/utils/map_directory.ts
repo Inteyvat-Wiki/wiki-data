@@ -1,9 +1,10 @@
 import type { MapRecord } from '@inteyvat-wiki/genshin-db';
-import type { MapScene } from '@inteyvat-wiki/wiki-contracts/map';
+import type { ExportMapScene as MapScene } from './map_export_view';
 
 export interface MapDirectoryEntry {
     id: string; source: string; sceneId: number; title?: { zh_hans: string; en: string }; boundary?: string; boundaryParts?: number;
     places: Set<string>; labels: Set<string>; areas: Set<string>; maskGroups: Record<string, string[]>;
+    renameGroups?: Record<string, string[]>;
 }
 export type MapSelection = Map<number, MapDirectoryEntry>;
 function object(value: unknown, allowed: string[], context: string): Record<string, unknown> {
@@ -17,7 +18,7 @@ export function map_directory_entries(value: unknown): MapSelection {
     const result: MapSelection = new Map(), seen = new Set<string>();
     for (const [id, raw] of Object.entries(root.scenes)) {
         if (!/^[a-z0-9][a-z0-9_-]*$/.test(id)) throw new Error(`Invalid map route ${id}`);
-        const entry = object(raw, ['source', 'title', 'places', 'labels', 'areas', 'maskGroups', 'boundary'], id);
+        const entry = object(raw, ['source', 'title', 'places', 'labels', 'areas', 'maskGroups', 'renameGroups', 'boundary'], id);
         if (typeof entry.source !== 'string' || !/^scene-[1-9]\d*$/.test(entry.source)) throw new Error(`Invalid map scene source ${id}`);
         const sceneId = Number(entry.source.slice(6));
         if (!Number.isSafeInteger(sceneId) || result.has(sceneId)) throw new Error(`Duplicate or invalid map scene ${id}`);
@@ -48,7 +49,19 @@ export function map_directory_entries(value: unknown): MapSelection {
             }
             maskGroups[groupId] = [...members];
         }
-        result.set(sceneId, { id, source:entry.source, sceneId, ...(title ? {title} : {}), ...(entry.boundary ? { boundary:entry.boundary as string } : {}), places:list('places'), labels:list('labels'), areas:list('areas'), maskGroups });
+        const renameGroups: Record<string, string[]> = Object.create(null), rules = new Set<string>();
+        if (entry.renameGroups !== undefined) {
+            if (!entry.renameGroups || typeof entry.renameGroups !== 'object' || Array.isArray(entry.renameGroups)) throw new Error(`Invalid rename groups: ${id}`);
+            for (const [group, members] of Object.entries(entry.renameGroups)) {
+                if (!/^[a-z][a-z0-9-]*$/.test(group) || !Array.isArray(members) || !members.length) throw new Error(`Invalid rename group: ${id}/${group}`);
+                for (const rule of members) {
+                    if (typeof rule !== 'string' || !/^label-[1-9]\d*$/.test(rule) || rules.has(rule)) throw new Error(`Invalid or duplicate rename rule: ${id}/${rule}`);
+                    rules.add(rule);
+                }
+                renameGroups[group] = [...members];
+            }
+        }
+        result.set(sceneId, { id, source:entry.source, sceneId, ...(title ? {title} : {}), ...(entry.boundary ? { boundary:entry.boundary as string } : {}), places:list('places'), labels:list('labels'), areas:list('areas'), maskGroups, renameGroups });
     }
     return result;
 }
@@ -67,6 +80,10 @@ export function inspect_map_directory(records: MapRecord[], value: unknown) {
                 issues.push(`Missing or mismatched fixed map boundary: ${entry.id}/${entry.boundary}`);
             else if (Array.isArray(boundary.data.parts)) entry.boundaryParts = boundary.data.parts.length;
         }
+        for (const rule of Object.values(entry.renameGroups || {}).flat()) {
+            const source = byId.get(rule);
+            if (source?.kind !== 'label' || source.data.action !== 'SwitchName') issues.push(`Missing or mismatched rename rule: ${entry.id}/${rule}`);
+        }
         for (const id of Object.values(entry.maskGroups).flat()) {
             const record = byId.get(id);
             if (!record || record.kind !== 'resource' || record.data.category !== 'atlas-image' || record.data.scene_id !== entry.sceneId)
@@ -74,7 +91,7 @@ export function inspect_map_directory(records: MapRecord[], value: unknown) {
         }
         for (const [key, sources] of [['places', entry.places], ['labels', entry.labels], ['areas', entry.areas]] as const) for (const id of sources) {
             const record = byId.get(id);
-            const kinds: string[] = key === 'places' ? ['point','viewpoint','npc_instance'] : key === 'labels' ? ['map_place'] : ['world_area'];
+            const kinds: string[] = key === 'places' ? ['point','viewpoint','npc_instance','cross_scene_entry'] : key === 'labels' ? ['map_place'] : ['world_area'];
             if (!record || !kinds.includes(record.kind) || record.data.scene_id !== entry.sceneId) {
                 issues.push(`Missing or mismatched map directory source: ${entry.id}/${key}/${id}`);
                 continue;

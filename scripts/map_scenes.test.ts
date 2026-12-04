@@ -4,8 +4,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { mapExportMessages } from '@inteyvat-wiki/wiki-contracts/export_message';
 import type { MapRecord } from '@inteyvat-wiki/genshin-db';
-import { evaluateMapPredicate, isMapScene } from '@inteyvat-wiki/wiki-contracts/map';
+import { evaluateMapPredicate as evaluateResolvedPredicate, isMapPredicate, isMapScene as isResolvedScene, type MapPredicate } from '@inteyvat-wiki/wiki-contracts/map';
+import { isExportMapScene as isMapScene, isExportMapSceneIndex, type MapExport, type ExportMapScene } from '../src/utils/map_export_view';
+import { build_map_scene_index } from '../src/utils/map_scene_index';
 import { reference_choices, reference_predicate } from '../src/utils/map_conditions';
 import { build_map_scenes, map_edge_style } from '../src/map_scenes';
 import { convert_map_record } from '../src/utils/map_catalogue';
@@ -15,6 +19,12 @@ import { ConvertRaw } from '../src/utils/convert_raw';
 import { add_map_mask_conditions } from '../src/utils/map_mask_conditions';
 import { add_map_layer_conditions } from '../src/utils/map_layer_conditions';
 import { PNG } from 'pngjs';
+
+function evaluateMapPredicate(predicate: MapExport<MapPredicate> | undefined, state: Record<string, string>) {
+    const resolved = mapExportMessages(predicate, () => 'Localized text');
+    assert(resolved === undefined || isMapPredicate(resolved));
+    return evaluateResolvedPredicate(resolved, state);
+}
 test('sprite boundaries preserve native alpha, blend, order and orientation without forwarding source fields', () => {
     const folder=fs.mkdtempSync(path.join(os.tmpdir(),'map-sprite-boundary-')), file=path.join(folder,'native.png');
     const png=new PNG({width:1,height:1});png.data.set([255,80,0,100]);const bytes=PNG.sync.write(png);fs.writeFileSync(file,bytes);
@@ -50,6 +60,69 @@ test('reference conditions use exact groups, finite ranges and conjunctions', ()
 });
 function record(kind:string,id:string,data:Record<string,unknown>):MapRecord { return {schema:1,kind:kind as MapRecord['kind'],id,name:'Original <name>',description:'Original description',texts:[],relations:[],data,source:{file:'test',id:'1',hashes:[],fields:[]},diagnostics:[]}; }
 
+test('cross-scene entrances export their native art and route through the selected destination', t => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'map-entrance-'));
+    const file = path.join(root, 'asset.png');
+    t.after(() => { fs.unlinkSync(file); fs.rmdirSync(root); });
+    const bytes = PNG.sync.write(new PNG({ width: 1, height: 1 }));
+    fs.writeFileSync(file, bytes);
+    const art = { file, sha256: createHash('sha256').update(bytes).digest('hex') };
+    const source = record('cross_scene_entry', 'cross-scene-entry-1', { scene_id: 3, target_scene_id: 6,
+        position: { x: -710, y: 92, z: 1850 }, icon_key: '14814810693750527722', picture_key: '16774317981574140244',
+        icon: art, picture: art });
+    const copy = (_file: string, target: string) => `/images/${target}.png`;
+    const scene = build_map_scenes([source], 'en', copy)[0]!;
+    const marker = scene.markers[0]!;
+    assert.equal(marker.kind, 'cross-scene-entry');
+    assert.equal(marker.label, 'Original <name>');
+    assert.equal(marker.destination, 'the_chasm_underground_mines');
+    assert.deepEqual(marker.position, { x: -710, y: 1850 });
+    assert.match(marker.icon!, /-icon-/);
+    assert.match(marker.image!, /-picture-/);
+    assert(isMapScene(scene));
+    assert(!isMapScene({ ...scene, markers: [{ ...marker, image: undefined }] }));
+    assert.equal(convert_map_record(source, 'en').label, 'Original &lt;name&gt;');
+    assert.throws(() => build_map_scenes([{ ...source, data: { ...source.data, unexpected: true } }], 'en', copy), /Unmapped/);
+});
+
+test('standalone index writer and export checker preserve wire labels and canonical routes', t => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'map-wire-'));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const bytes = PNG.sync.write(new PNG({width:1, height:1}));
+    fs.mkdirSync(path.join(root, 'images'));
+    const file = path.join(root, 'images', 'tile.png');
+    fs.writeFileSync(file, bytes);
+    const tile = record('resource', 'tile-555', {category:'base-tile', scene_id:555, image_file:file,
+        image_sha256:createHash('sha256').update(bytes).digest('hex'),
+        display_geometry:{space:'world-xz', corners:[{x:0,y:0},{x:0,y:1},{x:1,y:1},{x:1,y:0}]}});
+    const expected = { $t: 'exported.map.unnamed.scene', params: { id:555 } };
+    for (const lang of ['zh_hans', 'en'] as const) {
+        const scene = build_map_scenes([tile], lang, () => '/images/tile.png')[0]!;
+        assert.deepEqual(scene.label, expected);
+        scene.maskGroups = [];
+        assert(isMapScene(scene));
+        assert(isResolvedScene(mapExportMessages(scene, () => 'Localized label')));
+        assert(!isMapScene({...scene, id:expected}));
+        assert(!isMapScene({...scene, overlays:[{...scene.overlays[0], image:expected}]}));
+        assert(!isMapScene({...scene, label:{...expected, params:{id:{nested:1}}}}));
+        const index = build_map_scene_index([scene]);
+        assert(!isExportMapSceneIndex({...index, scenes:[{...index.scenes[0], placeIds:[expected]}]}));
+        const dir = path.join(root, lang, 'map');
+        fs.mkdirSync(path.join(dir, 'scenes'), {recursive:true});
+        fs.writeFileSync(path.join(dir, 'scenes', 'scene-555.json'), JSON.stringify(scene));
+        index.scenes[0]!.label = 'Old title';
+        fs.writeFileSync(path.join(dir, 'scenes.json'), JSON.stringify(index));
+        fs.writeFileSync(path.join(dir, 'catalogue.json'), JSON.stringify({schema:1, items:[]}));
+    }
+    execFileSync(process.execPath, ['--import','tsx','scripts/generate_maps.ts',root,'--index-only']);
+    execFileSync(process.execPath, ['--import','tsx','scripts/check_map_export.ts',root]);
+    for (const lang of ['zh_hans', 'en']) {
+        const index = JSON.parse(fs.readFileSync(path.join(root, lang, 'map', 'scenes.json'), 'utf8'));
+        assert.deepEqual(index.scenes[0].label, expected);
+        assert.equal(index.scenes[0].id, 'scene-555');
+    }
+});
+
 test('catalogue and scene use the same static line breaks but different escaping boundaries', () => {
     const raw = '<br> &amp;\\n{NICKNAME}\r\n[[iw:material/meat]]\\r\\n"end"\n\n';
     const plain = '<br> &amp;\n{NICKNAME}\n[[iw:material/meat]]\n"end"\n\n';
@@ -58,11 +131,12 @@ test('catalogue and scene use the same static line breaks but different escaping
     const area = record('world_area', 'world-area-1', {scene_id:3, area_id:1, area_1_id:1, level:'LEVEL_1'});
     for (const source of [point, area]) {
         source.name = source.description = raw;
-        source.texts = [{role:'name', text:raw}];
+        source.texts = [{role:'name', text:raw}, {role:'description', text:plain}, {role:'activity_name', text:'<Extra>'},
+            {role:'activity_name', text:'<Extra>'}, ...(source.kind === 'point' ? [{role:'alias', text:'Goddess_3003'}] : [])];
         const item = convert_map_record(source, 'en');
         assert.equal(item.label, escaped);
         assert.equal(item.description, escaped);
-        assert.equal(item.texts[0]?.text, escaped);
+        assert.deepEqual(item.texts, [{ label:'', text:'&lt;Extra&gt;' }]);
     }
     const scene = build_map_scenes([point, area], 'en')[0]!;
     for (const item of [scene.markers[0]!, scene.areas![0]!]) {
@@ -71,6 +145,150 @@ test('catalogue and scene use the same static line breaks but different escaping
     }
     assert.equal(point.description, raw);
     assert.equal(area.description, raw);
+});
+
+function placeNameFixture(lang: 'zh_hans' | 'en') {
+    const place = record('map_place', 'map-place-example', { scene_id:3, place_name_id:'26_2', position:{ x:-1491, z:4452 } });
+    place.name = lang === 'en' ? 'Eye of the Sands' : '沙之眼';
+    const rule = record('label', 'label-40', { place_name_id:'26_2', action:'SwitchName', condition:{ type:'Quest', parameters:['7305437','2'] } });
+    rule.name = lang === 'en' ? 'Khaj-Nisut' : '圣显厅';
+    rule.texts = [{role:'replacement_name', text:rule.name, hash:'2557506272'}];
+    rule.source.hashes = ['2557506272'];
+    place.relations = [{role:'name_rule', category:'maps', id:rule.id}];
+    rule.relations = [{role:'condition_quest', category:'quest_step', id:'7305437'}];
+    return { place, rule };
+}
+
+const nameRefs = new Map([[7305437, { task:'example', step:42, title:'Quest', subtitle:'Step' }],
+    [7305438, { task:'example', step:43, title:'Quest', subtitle:'Other' }]]);
+
+test('selected localized labels switch on a bound step, with completion marked as inferred', () => {
+    for (const lang of ['zh_hans','en'] as const) {
+        const { place, rule } = placeNameFixture(lang);
+        const other = { ...place, id:'map-place-unlisted' };
+        const records = [other, rule, place], before = structuredClone(records);
+        const selection = new Map([[3, { id:'chosen', sceneId:3, source:'scene-3', labels:new Set([place.id]),
+            areas:new Set<string>(), places:new Set<string>(), maskGroups:{}, renameGroups:{'name-only':['label-40']} }]]);
+        const scene = build_map_scenes(records, lang, undefined, nameRefs, selection)[0]!;
+        assert(isMapScene(scene));
+        assert.equal(scene.markers.length, 1);
+        const marker = scene.markers[0]!, choice = scene.states[0]!;
+        assert.equal(marker.kind, 'label'); assert.equal(marker.label, place.name);
+        assert.equal(marker.labelMinZoom, -2); assert.deepEqual(marker.position, {x:-1491, y:4452});
+        assert.equal(marker.condition, undefined);
+        const group = scene.maskGroups![0]!;
+        assert.equal(group.id, 'name-only'); assert.deepEqual(group.renameIds, [marker.id]);
+        assert.deepEqual(group.position, marker.position); assert.deepEqual(group.overlayIds, []); assert.deepEqual(group.conditionIds, []);
+        assert.equal(scene.states.length, 1);
+        assert.equal(choice.id, 'task-example-step-42');
+        assert.deepEqual(choice.taskCondition, { type:'step', id:'map-task-step-7305437', task:'example', step:42,
+            state:'finished', title:'Quest', subtitle:'Step' });
+        const variants = marker.labelVariants!;
+        assert.equal(variants[0]?.completionEvidence, 'inferred'); assert.equal(variants.length, 1); assert.equal(variants[0]!.label, rule.name);
+        assert.equal(evaluateMapPredicate(variants[0]!.condition, {}), 'unknown');
+        for (const option of choice.options) assert.equal(evaluateMapPredicate(variants[0]!.condition,
+            {[choice.id]:option.id}), option.id === 'fulfilled');
+        assert.deepEqual(build_map_scene_index([scene]).scenes[0]!.placeIds, []);
+        assert.deepEqual(records, before);
+        assert.throws(() => build_map_scenes(records, lang, undefined, new Map(), selection), /no exported target/);
+        assert.throws(() => build_map_scenes(records, lang, undefined, nameRefs,
+            new Map([[3, {...selection.get(3)!, renameGroups:{}}]])), /Renames require explicit directory grouping/);
+        const unbound = build_map_scenes(records, lang, undefined, new Map(),
+            new Map([[3, {...selection.get(3)!, renameGroups:{}}]]))[0]!;
+        assert.deepEqual(unbound.states, []); assert.equal(unbound.markers[0]!.labelVariants, undefined);
+    }
+});
+
+test('missing, ambiguous, non-display or unsupported name-rule evidence leaves labels static', () => {
+    const changes: Array<(place: MapRecord, rule: MapRecord) => void> = [
+        p => { p.relations = []; }, // Old snapshot: never join by name or even by bare place_name_id.
+        p => { p.relations.push({role:'name_rule', category:'maps', id:'label-other'}); },
+        (_, r) => { r.data.target_type = 'SubArea'; },
+        (_, r) => { r.data.place_name_id = '26_4'; },
+        (_, r) => { r.data.action = 'Open'; },
+        (_, r) => { r.data.condition = {type:'MultiQuest', parameters:['7305437','2']}; },
+        (_, r) => { r.data.condition = {type:'Quest', parameters:['7305437','3']}; },
+        (_, r) => { r.relations[0]!.id = '7305438'; },
+        (_, r) => { r.texts[0]!.text = ''; }, // Do not substitute a research record's title.
+        (_, r) => { r.source.hashes = []; },
+        (p, r) => { r.texts[0]!.text = p.name; },
+    ];
+    for (const change of changes) {
+        const { place, rule } = placeNameFixture('en');
+        change(place, rule);
+        const scene = build_map_scenes([place, rule], 'en', undefined, nameRefs)[0]!;
+        assert.equal(scene.markers[0]!.labelVariants, undefined);
+        assert.equal(scene.markers[0]!.label, place.name);
+        assert.deepEqual(scene.states, []);
+    }
+});
+
+function subAreaFixture(lang: 'zh_hans' | 'en') {
+    const { place, rule } = placeNameFixture(lang);
+    const areaRule = record('label', 'label-36', {target_type:'SubArea', sub_area_id:2602, world_area_id:4702,
+        action:'SwitchName', condition:structuredClone(rule.data.condition)});
+    areaRule.source.hashes = ['2215081832'];
+    areaRule.texts = [{ role:'replacement_name', text:rule.name, hash:'2215081832' }];
+    areaRule.relations = [{role:'target_world_area', category:'maps', id:'world-area-4702'}, ...structuredClone(rule.relations)];
+    const area = record('world_area', 'world-area-4702', {scene_id:3, level:'LEVEL_2', area_id:4702, area_1_id:26, area_2_id:2602});
+    area.name = place.name;
+    const parent = record('world_area', 'world-area-4700', {scene_id:3, level:'LEVEL_1', area_id:4700, area_1_id:26});
+    area.relations = [{role:'parent_area', category:'maps', id:parent.id}, {role:'name_rule', category:'maps', id:areaRule.id}];
+    const mask = record('map_area','map-area-37',{scene_id:3, area_type:'MAP_AREA_TYPE_LEVEL_TAG'});
+    mask.name = rule.name;
+    return { place, rule, area, areaRule, records:[place, rule, areaRule, area, parent, mask] };
+}
+
+test('map text and SubArea share a control by task step, not by translated name', () => {
+    for (const lang of ['zh_hans', 'en'] as const) {
+        const { place, rule, areaRule, area, records } = subAreaFixture(lang);
+        const scene = build_map_scenes(records, lang, undefined, nameRefs)[0]!;
+        const marker = scene.markers[0]!, region = scene.areas!.find(a=>a.id===area.id)!;
+        assert.equal(scene.states.length, 1); assert.equal(scene.states[0]!.taskCondition?.step, 42);
+        assert.equal(region.label, area.name); assert.equal(marker.label, place.name);
+        assert.deepEqual(region.labelVariants, marker.labelVariants);
+        assert.deepEqual(region.labelVariants, [{label:rule.name, completionEvidence:'inferred', condition:{op:'selected', key:scene.states[0]!.id, values:['fulfilled']}}]);
+        assert(isMapScene(scene));
+        assert.deepEqual(build_map_scenes([...records].reverse(),lang, undefined, nameRefs)[0]!.states, scene.states);
+        // Equal translated text does not establish equal triggers.
+        areaRule.data.condition = {type:'Quest', parameters:['7305438','2']};
+        areaRule.relations[1]!.id = '7305438';
+        assert.equal(build_map_scenes(records,lang, undefined, nameRefs)[0]!.states.length,2);
+        areaRule.data.condition = structuredClone(rule.data.condition); areaRule.relations[1]!.id = '7305437';
+        areaRule.texts[0]!.text += ' (distinct)';
+        assert.equal(build_map_scenes(records,lang, undefined, nameRefs)[0]!.states.length,1);
+        areaRule.texts[0]!.text = rule.name; area.name += ' (distinct)';
+        assert.equal(build_map_scenes(records,lang, undefined, nameRefs)[0]!.states.length,1);
+    }
+});
+
+test('a floor and a place driven by the same step share one control without sharing the inferred evidence', () => {
+    const { records } = subAreaFixture('en');
+    const scene = build_map_scenes(records, 'en', undefined, nameRefs)[0]!;
+    const floor = record('floor','floor-example',{ alternate_name:'New floor',
+        name_condition:{ type:'MAP_FLOOR_NAME_CHANGE_QUEST', parameters:[7305437] } });
+    scene.layers.push({ id:floor.id, label:'Old floor', groupId:'group-example', order:1 });
+    add_map_layer_conditions(scene, [floor], new Map(), 'en', nameRefs);
+    assert.equal(scene.states.length, 1);
+    const namedPlace = scene.markers[0]!.labelVariants![0]!, namedFloor = scene.layers[0]!.labelVariants![0]!;
+    assert.deepEqual(namedFloor.condition, namedPlace.condition);
+    assert.equal(namedPlace.completionEvidence, 'inferred');
+    assert.equal(namedFloor.completionEvidence, undefined);
+    assert(isMapScene(scene));
+});
+
+test('SubArea rules require an exact reciprocal target and never substitute for a missing map-place rule', () => {
+    const { place, areaRule, records } = subAreaFixture('zh_hans');
+    place.relations = [];
+    const scene = build_map_scenes(records, 'zh_hans', undefined, nameRefs)[0]!;
+    assert.equal(scene.markers[0]!.labelVariants, undefined);
+    assert.equal(scene.areas![0]!.labelVariants!.length, 1);
+    assert.equal(scene.states.length, 1);
+    place.relations = [{role:'name_rule', category:'maps', id:areaRule.id}];
+    areaRule.data.world_area_id = 4704;
+    assert.deepEqual(build_map_scenes(records, 'zh_hans', undefined, nameRefs)[0]!.states, []);
+    areaRule.data.world_area_id = 4702; areaRule.relations[0]!.id = 'world-area-4704';
+    assert.deepEqual(build_map_scenes(records, 'zh_hans', undefined, nameRefs)[0]!.states, []);
 });
 
 test('layer state writes join exact image layers and share task controls with floor renaming', () => {
@@ -84,7 +302,7 @@ test('layer state writes join exact image layers and share task controls with fl
         overlays:[{id:'image',image:'/images/map/test.png',label:'',bounds:[{x:0,y:0},{x:1,y:1}] as [{x:number;y:number},{x:number;y:number}],kind:'layer' as const,layerId:floor.id,zIndex:0,evidence:'native' as const}],
         layers:[{id:floor.id,label:floor.name,groupId:'group',order:0}],markers:[],regions:[],states:[],issues:[]});
     const refs = new Map([[7502016,{task:'ripe_for_trouble',step:14,title:'Task',subtitle:'Step'}],[7502012,{task:'ripe_for_trouble',step:21,title:'Task',subtitle:'Talk'}]]);
-    const scene: import('@inteyvat-wiki/wiki-contracts/map').MapScene = base();
+    const scene: ExportMapScene = base();
     add_map_layer_conditions(scene,[floor,layer,event],new Map([['image',source]]),'en',refs);
     assert(isMapScene(scene));
     assert.equal(scene.maskConditions![0]!.replay!.initialVisible,null);
@@ -93,7 +311,7 @@ test('layer state writes join exact image layers and share task controls with fl
     const name = scene.states.find(choice=>choice.taskCondition)!;
     assert.equal(name.taskCondition!.step,21); assert.equal(name.taskCondition!.task,'ripe_for_trouble');
     assert.equal(evaluateMapPredicate(scene.layers[0]!.labelVariants![0]!.condition,{[name.id]:'fulfilled'}),true);
-    const unbound: import('@inteyvat-wiki/wiki-contracts/map').MapScene=base();
+    const unbound: ExportMapScene=base();
     add_map_layer_conditions(unbound,[floor,layer,event],new Map([['image',source]]),'en',new Map());
     assert.equal(unbound.maskConditions![0]!.replay,undefined);
     assert.equal(unbound.maskConditions![0]!.rules[0]!.write,undefined);
@@ -135,9 +353,9 @@ test('scene titles use unique source tags, retain routes and never expose develo
         assert.equal(scene.id, 'enkanomiya'); assert.equal(scene.label, name);
     }
     const unnamed = build_map_scenes([point, metadata], 'zh_hans')[0]!;
-    assert.equal(unnamed.label, '未命名场景 5');
+    assert.deepEqual(unnamed.label, { $t: 'exported.map.unnamed.scene', params: { id: 5 } });
     const otherTag = { ...tag, id:'map-tag-other', name:'Another title' };
-    assert.equal(build_map_scenes([point, tag, otherTag, metadata], 'en')[0]!.label, 'Unnamed scene 5');
+    assert.deepEqual(build_map_scenes([point, tag, otherTag, metadata], 'en')[0]!.label, unnamed.label);
     const countries = ['Mondstadt', 'Liyue'].map((name, id) => ({ ...record('map_tag', `map-tag-${id}`, {scene_ids:[3]}), name }));
     const world = record('point', 'point-3-1', {scene_id:3,position:{x:1,z:2}});
     assert.equal(build_map_scenes([world, ...countries], 'en')[0]!.label, 'Teyvat');
@@ -288,8 +506,8 @@ test('mask conditions retain exact selector and quest action evidence without in
     const rule=group.rules.find(rule=>rule.id===event.id)!;
     assert.equal(rule.recordId,'state-change-123-finish-1');
     assert.deepEqual(rule.when,[{id:'map-task-step-123',type:'step',task:'maintained-task',step:2,state:'finished',title:'Task &lt;name&gt;',subtitle:'Original step'}]);
-    assert.match(rule.effect,/state value 1/);assert(!rule.effect.includes('visible'));
-    assert(group.issues.some(issue=>issue.includes('zero is not assumed')));
+    assert.deepEqual(rule.effect, { $t: 'exported.map.effect.set_unnamed_area', params: { id: 30, state: 1 } });
+    assert(group.issues.some(issue => typeof issue !== 'string' && issue.$t === 'exported.map.issues.no_level_image_index' && issue.params?.id === 9));
     assert.equal(group.rules.filter(rule=>rule.kind==='selector').length,2);
     assert.deepEqual(group.rules.filter(rule=>rule.kind==='selector').map(rule=>rule.previewOption),['index-3','index-3']);
     assert.equal(rule.previewOption,undefined); // A quest action's state value is not an image index.
@@ -392,17 +610,32 @@ test('mask captions never use developer notes, resource filenames or internal qu
         const output=JSON.stringify({groups:scene.maskConditions,states:scene.states});
         assert(!/DEVELOPER_|INTERNAL_|CONFIGURATION_ONLY|UNVERIFIED_/.test(output));
         const group=scene.maskConditions![0]!;
-        assert.equal(group.label,lang==='en'?'Map area 30 (placeholder)':'地图区域 30（占位名称）');
+        assert.deepEqual(group.label, { $t: 'exported.map.mask.area_placeholder', params: { id: 30 } });
         const step=group.rules.find(rule=>rule.id===event.id)!.when[0] as any;
         assert.equal(step.title,'Public task &lt;title&gt;'); assert.equal(step.subtitle,''); assert.equal(step.task,'kept-task'); assert.equal(step.step,7);
         const unlinked=group.rules.find(rule=>rule.id===changeTag.id)!.when[0] as any;
         assert.equal(unlinked.subtitle,''); assert.equal(unlinked.step,124);
-        assert(scene.maskConditions![1]!.label.includes('2')); assert(isMapScene(scene));
+        assert.deepEqual(scene.maskConditions![1]!.label, { $t: 'exported.map.mask.placeholder', params: { index: 2 } }); assert(isMapScene(scene));
     }
     assert.equal(JSON.stringify(records),before);
     area.texts.push({role:'name',text:'Original & <area>',hash:'14'}); area.source.hashes.push('14');
     const named=makeScene(); add_map_mask_conditions(named,records,new Map([[image.id,image]]),'en');
     assert.equal(named.maskConditions![0]!.label,'Original & <area>');
+
+    const unnamedArea = record('map_area', 'map-area-42', { area_id:42 });
+    image.relations.push({role:'map_area',category:'maps',id:unnamedArea.id},
+        {role:'variant_controller',category:'maps',id:'controller'});
+    event.relations.push({role:'target',category:'maps',id:unnamedArea.id});
+    const mixed = makeScene();
+    add_map_mask_conditions(mixed, [...records, unnamedArea], new Map([[image.id,image]]), 'en');
+    const mixedGroup = mixed.maskConditions![0]!;
+    assert.deepEqual(mixedGroup.label, { $t:'exported.map.mask.areas', params:{areas:'Original & <area> / 42'} });
+    const selector = mixedGroup.rules.find(rule => rule.kind === 'selector')!.when[0]!;
+    assert(typeof selector !== 'string');
+    assert.deepEqual(selector.title, { $t:'exported.map.mask.areas', params:{areas:'Original &amp; &lt;area&gt; / 42'} });
+    assert.deepEqual(mixedGroup.rules.find(rule => rule.id === event.id)!.effect,
+        { $t:'exported.map.effect.set_areas', params:{areas:'Original & <area> / 42', state:1} });
+    assert(!JSON.stringify(mixed).includes('[object Object]'));
 });
 
 test('native base tiles preserve upstream geometry, reject changed PNGs and never load manual placements',()=>{
@@ -426,8 +659,9 @@ test('native base tiles preserve upstream geometry, reject changed PNGs and neve
         assert(!JSON.stringify(scene).includes(file));assert.deepEqual(scene.states,[]);
         assert.deepEqual(build_map_scenes([],'en'),[]);
         const unresolved=record('resource','unknown-cover',{category:'atlas-image',scene_id:3,image_file:file,asset_name:'unknown'});
-        const missing=build_map_scenes([unresolved],'en')[0]!;assert.deepEqual(missing.overlays,[]);
-        assert(missing.issues.some(issue=>issue.includes('not drawn')));
+        const missing=build_map_scenes([unresolved,{...unresolved,id:'second-unresolved',data:{...unresolved.data,asset_name:'second'}}],'en')[0]!;
+        assert.deepEqual(missing.overlays,[]);
+        assert.deepEqual(missing.issues, [{ $t: 'exported.map.issues.image_projection' }, { $t: 'exported.map.issues.no_background' }]);
         fs.writeFileSync(file,'modified');assert.throws(()=>build_map_scenes([tile],'en',()=>'/images/tile.png'),/changed after snapshot/);
     } finally { (fs as any).readFileSync=originalRead;fs.unlinkSync(file);fs.rmdirSync(directory); }
 });

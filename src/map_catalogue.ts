@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { MapRecord } from '@inteyvat-wiki/genshin-db';
 import { get_map_records } from './utils/map_source';
-import type { Lang } from './utils/i18n';
+import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
 import { convert_map_catalogue } from './utils/map_catalogue';
 import { GeographyData } from './utils/data';
 import geography_list from '~/data/geographies';
@@ -15,7 +15,8 @@ export function get_map_catalogue(lang: Lang, records?: MapRecord[]) {
 }
 
 export function gen_map_catalogue(lang: Lang, directory: string, records?: MapRecord[]) {
-    const catalogue = get_map_catalogue(lang, records); // Validate everything before writing this document.
+    if (lang !== 'zh_hans' && lang !== 'en') throw new Error(`Unsupported map catalogue language: ${lang}`);
+    const catalogue = get_map_catalogue(lang, records);
     fs.mkdirSync(directory, { recursive: true });
     fs.writeFileSync(path.join(directory, 'catalogue.json'), JSON.stringify(catalogue, null, 2), 'utf8');
 }

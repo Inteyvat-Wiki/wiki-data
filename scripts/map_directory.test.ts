@@ -12,7 +12,7 @@ import { build_map_scene_index } from '../src/utils/map_scene_index';
 import { add_map_mask_groups } from '../src/utils/map_mask_groups';
 import { prepare_map_export } from '../src/utils/map_preflight';
 import { ConvertRaw } from '../src/utils/convert_raw';
-import type { MapScene } from '@inteyvat-wiki/wiki-contracts/map';
+import type { ExportMapScene as MapScene } from '../src/utils/map_export_view';
 const record = (kind:string, id:string, data:Record<string,unknown>):MapRecord => ({schema:1,kind:kind as MapRecord['kind'],id,name:'Original',description:'',texts:[],relations:[],data,source:{file:'test',id:'1',fields:[],hashes:[]},diagnostics:[]});
 const directory = () => ({schema:1,scenes:{chosen:{source:'scene-3',labels:[] as string[],places:['point-3-1'],areas:['world-area-1','world-area-2'],maskGroups:{}}}});
 const fixtures = () => {
@@ -114,7 +114,7 @@ test('mask group centers average image centers while conditions and previews sta
             {id:'second',label:'Second',overlayIds:['c'],previewKey:'preview-second',rules:[],issues:[]}]};
     const previous=JSON.stringify(scene);
     add_map_mask_groups(scene,{region:['a','b','c']},'en');
-    assert.deepEqual(scene.maskGroups,[{id:'region',label:'Mask group 1',position:{x:25,y:5},overlayIds:['a','b','c'],conditionIds:['first','second']}]);
+    assert.deepEqual(scene.maskGroups,[{id:'region',label:{ $t:'exported.map.mask.group', params:{index:1} },position:{x:25,y:5},overlayIds:['a','b','c'],conditionIds:['first','second']}]);
     const {maskGroups,...rest}=scene; assert.deepEqual(rest,JSON.parse(previous));
     assert.throws(()=>add_map_mask_groups(scene,{region:['a','b']},'en'),/explicit directory grouping/);
     assert.throws(()=>add_map_mask_groups(scene,{region:['a','b','c','missing']},'en'),/Missing, non-mask/);
@@ -123,6 +123,22 @@ test('mask group centers average image centers while conditions and previews sta
     add_map_mask_groups(scene,{one:['a'],two:['b','c']},'zh_hans');
     assert.deepEqual(scene.maskGroups?.map(group=>group.conditionIds),[['first'],['first','second']]);
 });
+test('area-only name groups use footprint bounds and reject stale or duplicate rules', () => {
+    const area: NonNullable<MapScene['areas']>[number] = {id:'area',recordId:'area',label:'Before',description:'',level:1,
+        polygons:[{points:[{x:-20,y:5},{x:40,y:5},{x:-10,y:25}]}],
+        labelVariants:[{label:'After',condition:{op:'selected',key:'quest',values:['done']}}]};
+    const scene: MapScene={schema:1,id:'chosen',label:'Scene',bounds:[{x:-50,y:-50},{x:50,y:50}],markers:[],regions:[],
+        layers:[],states:[],issues:[],overlays:[],areas:[area]};
+    const targets=new Map([['label-1',['area']]]);
+    add_map_mask_groups(scene,{},'en',{region:['label-1']},targets);
+    assert.deepEqual(scene.maskGroups?.[0]?.position,{x:10,y:15});
+    assert.deepEqual(scene.maskGroups?.[0]?.renameIds,['area']);
+    assert.throws(()=>add_map_mask_groups(scene,{},'en',{one:['label-1'],two:['label-1']},targets),/duplicate grouped rename/);
+    assert.throws(()=>add_map_mask_groups(scene,{},'en',{one:['label-2']},targets),/no exported target/);
+    area.polygons=[];
+    assert.throws(()=>add_map_mask_groups(scene,{},'en',{one:['label-1']},targets),/Invalid mask group center/);
+});
+
 test('unlisted additions stay out of display and declared entries must survive conversion', () => {
     const folder = fs.mkdtempSync(path.join(os.tmpdir(),'map-directory-')), file=path.join(folder,'base.png');
     const png = new PNG({width:1,height:1}); png.data.fill(255); const bytes=PNG.sync.write(png); fs.writeFileSync(file,bytes);

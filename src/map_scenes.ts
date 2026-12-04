@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import type { MapRecord } from '@inteyvat-wiki/genshin-db';
-import { isMapScene, type MapScene, type MapSceneIndex, type MapCoordinate, type MapOverlay, type MapPredicate } from '@inteyvat-wiki/wiki-contracts/map';
+import type { MapCoordinate, MapOverlay, MapPredicate } from '@inteyvat-wiki/wiki-contracts/map';
 import { build_map_scene_index } from './utils/map_scene_index';
 import { get_map_records } from './utils/map_source';
 import { images } from './utils/images';
@@ -10,9 +10,12 @@ import { checked_map_image, convert_native_boundary, convert_sprite_boundary } f
 import { render_outside_fog } from './utils/map_fog';
 import { map_icon_exporter, map_layer_marker_icons } from './utils/map_icons';
 import { ConvertRaw } from './utils/convert_raw';
-import { t } from './utils/i18n';
+import { message } from './utils/export_message';
+import { isExportMapScene, type ExportMapScene as MapScene, type ExportMapSceneIndex as MapSceneIndex, type MapExport } from './utils/map_export_view';
+import { unique_map_text } from './utils/map_display_text';
 import { map_area } from './utils/map_areas';
 import { map_text_lines } from './utils/map_text';
+import { add_map_place_name_conditions } from './utils/map_place_names';
 import { add_map_mask_conditions } from './utils/map_mask_conditions';
 import { add_map_mask_groups } from './utils/map_mask_groups';
 import { add_map_layer_conditions } from './utils/map_layer_conditions';
@@ -43,8 +46,10 @@ export function map_edge_style(opacity: number, strength: number) {
 export function build_map_scenes(records: MapRecord[], lang: Locale,
     copyImage: (source: string, target: string) => string | null = (source, target) => images.fromPath(source, target),
     stepReferences: ReadonlyMap<number, TaskStepReference> = new Map(), selection?: MapSelection): MapScene[] {
-    const zh = lang === 'zh_hans', byId = new Map(records.map(record => [record.id, record]));
-    const unnamed = (kind: 'scene' | 'floor' | 'layer_extent' | 'layer_group', id: string | number) => t(`map.unnamed.${kind}`, lang).replace('{id}', String(id));
+    const byId = new Map(records.map(record => [record.id, record]));
+    const unnamed = (kind: 'scene' | 'floor' | 'layer_extent' | 'layer_group', id: string | number) => message(`map.unnamed.${kind}`, { id });
+    const floorLabel = (floor: MapRecord) => floor.name || unnamed('floor',
+        typeof floor.data.floor_id === 'number' || typeof floor.data.floor_id === 'string' ? floor.data.floor_id : floor.id);
     const exportIcon = map_icon_exporter(records, copyImage);
     const layerMarkerIcons = map_layer_marker_icons(records, exportIcon);
     const sceneNames = new Map<number, Set<string>>();
@@ -102,32 +107,32 @@ export function build_map_scenes(records: MapRecord[], lang: Locale,
     for (const record of atlasRecords) {
         const data = sourceObject(record.data), display = data.display_geometry;
         if (typeof data.scene_id !== 'number') continue;
-        if (!display || display.space !== 'world-xz') { scene(data.scene_id).issues.push(zh?'部分原生图像的坐标投影尚未校准，未绘制这些图像。':'Some native image projections are uncalibrated; those images are not drawn.'); continue; }
-        if (!data.image_file) { scene(data.scene_id).issues.push(zh?'部分原生图像只有资源引用，尚无已校验的图片文件。':'Some native images have resource references but no verified image file.'); continue; }
+        if (!display || display.space !== 'world-xz') { scene(data.scene_id).issues.push(message('map.issues.image_projection')); continue; }
+        if (!data.image_file) { scene(data.scene_id).issues.push(message('map.issues.no_verified_image')); continue; }
         if (!Array.isArray(display.corners) || display.corners.length !== 4 || display.corners.some((point: any) => !Number.isFinite(point.x) || !Number.isFinite(point.y))) throw new Error(`Invalid native image corners: ${record.id}`);
         const map = scene(data.scene_id), assetKey = map_atlas_key(record);
-        if (atlasConflicts.has(assetKey)) { map.issues.push(`${zh ? '同一图像存在尚未区分的原生布局，未绘制' : 'Multiple native layouts share this image and remain unresolved; not drawn'}: ${data.asset_name}`); continue; }
+        if (atlasConflicts.has(assetKey)) { map.issues.push(message('map.issues.layout_conflict', { asset: data.asset_name })); continue; }
         if (renderedAtlas.has(assetKey)) continue;
         if (typeof data.image_sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(data.image_sha256)) throw new Error(`Missing native image identity: ${record.id}`);
         if (createHash('sha256').update(fs.readFileSync(String(data.image_file))).digest('hex') !== data.image_sha256) throw new Error(`Native map image changed after snapshot preparation: ${record.id}`);
         const url = copyImage(String(data.image_file), `map/scenes/${map.id}/${record.id}`);
-        if (!url) { map.issues.push(`${zh ? '原生图像缺失' : 'Missing native image'}: ${record.id}`); continue; }
+        if (!url) { map.issues.push(message('map.issues.missing_image', { id: record.id })); continue; }
         const corners = [3,2,1,0].map(index => ({ x: Number(display.corners[index].x), y: Number(display.corners[index].y) })) as [MapCoordinate,MapCoordinate,MapCoordinate,MapCoordinate];
         const bounds = extend(undefined, corners)!;
         const layerId = data.floor_id ? `floor-${data.floor_id}` : undefined;
-        const condition: MapPredicate = {op:'unknown',reason:zh?'完整显示条件尚未还原':'The complete visibility condition is unconfirmed'};
+        const condition: MapExport<MapPredicate> = {op:'unknown',reason:message('map.condition.unconfirmed_visibility')};
         const alpha = Array.isArray(data.component_color) ? Number(data.component_color[3]) : 1;
         if (!Number.isFinite(alpha) || alpha < 0 || alpha > 1) throw new Error('Invalid native component opacity');
-        if (Array.isArray(data.component_color) && data.component_color.slice(0,3).some(value=>value!==1)) map.issues.push(zh?'部分原生图像使用额外颜色乘算，当前仅应用原图与不透明度。':'Some native images use additional color multiplication; only the original image and opacity are currently applied.');
+        if (Array.isArray(data.component_color) && data.component_color.slice(0,3).some(value=>value!==1)) map.issues.push(message('map.issues.image_tint'));
         const material = data.material, edge = material?.softEdge;
         const edgeStyle = material?.shaderStatus === 'verified-shader-bytes' && edge?.enabled ? map_edge_style(alpha, edge.strength) : undefined;
-        if (edge?.enabled && !edgeStyle) map.issues.push(zh ? '部分原生图像的边缘着色器尚未验证，未假设柔边公式相同。' : 'Some native edge shaders are unverified; their fade formula is not assumed.');
-        if (material?.smoothMaskEnabled) map.issues.push(zh ? '部分原生图像的全局裁剪仍未还原。' : 'Global clipping is not yet reconstructed for some native images.');
+        if (edge?.enabled && !edgeStyle) map.issues.push(message('map.issues.edge_shader'));
+        if (material?.smoothMaskEnabled) map.issues.push(message('map.issues.global_clipping'));
         const order=orderRanks.get(record.id);
         // Different prefab roots have no verified global order. Only their native
         // child order is applied within fixed Wiki presentation bands.
         const anchor=layerId?10000:1000;
-        const output: MapOverlay = { id: record.id, image: url, label: '', bounds, corners, kind: layerId ? 'layer' : 'cover',
+        const output: MapExport<MapOverlay> = { id: record.id, image: url, label: '', bounds, corners, kind: layerId ? 'layer' : 'cover',
             zIndex: anchor+(order ?? 0), evidence:'native', conditionEvidence:'unresolved', opacity:edgeStyle?.opacity ?? alpha,
             ...(layerId?{layerId}:{}), ...(condition?{condition}:{}), ...(edgeStyle?{edgeFade:edgeStyle.edgeFade}:{}) };
         map.overlays.push(output);
@@ -135,7 +140,7 @@ export function build_map_scenes(records: MapRecord[], lang: Locale,
         renderedAtlas.add(assetKey);
         if (layerId && !map.layers.some(layer => layer.id === layerId)) {
             const floor = byId.get(layerId);
-            if (floor) map.layers.push({ id:layerId,label:floor.name || layerId,groupId:`layer-group-${floor.data.group_id}`,order:typeof floor.data.number === 'number'?floor.data.number:0 });
+            if (floor) map.layers.push({ id:layerId,label:floorLabel(floor),groupId:`layer-group-${floor.data.group_id}`,order:typeof floor.data.number === 'number'?floor.data.number:0 });
         }
         addExtent(data.scene_id, bounds);
         if (backdropExtents.has(data.scene_id)) backdropExtents.set(data.scene_id, extend(backdropExtents.get(data.scene_id), bounds)!);
@@ -146,14 +151,13 @@ export function build_map_scenes(records: MapRecord[], lang: Locale,
             const entry = selection.get(data.scene_id);
             if (!entry) continue;
             if (record.kind === 'world_area' && !entry.areas.has(record.id)) continue;
-            if (['point', 'viewpoint', 'npc_instance'].includes(record.kind) && !entry.places.has(record.id)) continue;
+            if (['point', 'viewpoint', 'npc_instance', 'cross_scene_entry'].includes(record.kind) && !entry.places.has(record.id)) continue;
             if (record.kind === 'map_place' && !entry.labels.has(record.id)) continue;
         }
         if (record.kind === 'resource' && data.category === 'outside-fog') {
             const map = scene(data.scene_id);
             map.overlays.push(...render_outside_fog(data, map.id));
-            map.issues.push(zh ? '外围遮挡沿原生区域灰度遮罩的 0.5 等值线合并裁切，使用纯黑背景和青绿色描边；这是全部区域已开放的静态展示样式，未模拟原生云雾、边缘扰动、开放过程及动画。'
-                : 'Outer fog follows the union of native masks’ 0.5 contours with a pure black background and cyan-green outline; this static all-areas-open style does not simulate native clouds, edge distortion, unlocking or animation.');
+            map.issues.push(message('map.issues.outer_fog'));
         } else if (record.kind === 'resource' && data.category === 'native-boundary') {
             if ((selection || directory).get(data.scene_id)?.boundary !== record.id) continue;
             const map = scene(data.scene_id);
@@ -165,13 +169,13 @@ export function build_map_scenes(records: MapRecord[], lang: Locale,
         } else if (record.kind === 'floor') {
             if (typeof data.scene_id !== 'number') continue;
             const map=scene(data.scene_id);
-            if (!map.layers.some(layer=>layer.id===record.id)) map.layers.push({id:record.id,label:record.name || unnamed('floor', data.floor_id),groupId:`layer-group-${data.group_id}`,order:typeof data.number==='number'?data.number:0});
+            if (!map.layers.some(layer=>layer.id===record.id)) map.layers.push({id:record.id,label:floorLabel(record),groupId:`layer-group-${data.group_id}`,order:typeof data.number==='number'?data.number:0});
         } else if (record.kind === 'layer_region') {
             if (typeof data.scene_id !== 'number' || !Array.isArray(data.footprints)) continue;
             const map = scene(data.scene_id), sourceLayer = byId.get(`layer-${data.layer_id}`), floor = sourceLayer && byId.get(`floor-${sourceLayer.data.floor_id}`);
-            if (record.diagnostics.some(code=>code.startsWith('layer_region_shape_projection_unresolved:'))) map.issues.push(zh?'部分楼层选择空间的形状尚未还原，当前只显示已验证的部分。':'Some layer-selection volume shapes remain unresolved; only verified shapes are displayed.');
+            if (record.diagnostics.some(code=>code.startsWith('layer_region_shape_projection_unresolved:'))) map.issues.push(message('map.issues.layer_shape'));
             const layerId = floor?.id;
-            if (floor && !map.layers.some(layer => layer.id === floor.id)) map.layers.push({ id:floor.id,label:floor.name || floor.id,groupId:`layer-group-${floor.data.group_id}`,order:typeof floor.data.number === 'number'?floor.data.number:0 });
+            if (floor && !map.layers.some(layer => layer.id === floor.id)) map.layers.push({ id:floor.id,label:floorLabel(floor),groupId:`layer-group-${floor.data.group_id}`,order:typeof floor.data.number === 'number'?floor.data.number:0 });
             for (const [index, footprint] of data.footprints.entries()) {
                 const rings: MapCoordinate[][] = [], circles: Array<{center:MapCoordinate;radius:number}> = [];
                 if (footprint.kind === 'polygon') {
@@ -194,6 +198,22 @@ export function build_map_scenes(records: MapRecord[], lang: Locale,
             const area = map_area(record, byId);
             scene(data.scene_id as number).areas!.push(area);
             addExtent(data.scene_id as number, area.polygons.flatMap(polygon => polygon.points));
+        } else if (record.kind === 'cross_scene_entry') {
+            const entry = ConvertRaw.get_map_cross_scene_entry(record);
+            const destination = (selection || directory).get(entry.destinationScene)?.id;
+            if (!entry.art || !destination) throw new Error(`Missing art or destination for ${record.id}`);
+            const exportArt = (source: typeof entry.art.icon, role: 'icon' | 'picture') => {
+                checked_map_image(source);
+                const url = copyImage(source.file, `map/cross-scene-entries/${record.id}-${role}-${source.sha256.slice(0, 12)}`);
+                if (!url) throw new Error(`Unable to export ${role} for ${record.id}`);
+                return url;
+            };
+            const id = ConvertRaw.get_map_id(record.id);
+            const position = { x: entry.position.x, y: entry.position.z };
+            scene(entry.sourceScene).markers.push({ id, recordId: id, kind: 'cross-scene-entry', position, destination,
+                label: map_text_lines(record.name), description: map_text_lines(record.description),
+                icon: exportArt(entry.art.icon, 'icon'), image: exportArt(entry.art.picture, 'picture') });
+            addExtent(entry.sourceScene, [position]);
         } else if (record.kind === 'point' || record.kind === ('viewpoint' as any) || record.kind === ('npc_instance' as any) || record.kind === ('map_place' as any)) {
             const position = projection(data.position); if (!position || typeof data.scene_id !== 'number') continue;
             const map = scene(data.scene_id), isViewpoint = record.kind === ('viewpoint' as any), isNpc = record.kind === ('npc_instance' as any), isPlace = record.kind === ('map_place' as any);
@@ -201,15 +221,14 @@ export function build_map_scenes(records: MapRecord[], lang: Locale,
             // Filter before bounds/layer/state accumulation as well as marker creation.
             if (record.kind === 'point' && ConvertRaw.get_map_point_metadata(data).display?.exclude) continue;
             const visibility = ConvertRaw.get_map_point_visibility(data.visibility);
-            let condition: MapPredicate | undefined;
-            // Curated text labels show their original name without a player-state preview.
-            // Unresolved name-rule evidence remains in the catalogue.
+            let condition: MapExport<MapPredicate> | undefined;
+            // A text rename does not control the marker's visibility.
             if (isPlace) condition = undefined;
             else if (visibility === 'never' || visibility === 'hidden' || data.invisible === true) condition = { op: 'constant', value: false };
             // Wiki shows selected places independently of player unlock progress.
             // Preserve source visibility in the catalogue, without exporting an unlock control.
             else if (visibility === 'always' || visibility === 'when_unlocked') condition = { op: 'constant', value: true };
-            else condition = { op: 'unknown', reason: zh ? '源配置未给出完整显示条件' : 'The complete visibility condition is unspecified' };
+            else condition = { op: 'unknown', reason: message('map.condition.unspecified_visibility') };
             const layerId = data.floor_id ? `floor-${data.floor_id}` : undefined;
             const pointKind = ConvertRaw.get_map_point_marker_kind(data.point_class);
             const iconRecord = byId.get(record.relations.find(relation => relation.role === 'map_icon' && relation.category === 'maps')?.id || '');
@@ -224,12 +243,13 @@ export function build_map_scenes(records: MapRecord[], lang: Locale,
             map.markers.push(marker);
             if (layerId && !map.layers.some(layer => layer.id === layerId)) {
                 const floor = byId.get(layerId);
-                if (floor) map.layers.push({ id: layerId, label: floor.name || layerId, groupId: `layer-group-${floor.data.group_id}`, order: typeof floor.data.number === 'number' ? floor.data.number : 0 });
+                if (floor) map.layers.push({ id: layerId, label: floorLabel(floor), groupId: `layer-group-${floor.data.group_id}`, order: typeof floor.data.number === 'number' ? floor.data.number : 0 });
             }
             addExtent(data.scene_id, [position]);
         }
     }
     for (const [id, map] of scenes) {
+        const renameTargets = add_map_place_name_conditions(map, byId, stepReferences);
         add_map_mask_conditions(map,records,new Map(map.overlays.flatMap(overlay=>{
             const source=overlaySources.get(`${map.id}/${overlay.id}`);return source?[[overlay.id,source] as const]:[];
         })),lang,stepReferences);
@@ -241,15 +261,15 @@ export function build_map_scenes(records: MapRecord[], lang: Locale,
             const source = overlaySources.get(`${map.id}/${overlay.id}`); return source ? [[overlay.id, source] as const] : [];
         })), lang, stepReferences);
         const selected = selection?.get(id);
-        if (selected) add_map_mask_groups(map, selected.maskGroups, lang);
+        if (selected) add_map_mask_groups(map, selected.maskGroups, lang, selected.renameGroups, renameTargets);
         const bounds = backdropExtents.get(id) || extents.get(id); if (bounds) {
             const padding = 64;
             map.bounds = [{ x: bounds[0].x - padding, y: bounds[0].y - padding }, { x: bounds[1].x + padding, y: bounds[1].y + padding }];
         }
-        if (!map.overlays.some(overlay => overlay.kind === 'base')) map.issues.push(zh ? '此场景尚未提供底图，按游戏坐标展示地点与范围。' : 'No background is available; points and regions use game coordinates.');
-        map.issues = [...new Set(map.issues)];
+        if (!map.overlays.some(overlay => overlay.kind === 'base')) map.issues.push(message('map.issues.no_background'));
+        map.issues = unique_map_text(map.issues);
         if (layerMarkerIcons && map.markers.some(marker => marker.layerId)) map.layerMarkerIcons = layerMarkerIcons;
-        const key = map.id; if (!isMapScene(map)) throw new Error(`Invalid converted map scene: ${key}`);
+        const key = map.id; if (!isExportMapScene(map)) throw new Error(`Invalid converted map scene: ${key}`);
     }
     return [...scenes.values()];
 }

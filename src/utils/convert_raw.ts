@@ -1,6 +1,7 @@
 
 import { furnitureRoles } from './furniture_roles';
-import type { Character, Weapon, MapRecord } from '@inteyvat-wiki/genshin-db';
+import type { Character, Weapon, MapRecord, RegionIntro } from '@inteyvat-wiki/genshin-db';
+import { isGeographyVersion } from '@inteyvat-wiki/wiki-contracts/geography';
 import type { MapCatalogueKind, MapRegion } from '@inteyvat-wiki/wiki-contracts/map';
 import { map_area_polygon } from './map_areas';
 import { map_initial_state, map_state_write, map_level_state, map_level_write, map_layer_write } from './map_state_replay';
@@ -8,6 +9,7 @@ import { map_initial_state, map_state_write, map_level_state, map_level_write, m
 import type { ElementType, WeaponType } from '@inteyvat-wiki/wiki-contracts/common';
 import type { OutfitType } from '@inteyvat-wiki/wiki-contracts/outfit';
 import type { ArchiveCategory, ArchiveType, ArchiveTalk, CardType } from '@inteyvat-wiki/wiki-contracts/archive';
+import type { TaskWire } from '~/types/task_export';
 import type { MiscType, TutorialCategory, MessageKind, LoadingAction, LoadingTerrain, LoadingDungeonType } from '@inteyvat-wiki/wiki-contracts/misc';
 
 import { images, prefer_image } from './images';
@@ -135,8 +137,10 @@ const map_catalogue_kinds: Record<string, MapCatalogueKind> = {
     limit_region: 'boundary', open_state: 'access-rule', quest_event: 'state-change', map_tag: 'map-tag',
     map_icon: 'map-icon', map_settings: 'map-settings', resource: 'resource',
     viewpoint: 'viewpoint', npc_instance: 'npc-instance', layer_region: 'layer-region', ability_map: 'ability-map', boundary_geometry: 'boundary-geometry',
-    map_trigger: 'map-trigger', map_place: 'map-place',
+    map_trigger: 'map-trigger', map_place: 'map-place', cross_scene_entry: 'cross-scene-entry',
 };
+
+const map_cross_scene_fields = ['scene_id', 'target_scene_id', 'position', 'icon_key', 'picture_key', 'icon', 'picture'];
 
 const map_catalogue_fields: Record<string, string[]> = {
     scene: ['scene_id', 'scene_type', 'script', 'world_scene_id', 'image_scene_id', 'fixed_time', 'allow_map_mark', 'boundary_values'],
@@ -151,6 +155,7 @@ const map_catalogue_fields: Record<string, string[]> = {
         'building_type', 'map_icon_id', 'icon', 'title_text_id', 'description_text_id', 'name_source', 'description_source', 'dungeon_entry_id',
         'statue_city_id', 'icon_source', 'dungeon_entry_type', 'dungeon_entry_category', 'entry_access', 'presence', 'transport_subtype', 'map_display'],
     point_collection: ['scene_id', 'count'],
+    cross_scene_entry: map_cross_scene_fields,
     level_tag: ['tag_id', 'scene_id', 'add_scene_tags', 'remove_scene_tags', 'fixed_time', 'can_fix_time', 'map_areas'],
     scene_tag: ['tag_id', 'scene_id', 'default_valid', 'independent', 'conditions'],
     limit_region: ['region_id', 'scene_id', 'region_type', 'order', 'hide_paimon', 'open_state_name', 'open_state_id', 'reminder_id', 'polygons', 'geometry_status'],
@@ -236,7 +241,7 @@ const map_catalogue_enums = {
 function convert_map_id(value: string): string {
     const prefixes = { 'open-state-': 'access-rule-', 'quest-event-': 'state-change-', 'limit-region-': 'boundary-', 'point-collection-': 'point-set-' };
     for (const [from, to] of Object.entries(prefixes)) if (value.startsWith(from)) return to + value.slice(from.length);
-    if (/^(?:scene|world-area|map-area|layer-group|floor|layer|label|point|level-tag|scene-tag|map-tag|map-icon|map-settings|resource|viewpoint|npc-instance|layer-region|ability-map|boundary-geometry|map-trigger|map-place)-[a-zA-Z0-9_.-]+$/.test(value)) return value;
+    if (/^(?:scene|world-area|map-area|layer-group|floor|layer|label|point|level-tag|scene-tag|map-tag|map-icon|map-settings|resource|viewpoint|npc-instance|layer-region|ability-map|boundary-geometry|map-trigger|map-place|cross-scene-entry)-[a-zA-Z0-9_.-]+$/.test(value)) return value;
     throw new Error(`Unmapped map record identity: ${value}`);
 }
 function map_known(value: unknown, allowed: readonly string[], context: string): string {
@@ -281,6 +286,40 @@ function convert_limit_outline(record: MapRecord): MapRegion {
     const extent = map_optional_enum({ POLYGON_AREA_TYPE_OUTSIDE: 'outside' }, polygon.area_type, 'limit outline extent');
     return { id: convert_map_id(record.id), label: '', kind: 'playable-boundary', evidence: 'native',
         rings: [ring], ...(extent ? { extent } : {}) };
+}
+
+function convert_region_intro_source(record: RegionIntro) {
+    const version = record.releaseVersion;
+    if (!Number.isSafeInteger(record.id) || record.id <= 0 || !isGeographyVersion(version))
+        throw new Error(`Invalid region introduction identity or version: ${record.id}`);
+    const backgrounds = map_source_list(record.backgroundImages).map(value => {
+        const image = map_source_object(value, ['file', 'sha256', 'width', 'height'], 'region introduction background');
+        const width = map_source_number(image.width), height = map_source_number(image.height);
+        if (!Number.isSafeInteger(width) || width < 1 || !Number.isSafeInteger(height) || height < 1)
+            throw new Error(`Invalid region introduction image size: ${record.id}`);
+        return { file: map_source_string(image.file), sha256: map_source_string(image.sha256) };
+    });
+    return { version, title: map_source_string(record.name), description: map_source_string(record.description), backgrounds };
+}
+
+function convert_map_cross_scene_entry(record: MapRecord) {
+    const data = map_source_object(record.data, map_cross_scene_fields, record.id);
+    const point = map_source_object(data.position, ['x', 'y', 'z'], 'cross-scene entry coordinate');
+    for (const value of [data.icon_key, data.picture_key]) {
+        const key = map_source_string(value);
+        if (!/^[1-9]\d{0,19}$/.test(key) || BigInt(key) > 0xffffffffffffffffn)
+            throw new Error(`Invalid cross-scene art key: ${record.id}`);
+    }
+    const image = (value: unknown) => {
+        const source = map_source_object(value, ['file', 'sha256'], 'cross-scene entry image');
+        return { file: map_source_string(source.file), sha256: map_source_string(source.sha256) };
+    };
+    if ((data.icon === undefined) !== (data.picture === undefined)) throw new Error(`Incomplete cross-scene art: ${record.id}`);
+    return {
+        sourceScene: map_source_number(data.scene_id), destinationScene: map_source_number(data.target_scene_id),
+        position: { x: map_source_number(point.x), y: map_source_number(point.y), z: map_source_number(point.z) },
+        art: data.icon === undefined ? undefined : { icon: image(data.icon), picture: image(data.picture) },
+    };
 }
 
 /** Check source evolution even for omitted metadata; only explicitly constructed fields can leave this boundary. */
@@ -333,6 +372,7 @@ function convert_map_record_source(record: MapRecord): ConvertedMapRecord {
             ConvertRaw.get_map_point_marker_kind(data.point_class); ConvertRaw.get_map_point_visibility(data.visibility);
             boolean('unlocked', 'forbid_simple_unlock'); numeric('show_level'); position(); break;
         case 'point_collection': numeric('count'); break;
+        case 'cross_scene_entry': result.position = convert_map_cross_scene_entry(record).position; break;
         case 'level_tag':
             boolean('can_fix_time'); numeric('fixed_time');
             for (const entry of map_source_list(data.map_areas)) {
@@ -432,7 +472,10 @@ function convert_map_record_source(record: MapRecord): ConvertedMapRecord {
     }
     for (const value of map_source_list(source.texts)) {
         const entry = map_source_object(value, ['role', 'text', 'hash'], 'map text');
-        map_known(entry.role, map_catalogue_roles, 'map text role'); result.texts.push(map_source_string(entry.text));
+        map_known(entry.role, map_catalogue_roles, 'map text role');
+        const text = map_source_string(entry.text);
+        // Point aliases are developer identifiers, not extra player-facing text.
+        if (source.kind !== 'point' || entry.role !== 'alias') result.texts.push(text);
     }
     for (const value of map_source_list(source.relations)) {
         const entry = map_source_object(value, ['role', 'category', 'id'], 'map relation');
@@ -486,6 +529,8 @@ export const ConvertRaw = {
     get_map_boundary_parts: convert_boundary_parts,
     get_map_limit_outline: convert_limit_outline,
     get_map_record: convert_map_record_source,
+    get_map_cross_scene_entry: convert_map_cross_scene_entry,
+    get_region_intro: convert_region_intro_source,
     get_map_id: convert_map_id,
     get_map_point_display: convert_map_point_display,
     get_map_point_metadata: convert_map_point_metadata,
@@ -680,7 +725,7 @@ export const ConvertRaw = {
     },
 
     // Keep condition identities consistent in both tokens and dialogue flows.
-    convert_dialogue_keys: (value: ArchiveTalk): ArchiveTalk => {
+    convert_dialogue_keys: (value: TaskWire<ArchiveTalk>): TaskWire<ArchiveTalk> => {
         function convert(value: string, key: string): string {
             if (key === 'subtitle' && value.startsWith('QUEST_COND_')) return mapped_key(condition_keys, value, 'condition');
             if (key === 'id' && value.startsWith('["QUEST_COND_')) {
@@ -694,7 +739,7 @@ export const ConvertRaw = {
         // Only string-valued id/subtitle fields change; no literal-preserving T -> T promise.
         const result = structuredClone(value);
         function visit(value: unknown): void {
-            if (!value || typeof value !== 'object') return;
+            if (!value || typeof value !== 'object' || Object.hasOwn(value, '$t')) return;
             for (const [key, child] of Object.entries(value)) {
                 if (typeof child === 'string') Reflect.set(value, key, convert(child, key));
                 else visit(child);

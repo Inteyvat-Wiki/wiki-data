@@ -1,7 +1,7 @@
 import path from 'node:path';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { isMapScene, isMapSceneIndex } from '@inteyvat-wiki/wiki-contracts/map';
+import { isExportMapScene, isExportMapSceneIndex } from '../src/utils/map_export_view';
 import { build_map_scene_index } from '../src/utils/map_scene_index';
 import { initialize_genshin } from '../src/utils/genshin';
 import { gen_map_catalogue } from '../src/map_catalogue';
@@ -23,10 +23,10 @@ async function main() {
         const updates = map_languages.map(lang => {
             const directory = path.join(output, lang, 'map'), file = path.join(directory, 'scenes.json');
             const old: unknown = JSON.parse(fs.readFileSync(file, 'utf8'));
-            assert(isMapSceneIndex(old), `Invalid map index: ${file}`);
+            assert(isExportMapSceneIndex(old), `Invalid map index: ${file}`);
             const scenes = old.scenes.map(entry => {
                 const scene: unknown = JSON.parse(fs.readFileSync(path.join(directory, 'scenes', entry.id + '.json'), 'utf8'));
-                assert(isMapScene(scene) && scene.id === entry.id, `Invalid exported scene: ${entry.id}`);
+                assert(isExportMapScene(scene) && scene.id === entry.id, `Invalid exported scene: ${entry.id}`);
                 return scene;
             });
             return { file, index:build_map_scene_index(scenes) };

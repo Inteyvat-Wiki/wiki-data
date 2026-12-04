@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { isMapCatalogue, isMapScene, isMapSceneIndex } from '@inteyvat-wiki/wiki-contracts/map';
+import { isMapCatalogue } from '@inteyvat-wiki/wiki-contracts/map';
+import { isExportMapScene, isExportMapSceneIndex } from '../src/utils/map_export_view';
 import { readPngHeader } from '@inteyvat-wiki/resource-tools';
 
 const root = path.resolve(process.argv[2] || process.env.WIKI_DATA_OUTPUT || 'data');
@@ -16,7 +17,7 @@ function image(reference: string) {
 const sceneIds: string[][] = [];
 for (const language of ['zh_hans', 'en']) {
     const catalogue = read(`${language}/map/catalogue.json`), index = read(`${language}/map/scenes.json`);
-    assert(isMapCatalogue(catalogue), 'Invalid map catalogue'); assert(isMapSceneIndex(index), 'Invalid map scene index');
+    assert(isMapCatalogue(catalogue), 'Invalid map catalogue'); assert(isExportMapSceneIndex(index), 'Invalid map scene index');
     const ids = new Set(catalogue.items.map(item => item.id));
     for (const item of catalogue.items) {
         assert.deepEqual(item.details, [], `${item.id}: auxiliary details survived export`);
@@ -28,10 +29,10 @@ for (const language of ['zh_hans', 'en']) {
     const counts = { records: ids.size, scenes: index.scenes.length, overlays: 0, markers: 0, regions: 0, areas: 0, areaPolygons: 0, layers: 0, nativeImages: 0, meshes: 0 };
     for (const entry of index.scenes) {
         const scene = read(`${language}/map/scenes/${entry.id}.json`);
-        assert(isMapScene(scene) && scene.id === entry.id, `Invalid scene ${entry.id}`);
+        assert(isExportMapScene(scene) && scene.id === entry.id, `Invalid scene ${entry.id}`);
         assert(scene.overlays.some(overlay => overlay.kind === 'base' && overlay.evidence === 'native'), `${entry.id}: scene has no native base map`);
         assert(Array.isArray(scene.maskGroups), `${entry.id}: missing explicit mask groups`);
-        assert.equal(scene.label, entry.label, `${entry.id}: stale scene title`);
+        assert.deepEqual(scene.label, entry.label, `${entry.id}: stale scene title`);
         assert.deepEqual(entry.placeIds, scene.markers.filter(marker => marker.kind !== 'label').map(marker => marker.id), `${entry.id}: stale place index`);
         if (scene.markers.some(marker => marker.layerId)) assert(scene.layerMarkerIcons, `${entry.id}: missing layer marker badges`);
         if (scene.layerMarkerIcons) { image(scene.layerMarkerIcons.normal); image(scene.layerMarkerIcons.active); }
@@ -53,6 +54,11 @@ for (const language of ['zh_hans', 'en']) {
         for (const marker of scene.markers) {
             if (marker.recordId) assert(ids.has(marker.recordId), `${entry.id}: missing marker record ${marker.recordId}`);
             if (marker.icon) image(marker.icon);
+             if (marker.kind === 'cross-scene-entry') {
+                 assert(marker.image && marker.icon && marker.label && marker.description, `${marker.id}: incomplete cross-scene entry`);
+                 image(marker.image);
+                 assert(index.scenes.some(target => target.id === marker.destination && target.id !== scene.id), `${marker.id}: missing destination map`);
+             }
         }
         for (const region of scene.regions) if (region.mesh) { image(region.mesh.texture); counts.meshes++; }
     }

@@ -20,9 +20,14 @@ export function convert_map_record(record: MapRecord, _lang: Locale, icon?: stri
         label: escape_map_text(map_text_lines(source.name)), description: escape_map_text(map_text_lines(source.description)),
         // Required by the shared schema. Research metadata stays in the upstream cache.
         details: [], issues: [],
-        texts: source.texts.map(text => ({ label: '', text: escape_map_text(map_text_lines(text)) })),
+        texts: [],
         relations: source.related.map(id => ({ label: '', target: { category: 'map', id } })),
     };
+    const displayed = new Set(['', result.label, result.description]);
+    for (const value of source.texts) {
+        const text = escape_map_text(map_text_lines(value));
+        if (!displayed.has(text)) { displayed.add(text); result.texts.push({ label: '', text }); }
+    }
     if (icon) result.icon = icon;
     if (source.position) result.position = { x: source.position.x, y: source.position.y, z: source.position.z };
     return result;

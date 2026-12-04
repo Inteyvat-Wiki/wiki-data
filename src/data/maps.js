@@ -18,6 +18,14 @@ const data = {
                 "zh_hans": "提瓦特",                                                           // UI_MAP_TABBUTTON_TAB_TIVAT
                 "en": "Teyvat",
             },
+            // 改名规则按源规则 ID 归入同一片区；只共享查看入口，不共享触发条件。
+            "renameGroups": {
+                "mask-area-36": ["label-41", "label-37"],                      // 舍身步道 → 舍身陷坑
+                "mask-area-37": ["label-40", "label-36"],                      // 沙之眼 → 圣显厅
+                "mask-area-44": ["label-43", "label-44"],                      // 神弃殿阁 → 「神的棋盘」
+                "mask-area-62-63": ["label-78"],                               // 浮羽之湾
+                "mask-layer-group-23": ["label-87"],                           // 已然破碎的「谧源所」
+            },
             // #region maskGroups 遮罩片区；仅整理查看入口，不合并条件或推断互斥。
             // 标记位置由组内每张图片的中心取算术平均，不维护手工坐标。
             "maskGroups": {
@@ -1213,6 +1221,15 @@ const data = {
                 // #endregion surfaceLabels
             ],
             "places": [
+                // #region places:cross-scene-entries 跨场景入口
+                "cross-scene-entry-1", // 层岩巨渊·地下矿区
+                "cross-scene-entry-2", // 渊下宫
+                "cross-scene-entry-3", // 旧日之海
+                "cross-scene-entry-4", // 远古圣山
+                "cross-scene-entry-5", // 空之神殿
+                "cross-scene-entry-6", // 霜月
+                // #endregion places:cross-scene-entries
+
                 // #region places:world-area-10600 风息山
                 "point-3-1865",                                                             // 传送锚点
                 "point-3-1885",                                                             // 七天神像-风
@@ -1442,7 +1459,7 @@ const data = {
                 "point-3-127",                                                              // 传送锚点
                 "point-3-128",                                                              // 传送锚点
                 "point-3-137",                                                              // 孤云凌霄之处
-                "point-3-151",                                                              // 海灯节
+                // "point-3-151",                                                              // 海灯节
                 "point-3-155",                                                              // 传送锚点
                 "point-3-156",                                                              // 传送锚点
                 "point-3-157",                                                              // 铁匠铺
@@ -1827,7 +1844,7 @@ const data = {
                 // #endregion places:world-area-5000
 
                 // #region places:world-area-50100 白露区
-                "point-3-1340",                                                             // 海露港港口
+                // "point-3-1340",                                                             // 海露港港口
                 "point-3-770",                                                              // 七天神像-水
                 "point-3-868",                                                              // 传送锚点
                 "point-3-904",                                                              // 传送锚点
@@ -2082,8 +2099,8 @@ const data = {
                 // "point-3-1425",                                                             // 未提供名称
                 "point-3-1427",                                                             // 传送锚点
                 "point-3-1432",                                                             // 传送锚点
-                "point-3-1466",                                                             // 悬浮小屋
-                "point-3-1468",                                                             // 悬浮小屋
+                // "point-3-1466",                                                             // 悬浮小屋
+                // "point-3-1468",                                                             // 悬浮小屋
                 // "point-3-1469",                                                             // 马尼菲科的摄影点位
                 "point-3-1478",                                                             // 北部营地
                 "point-3-1480",                                                             // 传送锚点

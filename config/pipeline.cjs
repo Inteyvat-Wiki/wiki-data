@@ -4,9 +4,9 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..');
-const resourceKeys = ['miliastra', 'profileFrames', 'maps', 'mapIcons', 'worldAreas', 'mapAreaConfigs', 'mapBase', 'mapFog', 'mapEffects', 'mapLimitOutlines', 'levelTags'];
+const resourceKeys = ['miliastra', 'profileFrames', 'maps', 'mapIcons', 'worldAreas', 'mapAreaConfigs', 'mapBase', 'mapFog', 'mapEffects', 'mapLimitOutlines', 'levelTags', 'mapCrossScenes'];
 const resourceEnv = ['MILIASTRA_RESOURCE_CACHE', 'PROFILE_FRAME_RESOURCE_CACHE', 'MAP_RESOURCE_CACHE', 'MAP_ICON_RESOURCE_CACHE',
-    'MAP_WORLD_AREA_RESOURCE_CACHE', 'MAP_AREA_CONFIG_RESOURCE_CACHE', 'MAP_BASE_RESOURCE_CACHE', 'MAP_FOG_RESOURCE_CACHE', 'MAP_EFFECT_RESOURCE_CACHE', 'MAP_LIMIT_OUTLINE_RESOURCE_CACHE', 'MAP_LEVEL_TAG_RESOURCE_CACHE'];
+    'MAP_WORLD_AREA_RESOURCE_CACHE', 'MAP_AREA_CONFIG_RESOURCE_CACHE', 'MAP_BASE_RESOURCE_CACHE', 'MAP_FOG_RESOURCE_CACHE', 'MAP_EFFECT_RESOURCE_CACHE', 'MAP_LIMIT_OUTLINE_RESOURCE_CACHE', 'MAP_LEVEL_TAG_RESOURCE_CACHE', 'MAP_CROSS_SCENE_RESOURCE_CACHE'];
 
 function object(value, keys, label) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`${label} must be an object`);

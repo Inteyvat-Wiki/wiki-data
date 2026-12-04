@@ -1,4 +1,4 @@
-import type { Lang } from './utils/i18n';
+import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
 import type { MapRecord } from '@inteyvat-wiki/genshin-db';
 import { gen_map_catalogue } from './map_catalogue';
 import { gen_map_scenes } from './map_scenes';

@@ -4,6 +4,7 @@ import { map_atlas_key, map_atlas_layouts, map_mask_controllers } from './map_at
 import { statSync } from 'node:fs';
 import { get_map_records, map_languages, type MapLanguage } from './map_source';
 import type { MapRecord } from '@inteyvat-wiki/genshin-db';
+import { ConvertRaw } from './convert_raw';
 
 function is_map_image_file(file: unknown) {
     if (typeof file !== 'string') return false;
@@ -41,6 +42,22 @@ function inspect_map_masks(records: MapRecord[], selection: MapSelection) {
     return issues;
 }
 
+function inspect_cross_scene_entries(records: MapRecord[], selection: MapSelection) {
+    const places = new Set([...selection.values()].flatMap(scene => [...scene.places]));
+    const issues: string[] = [];
+    for (const record of records) {
+        if (record.kind !== 'cross_scene_entry' || !places.has(record.id)) continue;
+        try {
+            const entry = ConvertRaw.get_map_cross_scene_entry(record);
+            if (!selection.has(entry.destinationScene)) issues.push(`Cross-scene entry has no exported destination: ${record.id}`);
+            if (!record.name || !record.description) issues.push(`Cross-scene entry is missing game text: ${record.id}`);
+            if (!entry.art || !is_map_image_file(entry.art.icon.file) || !is_map_image_file(entry.art.picture.file))
+                issues.push(`Cross-scene entry is missing client art: ${record.id}. Prepare the mapCrossScenes resource cache.`);
+        } catch (error) { issues.push(`${record.id}: ${error instanceof Error ? error.message : String(error)}`); }
+    }
+    return issues;
+}
+
 /** Run before any export writes. Equal failures from both languages are listed once. */
 export function prepare_map_export(catalogueOnly = false, read: (lang: MapLanguage) => MapRecord[] = get_map_records, directory: unknown = mapDirectory) {
     const issues = new Map<string, MapLanguage[]>();
@@ -57,7 +74,7 @@ export function prepare_map_export(catalogueOnly = false, read: (lang: MapLangua
         records.set(lang, source);
         if (!catalogueOnly) {
             const { selection, issues: directoryIssues } = inspect_map_directory(source, directory);
-            for (const issue of [...directoryIssues, ...inspect_map_masks(source, selection)]) add(lang, issue);
+            for (const issue of [...directoryIssues, ...inspect_map_masks(source, selection), ...inspect_cross_scene_entries(source, selection)]) add(lang, issue);
         }
     }
     if (issues.size) throw new Error(`Map export preflight found ${issues.size} issue(s):\n`
