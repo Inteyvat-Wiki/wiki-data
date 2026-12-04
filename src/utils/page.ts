@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { PageDataTrait } from '@inteyvat-wiki/wiki-contracts/common';
+import type { ExportText } from './export_message';
 import { isWikiId } from '@inteyvat-wiki/wiki-contracts/ids';
 
 export type PageEntry = Pick<PageDataTrait, 'id' | 'show' | 'items' | 'related_items'> & {
@@ -63,7 +64,8 @@ export function named_entries<T extends string | number>(source: Record<string, 
     })));
 }
 
-type PageMetadata = Pick<PageDataTrait, 'id' | 'name'> & Partial<Omit<PageDataTrait, 'id' | 'name'>>;
+type ExportPage = Omit<PageDataTrait, 'name'> & { name: ExportText };
+type PageMetadata = Pick<ExportPage, 'id' | 'name'> & Partial<Omit<ExportPage, 'id' | 'name'>>;
 type EntryFields = 'show' | 'items' | 'related_items';
 type Normalized<T, K extends 'icon' | 'star'> = K extends keyof T
     ? Exclude<T[K], undefined> | (undefined extends T[K] ? null : never) : PageDataTrait[K];
@@ -106,7 +108,7 @@ export function create_page(metadata: PageMetadata, entry?: PageEntry) {
 // Low-level writer: category binding belongs at the caller's contract boundary.
 export function export_category(
     directory: string,
-    pages: readonly PageDataTrait[],
+    pages: readonly ExportPage[],
     objects: readonly { id: string; data: object }[],
     common: Record<string, unknown> = {},
 ): void {

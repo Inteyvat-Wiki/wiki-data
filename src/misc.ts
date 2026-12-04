@@ -1,6 +1,6 @@
 import path from 'node:path';
 import type { MiscRecord } from '@inteyvat-wiki/genshin-db';
-import type { Lang } from '~/utils/i18n';
+import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
 import { MiscData } from '~/utils/data';
 import { create_page, export_category } from '~/utils/page';
 import { archive_asset_manifest, archive_image, set_archive_output } from '~/utils/archive';

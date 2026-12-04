@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { get_task_export, get_task_id_map } from '../src/task';
-import type { Task } from '../src/types/task';
+import type { Task } from '../src/types/task_export';
 
 const read = fs.readFileSync;
 fs.readFileSync = ((file: any, ...args: any[]) => {

@@ -3,26 +3,27 @@ import type { Book as RawBook } from '@inteyvat-wiki/genshin-db';
 
 import { BookData } from "~/utils/data";
 import { ConvertRaw } from "~/utils/convert_raw";
-import { Lang, t } from "~/utils/i18n";
+import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
+import { message, type WithInfoMessages } from "~/utils/export_message";
 import { Book, BookPages } from "@inteyvat-wiki/wiki-contracts/book";
 import book_list from "~/data/books";
 
-export function get_book(name: string, lang: Lang): Book {
+export function get_book(name: string, lang: Lang): WithInfoMessages<Book> {
     const book_data = BookData.get_book(name, lang);
 
-    const res: Book = {
+    const res: WithInfoMessages<Book> = {
         name: book_data.name,
         icon: ConvertRaw.get_images_url(book_data.images.filename_icon, `book/${name}/${name}_icon`),
         star: null,
         type: null,
         info: [
             {
-                title: t('book.collection', lang),
+                title: message('book.collection'),
                 description: book_data.setName,
                 type: 'description',
             },
             {
-                title: t('book.description', lang),
+                title: message('book.description'),
                 description: book_data.description,
                 type: 'description',
             },

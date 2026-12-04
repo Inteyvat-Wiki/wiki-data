@@ -3,7 +3,7 @@ import { catalogue_periods, newest_period_first } from '~/utils/catalogue_period
 
 import { DocumentData } from "~/utils/data";
 import { ConvertRaw } from "~/utils/convert_raw";
-import { Lang } from "~/utils/i18n";
+import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
 import { Readable, ReadablePages } from "@inteyvat-wiki/wiki-contracts/readable";
 import readable_list from "~/data/readables";
 

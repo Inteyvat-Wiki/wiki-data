@@ -2,10 +2,10 @@ import { create_page, export_category } from '~/utils/page';
 
 import { CharacterData, get_hyperlinks } from "~/utils/data";
 import { ConvertRaw } from "~/utils/convert_raw";
-import { Lang, t } from "~/utils/i18n";
+import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
+import { message, type WithInfoMessages } from "~/utils/export_message";
 import { Character, CharacterPages } from "~/types/character";
 import character_list from "~/data/characters";
-import { character_parameter_text } from '~/utils/character_text';
 
 const character_ascension_list: { min: number; max: number; step: number }[] = [
     { min: 1, max: 20, step: 1 },
@@ -18,7 +18,7 @@ const character_ascension_list: { min: number; max: number; step: number }[] = [
     { min: 90, max: 100, step: 5 },
 ];
 
-export function get_character(name: string, lang: Lang): Character {
+export function get_character(name: string, lang: Lang): WithInfoMessages<Character> {
     const character_data = CharacterData.get_character(name, lang);
     const talents_data = CharacterData.get_talents(name, lang);
     const constellations_data = CharacterData.get_constellations(name, lang);
@@ -198,7 +198,7 @@ export function get_character(name: string, lang: Lang): Character {
         return res;
     }
 
-    const res: Character = {
+    return {
         name: character_data.name,
         icon: ConvertRaw.get_images_url(character_data.images.filename_icon, `character/${name}/${name}_icon`),
         splash: ConvertRaw.get_images_url(character_data.images.filename_gachaSplash, `character/${name}/${name}_splash`),
@@ -207,11 +207,11 @@ export function get_character(name: string, lang: Lang): Character {
         star: character_data.rarity,
         info: [
             {
-                title: t("character.constellation", lang),
+                title: message("character.constellation"),
                 description: character_data.constellation,
             },
             {
-                title: t("character.description", lang),
+                title: message("character.description"),
                 description: character_data.description,
             }
         ],
@@ -223,15 +223,7 @@ export function get_character(name: string, lang: Lang): Character {
         stories: get_character_stories(),
         voiceovers: get_character_voiceovers(),
         images: [],
-    }
-    const text = character_parameter_text(res);
-    for (const section of [res.info, res.skills, res.talents, res.constellations, res.link_description, res.images])
-        for (const entry of section) if (entry.description) entry.description = text(entry.description);
-    for (const entry of [...res.stories, ...res.voiceovers]) {
-        entry.content = text(entry.content);
-        entry.tips = entry.tips.map(text);
-    }
-    return res;
+    };
 }
 
 export function get_character_list(lang: Lang): CharacterPages {

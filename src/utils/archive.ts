@@ -1,11 +1,12 @@
 import path from 'node:path';
 import type { ArchiveRecord, ArchiveSourceTalk } from '@inteyvat-wiki/genshin-db';
-import type { Lang } from '~/utils/i18n';
+import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
 import { create_page } from '~/utils/page';
 import { get_source_dialog, get_talk_dialogs } from '~/utils/dialogue';
 import { get_task_conditions } from '~/utils/task_condition';
-import type { ArchiveCategory, ArchiveExport, ArchiveImage, ArchiveRelation, ArchiveTalk } from '@inteyvat-wiki/wiki-contracts/archive';
+import type { ArchiveCategory, ArchiveExport, ArchiveImage, ArchiveItem, ArchiveRelation, ArchiveTalk } from '@inteyvat-wiki/wiki-contracts/archive';
 import { isTaskConditionToken } from '@inteyvat-wiki/wiki-contracts/task';
+import type { TaskWire, WithWireTalks } from '~/types/task_export';
 import { archive_directories, directory_id, select_directory_records } from '~/utils/archive_directory';
 import { ConvertRaw } from '~/utils/convert_raw';
 import { image_basename } from '~/utils/images';
@@ -41,7 +42,7 @@ export function archive_external_relation(category: string,
 }
 
 
-export function convert_archive_talk(source: ArchiveSourceTalk, lang: Lang): ArchiveTalk {
+export function convert_archive_talk(source: ArchiveSourceTalk, lang: Lang): TaskWire<ArchiveTalk> {
     const { source_dialogue, ...talk } = source;
     if (!source_dialogue) {
         if (!talk.dialogs || !talk.conditions || !talk.conditions.every(isTaskConditionToken)) {
@@ -82,7 +83,10 @@ export function get_archive_excluded_ids(category: ArchiveCategory,
             || ['character', 'virtual', 'suite_placeholder'].includes(ConvertRaw.get_furniture_role(record.furniture_type ?? ''))))).map(record => record.id));
 }
 
-export function get_archive_export<C extends ArchiveCategory>(category: C, lang: Lang): ArchiveExport<C> {
+export function get_archive_export<C extends ArchiveCategory>(category: C, lang: Lang): {
+    files: { id: string; data: WithWireTalks<ArchiveItem<C>> }[];
+    list: ArchiveExport<C>['list'];
+} {
     const records = ArchiveData.get_records(category, lang);
     const positions = archive_source_positions(category, records);
     const selection = select_directory_records(records, archive_directories[category]);

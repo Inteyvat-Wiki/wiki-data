@@ -1,5 +1,6 @@
 import { find_data_name_by_id, type NamedDataFolder } from '~/utils/data';
-import { Lang, t } from '~/utils/i18n';
+import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
+import { message, type ExportText } from '~/utils/export_message';
 import type {
     SourceTaskCondition,
     SourceTaskConditions,
@@ -9,7 +10,7 @@ import type {
     TaskNumberCondition,
     TaskState,
     TaskStepReference,
-} from '~/types/task';
+} from '~/types/task_export';
 
 type ConditionObject = 'activity' | 'avatar' | 'city' | 'event' | 'item' | 'player'
     | 'scene' | 'step' | 'task' | 'task_variable' | 'variable' | 'vehicle' | 'weapon';
@@ -22,7 +23,7 @@ type ConditionSchemaBase = {
     object: ConditionObject,
     object_indexes: number[],
     id_indexes: number[],
-    description: string,
+    description?: string,
 };
 
 type NumberConditionSchema = ConditionSchemaBase & {
@@ -41,7 +42,7 @@ type ConditionSchema = NumberConditionSchema | BooleanConditionSchema;
 type ConditionGroup = TaskConditionToken[];
 type ConditionOperator = Extract<TaskConditionToken, string>;
 
-const condition_schemas: Record<string, ConditionSchema> = {};
+const condition_schemas = new Map<string, ConditionSchema>();
 
 function add_number_conditions(
     types: string[],
@@ -54,7 +55,7 @@ function add_number_conditions(
     comparison: TaskComparison = 'equal',
 ) {
     for (const type of types) {
-        condition_schemas[type] = {
+        condition_schemas.set(type, {
             type: 'number',
             family,
             object,
@@ -63,7 +64,7 @@ function add_number_conditions(
             value_index,
             description,
             comparison,
-        };
+        });
     }
 }
 
@@ -78,7 +79,7 @@ function add_boolean_conditions(
     value = true,
 ) {
     for (const type of types) {
-        condition_schemas[type] = {
+        condition_schemas.set(type, {
             type: 'boolean',
             family,
             object,
@@ -87,7 +88,7 @@ function add_boolean_conditions(
             description,
             value_index,
             value,
-        };
+        });
     }
 }
 
@@ -164,13 +165,12 @@ add_boolean_conditions(['QUEST_COND_LUA_NOTIFY'], 'lua_notify', 'event', [0], [0
 
 // 未注册的条件类型按布尔条件兜底处理，保留原始 type 名作为标题
 function get_condition_schema(condition: SourceTaskCondition): ConditionSchema {
-    return condition_schemas[condition.type] || {
+    return condition_schemas.get(condition.type) || {
         type: 'boolean',
         family: condition.type,
         object: 'event',
         object_indexes: condition.params.map((_, index) => index),
         id_indexes: condition.params.map((_, index) => index),
-        description: condition.type,
         value: true,
     };
 }
@@ -181,7 +181,7 @@ function get_condition_title(
     params: SourceTaskCondition['params'],
     references: Map<number, TaskStepReference>,
     lang: Lang,
-) {
+): ExportText {
     const values = schema.object_indexes
         .map(index => String(params[index] ?? ''))
         .filter(Boolean);
@@ -192,10 +192,10 @@ function get_condition_title(
     const find_names = (folder: NamedDataFolder) => ids
         .map(id => find_data_name_by_id(id, lang, folder) || String(id));
 
-    if (schema.object === 'avatar') return find_names('characters').join(' / ') || t('task_condition.character', lang);
-    if (schema.object === 'item') return find_names('materials').join(' / ') || t('task_condition.item', lang);
-    if (schema.object === 'weapon') return find_names('weapons').join(' / ') || t('task_condition.weapon', lang);
-    if (schema.object === 'task') return find_names('tasks').join(' / ') || t('task_condition.task', lang);
+    if (schema.object === 'avatar') return find_names('characters').join(' / ') || message('task_condition.character');
+    if (schema.object === 'item') return find_names('materials').join(' / ') || message('task_condition.item');
+    if (schema.object === 'weapon') return find_names('weapons').join(' / ') || message('task_condition.weapon');
+    if (schema.object === 'task') return find_names('tasks').join(' / ') || message('task_condition.task');
     if (schema.object === 'task_variable') {
         const task_id = ids[0];
         const task_name = task_id === undefined ? null : find_data_name_by_id(task_id, lang, 'tasks');
@@ -203,11 +203,18 @@ function get_condition_title(
     }
     if (schema.object === 'step') {
         const reference = ids[0] === undefined ? undefined : references.get(ids[0]);
-        return reference
-            ? [reference.title, reference.subtitle].filter(Boolean).join(' / ')
-            : values.join(' / ');
+        if (!reference) return values.join(' / ');
+        const { title, subtitle } = reference;
+        if (!title || !subtitle) return title || subtitle;
+        if (typeof title === 'string') return `${title} / ${subtitle}`;
+        // The only composable ref from get_step_reference is the bare quest fallback.
+        // Refuse new kinds rather than discarding their key or coercing them to text.
+        if (title.$t !== 'exported.task_condition.task' || title.params !== undefined) {
+            throw new Error(`Unsupported task step title composition: ${title.$t}`);
+        }
+        return message('task_condition.task_with_step', { step: subtitle });
     }
-    return values.join(' / ') || t(`task_condition.${schema.object}`, lang);
+    return values.join(' / ') || message(`task_condition.${schema.object}`);
 }
 
 function condition_number(condition: SourceTaskCondition, index: number, allow_boolean = false): number {
@@ -231,9 +238,7 @@ function get_value_condition(
         // id 用于前端按条件分组：同族 + 相同对象 id 视为同一条件的多个取值
         id: JSON.stringify([schema.family, schema.id_indexes.map(index => String(condition.params[index] ?? ''))]),
         title: get_condition_title(schema, condition.params, references, lang),
-        subtitle: schema.description.startsWith('QUEST_')
-            ? schema.description
-            : t(`task_condition.${schema.description}`, lang),
+        subtitle: schema.description ? message(`task_condition.${schema.description}`) : condition.type,
     };
 
     if (schema.type === 'number') return {

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { CharacterData, MaterialData, NpcData } from '~/utils/data';
 import { typed_entries } from '~/utils/page';
-import type { Lang } from '~/utils/i18n';
+import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
 import character_list from '~/data/characters';
 import material_list from '~/data/materials';
 import npc_list from '~/data/npcs';

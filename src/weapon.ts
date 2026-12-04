@@ -2,7 +2,7 @@ import { create_page, export_category } from '~/utils/page';
 
 import { MaterialData, WeaponData } from "~/utils/data";
 import { ConvertRaw } from "~/utils/convert_raw";
-import { Lang } from "~/utils/i18n";
+import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
 import { Weapon, WeaponPages } from "~/types/weapon";
 import weapon_list from "~/data/weapons";
 

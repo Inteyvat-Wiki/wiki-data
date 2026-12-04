@@ -1,6 +1,6 @@
 import { type TaskSubtitleRecord } from '@inteyvat-wiki/genshin-db';
 import genshindb from './genshin';
-import type { Lang } from './i18n';
+import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
 import type { TaskBubble, TaskNarration } from '../types/task';
 import { ConvertRaw } from './convert_raw';
 

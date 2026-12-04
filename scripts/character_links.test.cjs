@@ -10,12 +10,8 @@ test('character link descriptions include terms used only by constellations', ()
     const code = ts.transpileModule(source, { compilerOptions: {
         target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, esModuleInterop: true,
     } }).outputText;
-    const parameterModule = { exports: {} };
-    new Function('exports', ts.transpileModule(fs.readFileSync(path.join(__dirname, '../src/utils/character_text.ts'), 'utf8'),
-        { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText)(parameterModule.exports);
     const dependencies = {
-        '~/utils/character_text': parameterModule.exports,
-        '~/utils/page': {}, '~/data/characters': [], '~/utils/i18n': { t: key => key },
+        '~/utils/page': {}, '~/data/characters': [], '~/utils/export_message': require('@inteyvat-wiki/wiki-contracts/export_message'),
         '~/utils/convert_raw': { ConvertRaw: { get_images_url: () => '', get_character_element: () => 'pyro',
             get_weapon_type: () => 'sword', is_precent_stat_type: () => false } },
         '~/utils/data': {
@@ -41,7 +37,8 @@ test('character link descriptions include terms used only by constellations', ()
     }, module, module.exports);
     const result = module.exports.get_character('fixture', 'en');
     assert.deepEqual(result.link_description.map(item => item.id), [10, 20]);
-    assert.equal(result.skills[0].description, '{LINK#N10}Skill term{/LINK} 40000');
+    assert.equal(result.skills[0].description, '{LINK#N10}Skill term{/LINK} {PARAM#P21|1S1:I}');
+    assert.deepEqual(result.talents[0].params, { param1: 40000 }, 'API receives the source template and its parameter values separately');
     assert.equal(result.skills.length, 1, 'source-only skills without localized text do not produce empty cards');
     assert.deepEqual(result.voiceovers[0].tips, ['Visible condition']);
 });

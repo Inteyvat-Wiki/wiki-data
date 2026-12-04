@@ -1,4 +1,4 @@
-import type { Lang } from '~/utils/i18n';
+import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
 import { export_category } from '~/utils/page';
 import { get_archive_export, set_archive_output, archive_asset_manifest } from '~/utils/archive';
 import { directory_common } from '~/utils/archive_directory';

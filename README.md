@@ -4,6 +4,14 @@
 
 数据查询依赖由 Inteyvat-Wiki 维护的 genshin-db 衍生项目，提取链路源自 theBowja 的 genshin-db 与 GenshinData-scripts。各项目的代码许可、原作者署名与第三方内容权利应分别保留。游戏文本、图片及生成数据中的游戏内容不因本工具的 MIT 许可而获得再授权，详见 [NOTICES.md](NOTICES.md)。本项目为非官方社区项目。
 
+## 展示标签与原文
+
+游戏原文按源语言导出；人工编写的展示标签只导出结构化引用，例如
+`{"$t":"exported.book.collection"}`、`{"$t":"exported.map.unnamed.scene","params":{"id":3}}`。
+译文与界面词条一同在 Wiki 的 `i18n/locales/<语言>.json` 维护，由 Wiki 读取 JSON 时按协议键解析。不要将引用拼接进正文、
+ID 或图片路径；原文中的 `$t("…")`、`{NICKNAME}`、内联链接和 HTML 均不是翻译引用。
+章节名匹配规则属于源数据解析，仍由导出器维护。
+
 ## 安装与配置
 
 代码依赖均使用 `@inteyvat-wiki` 下的明确 npm 版本，不要求仓库相邻。尚未正式发布这些版本时，使用 `npm run packages:local -- --help` 所述的本地打包/安装流程；它使用真实 npm 包，不链接源码目录，也不发布到远端。发布后消费方只需正常 `npm ci`。共享包不包含游戏数据、资源文件或 AnimeStudio。

@@ -6,6 +6,9 @@ import { get_archive_export } from '../src/utils/archive';
 import { get_tcg_export } from '../src/tcg';
 import { get_serenitea_export } from '../src/serenitea';
 import { get_miliastra_export } from '../src/miliastra';
+import { get_npc } from '../src/npc';
+import type { Task as WireTask, TaskDialog as WireDialog } from '../src/types/task_export';
+import type { ExportText } from '../src/utils/export_message';
 import type { ArchiveType, ArchiveTalk, CardType } from '@inteyvat-wiki/wiki-contracts/archive';
 import type { CharacterPage } from '@inteyvat-wiki/wiki-contracts/character';
 import type { PageDataTrait } from '@inteyvat-wiki/wiki-contracts/common';
@@ -90,3 +93,15 @@ declare const talk: ArchiveTalk & { conditions: [{ id: 'source'; subtitle: 'QUES
 const converted = ConvertRaw.convert_dialogue_keys(talk);
 // @ts-expect-error rewriting string identities cannot promise preservation of source literals.
 const unchanged: typeof talk = converted;
+
+type WireNpcTalk = ReturnType<typeof get_npc>['talks'][string];
+type ArchiveDialog = typeof archive.files[number]['data']['talks'][string]['dialogs'][string];
+type Speaker = Assert<Equal<WireDialog['speaker'], ExportText | undefined>>;
+type ArchiveSpeaker = Assert<Equal<ArchiveDialog['speaker'], WireDialog['speaker']>>;
+type NpcSpeaker = Assert<Equal<WireNpcTalk['dialogs'][string]['speaker'], WireDialog['speaker']>>;
+type WireCondition = Extract<WireTask['steps'][string]['finish_conditions'][number], {type: 'number'}>;
+type NumericLabel = Assert<Equal<WireCondition['subtitle'], ExportText>>;
+type NumericId = Assert<Equal<WireCondition['id'], string>>;
+type NumericValue = Assert<Equal<WireCondition['value'], number>>;
+type UnchangedContent = Assert<Equal<ArchiveDialog['content'], string>>;
+type UnchangedNpcTitle = Assert<Equal<WireNpcTalk['title'], string>>;

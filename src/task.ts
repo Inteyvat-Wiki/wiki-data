@@ -5,7 +5,8 @@ import { catalogue_periods, newest_period_first } from '~/utils/catalogue_period
 import { coordinate_location } from '~/utils/map_page_locations';
 
 import { TaskData } from "~/utils/data";
-import { Lang, t } from "~/utils/i18n";
+import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
+import { message } from "~/utils/export_message";
 import { get_task_conditions } from "~/utils/task_condition";
 import { get_task_narrations } from "~/utils/task_narration";
 import { get_task_bubbles } from "~/utils/task_bubble";
@@ -23,7 +24,7 @@ import type {
     TaskTriggerPoint,
     TaskFinishConditionToken,
     TaskType,
-} from "~/types/task";
+} from "~/types/task_export";
 
 type TaskEntry = {
     id: string,
@@ -238,22 +239,22 @@ export function get_task_ids(): string[] {
 // step 条件的引用信息：任务名 + 步骤描述，生成条件的 title/subtitle
 type ReferenceStep = Pick<SourceTaskStep, 'id' | 'hidden' | 'description'>;
 type ReferenceTask = Pick<SourceTask, 'hidden' | 'name'> & { steps: ReferenceStep[] };
-function get_step_reference(task_id: string, task: ReferenceTask, step: ReferenceStep, key: number, lang: Lang, omitHiddenText = false): TaskStepReference {
+function get_step_reference(task_id: string, task: ReferenceTask, step: ReferenceStep, key: number, omitHiddenText = false): TaskStepReference {
     return {
         task: task_id,
         step: key,
-        title: (!task.hidden && task.name) || (omitHiddenText ? '' : task_id || t('task_condition.task', lang)),
+        title: (!task.hidden && task.name) || (omitHiddenText ? '' : task_id || message('task_condition.task')),
         subtitle: (step.hidden && omitHiddenText ? '' : step.description) || (omitHiddenText ? '' : String(key)),
     };
 }
 
-function get_step_references(read: (source: string) => ReferenceTask | undefined, lang: Lang, omitHiddenText = false): Map<number, TaskStepReference> {
+function get_step_references(read: (source: string) => ReferenceTask | undefined, omitHiddenText = false): Map<number, TaskStepReference> {
     const references = new Map<number, TaskStepReference>();
     for (const entry of entries) {
         const task = read(entry.source);
         if (!task) continue;
         task.steps.forEach((step, index) => {
-            references.set(step.id, get_step_reference(entry.id, task, step, index + 1, lang, omitHiddenText));
+            references.set(step.id, get_step_reference(entry.id, task, step, index + 1, omitHiddenText));
         });
     }
     return references;
@@ -344,7 +345,7 @@ function get_task(
     // 本任务自己的 step 引用：条件中引用的步骤优先解析为内部步骤
     const own_references = new Map<number, TaskStepReference>();
     source.steps.forEach((step, index) => {
-        own_references.set(step.id, get_step_reference(entry.id, source, step, index + 1, lang));
+        own_references.set(step.id, get_step_reference(entry.id, source, step, index + 1));
     });
 
     return {
@@ -364,7 +365,7 @@ function get_task(
 
 export function get_task_export(lang: Lang): TaskExport {
     const source_tasks = get_source_tasks(lang);
-    const references = get_step_references(source => source_tasks.get(source), lang);
+    const references = get_step_references(source => source_tasks.get(source));
     const available_entries = entries.filter(entry => source_tasks.has(entry.source));
 
     const files = available_entries.map(entry => ({
@@ -430,5 +431,5 @@ export function get_task_step_references(lang: Lang, options: { omitHiddenText?:
         const hidden = get_hidden(data.showType);
         if (hidden === undefined) return;
         return { hidden, name: data.name, steps: ordered_steps(data).map(reference_step) };
-    }, lang, options.omitHiddenText);
+    }, options.omitHiddenText);
 }

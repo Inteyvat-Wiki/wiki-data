@@ -2,7 +2,8 @@ import { create_page, export_category, typed_entries } from '~/utils/page';
 
 import { MaterialData } from "~/utils/data";
 import { ConvertRaw } from "~/utils/convert_raw";
-import { Lang, t } from "~/utils/i18n";
+import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
+import { message, type WithInfoMessages } from "~/utils/export_message";
 import { Material, MaterialPages } from "@inteyvat-wiki/wiki-contracts/material";
 import material_list from "~/data/materials";
 import { sort_material_entries } from '~/utils/material_order';
@@ -34,7 +35,7 @@ function get_full_description_types(): string[] {
     return full_description_types = res;
 }
 
-export function get_material(name: string, lang: Lang, type: string): Material | null {
+export function get_material(name: string, lang: Lang, type: string): WithInfoMessages<Material> | null {
     if (type == 'food') {
         const food_data = MaterialData.get_food(name, lang);
 
@@ -43,7 +44,7 @@ export function get_material(name: string, lang: Lang, type: string): Material |
             return null;
         }
 
-        const res: Material = {
+        const res: WithInfoMessages<Material> = {
             name: food_data.name,
             icon: ConvertRaw.get_images_url(food_data.images.filename_icon, `material/${name}/${name}_icon`),
             star: food_data.rarity,
@@ -56,12 +57,12 @@ export function get_material(name: string, lang: Lang, type: string): Material |
                 if (!food_data || !food_data[key]) continue;
                 res.info.push(
                     {
-                        title: t(`material.type`, lang),
+                        title: message(`material.type`),
                         description: food_data.filterText,
                         type: 'description' as const,
                     },
                     {
-                        title: t(`material.description`, lang),
+                        title: message(`material.description`),
                         description: food_data[key].description,
                         type: 'description' as const,
                     },
@@ -75,22 +76,22 @@ export function get_material(name: string, lang: Lang, type: string): Material |
         } else {
             res.info.push(
                 {
-                    title: t(`material.type`, lang),
+                    title: message(`material.type`),
                     description: food_data.filterText,
                     type: 'description' as const,
                 },
                 {
-                    title: t(`material.base_food`, lang),
+                    title: message(`material.base_food`),
                     description: food_data.baseDishName!,
                     type: 'description' as const,
                 },
                 {
-                    title: t(`material.belong_character`, lang),
+                    title: message(`material.belong_character`),
                     description: food_data.characterName!,
                     type: 'description' as const,
                 },
                 {
-                    title: t(`material.description`, lang),
+                    title: message(`material.description`),
                     description: food_data.description,
                     type: 'description' as const,
                 },
@@ -111,19 +112,19 @@ export function get_material(name: string, lang: Lang, type: string): Material |
             return null;
         }
 
-        const res: Material = {
+        const res: WithInfoMessages<Material> = {
             name: material_data.name,
             icon: ConvertRaw.get_images_url(material_data.images.filename_icon, `material/${name}/${name}_icon`),
             star: material_data.rarity || null,
             type: type as Material['type'],
             info: [
                 ...(material_data.typeText ? [{
-                    title: t(`material.type`, lang),
+                    title: message(`material.type`),
                     description: material_data.typeText,
                     type: 'description' as const,
                 }] : []),
                 {
-                    title: t('material.description', lang),
+                    title: message('material.description'),
                     description: material_data.description,
                     type: 'description' as const,
                 },

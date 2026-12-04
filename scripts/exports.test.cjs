@@ -62,6 +62,18 @@ function fixture(t, categories = ['outfit']) {
 }
 const subset = root => validateExports(root, { categories: ['outfit'] });
 
+test('wire references validate as label values without reading any Wiki locale', t => {
+    const root = fixture(t, ['book']);
+    const file = 'en/book/items/first.json';
+    const item = { ...document('book', 'Volume'), info: [{ type: 'description',
+        title: { $t: 'exported.book.description' }, description: '$t("not.a.reference")' }] };
+    write(root, file, item);
+    assert.deepEqual(validateExports(root, { categories: ['book'] }).errors, []);
+    item.info[0].title = { $t: 'not-in-the-exported-namespace' };
+    write(root, file, item);
+    hasError(validateExports(root, { categories: ['book'] }), 'invalid_message', file);
+});
+
 test('common item categories reject missing section text and invalid directory metadata', t => {
     for (const category of ['book', 'quest_item', 'material', 'living_being']) {
         const root = fixture(t, [category]);
@@ -263,6 +275,7 @@ test('nested directories and non-JSON files cannot masquerade as item files', t 
 test('validator imports only contracts/builtins and accesses only the selected export, read-only', t => {
     const root = fixture(t);
     const allowed = new Set(['node:path', '@inteyvat-wiki/wiki-contracts/registry', '@inteyvat-wiki/wiki-contracts/ids',
+        '@inteyvat-wiki/wiki-contracts/export_message',
         '@inteyvat-wiki/wiki-contracts/common', '@inteyvat-wiki/wiki-contracts/outfit',
         '@inteyvat-wiki/wiki-contracts/character', '@inteyvat-wiki/wiki-contracts/weapon']);
     const readonlyFs = new Proxy({}, { get(_target, method) {

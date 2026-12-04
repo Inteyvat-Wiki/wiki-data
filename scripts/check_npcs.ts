@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import genshindb from '../src/utils/genshin';
-import type { Npc, NpcPages } from '@inteyvat-wiki/wiki-contracts/npc';
+import type { NpcPages } from '@inteyvat-wiki/wiki-contracts/npc';
+import type { get_npc } from '../src/npc';
 import { get_output_root } from '../src/utils/output';
 const input = get_output_root();
+type Npc = ReturnType<typeof get_npc>;
 
 for (const lang of ['zh_hans', 'en']) {
     const read = (file: string) => JSON.parse(fs.readFileSync(`${input}/${lang}/npc/${file}.json`, 'utf8'));

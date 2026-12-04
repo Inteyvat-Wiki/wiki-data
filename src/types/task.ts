@@ -1,4 +1,5 @@
 export type * from '@inteyvat-wiki/wiki-contracts/task';
+import type { ExportText } from '~/utils/export_message';
 
 // Generator-only intermediate types; never part of the browser contract.
 export type SourceTaskCondition = {
@@ -18,6 +19,6 @@ export type SourceTaskConditions = {
 export type TaskStepReference = {
     task: string,
     step: number,
-    title: string,
+    title: ExportText,
     subtitle: string,
 };

@@ -3,7 +3,8 @@ import type { Animal, Enemy } from '@inteyvat-wiki/genshin-db';
 
 import { LivingBeingData } from "~/utils/data";
 import { ConvertRaw } from "~/utils/convert_raw";
-import { Lang, t } from "~/utils/i18n";
+import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
+import { message, type WithInfoMessages } from "~/utils/export_message";
 import { LivingBeing, LivingBeingPages } from "@inteyvat-wiki/wiki-contracts/living_being";
 import living_being_list from "~/data/living_beings";
 import { compare_source_positions } from "~/utils/archive_order";
@@ -15,31 +16,31 @@ function get_living_being_source(name: string, lang: Lang, kind: string): Animal
     throw new Error(`Unknown living-being kind: ${kind}`);
 }
 
-export function get_living_being(name: string, lang: Lang, kind: string): LivingBeing {
+export function get_living_being(name: string, lang: Lang, kind: string): WithInfoMessages<LivingBeing> {
     return convert_living_being(name, lang, kind, get_living_being_source(name, lang, kind));
 }
 
-function convert_living_being(name: string, lang: Lang, kind: string, living_being_data: Animal | Enemy): LivingBeing {
+function convert_living_being(name: string, lang: Lang, kind: string, living_being_data: Animal | Enemy): WithInfoMessages<LivingBeing> {
     const type = living_being_category(kind, living_being_data.categoryType);
     if (!type) {
         throw new Error(`Missing or unsupported source category for living being ${name}: ${living_being_data.categoryType}`);
     }
 
-    const res: LivingBeing = {
+    const res: WithInfoMessages<LivingBeing> = {
         name: living_being_data.name,
         icon: ConvertRaw.get_images_url(living_being_data.images.filename_icon, `living_being/${name}/${name}_icon`),
         star: null,
         type,
         info: [
             {
-                title: t('living-being.type', lang),
+                title: message('living-being.type'),
                 description: living_being_data.categoryText,
                 type: 'description' as const,
             },
             ...(
                 'investigation' in living_being_data && living_being_data.investigation
                     ? [{
-                        title: t('living-being.description', lang),
+                        title: message('living-being.description'),
                         description: living_being_data.investigation.description,
                         type: 'description' as const,
                     }]

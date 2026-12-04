@@ -1,7 +1,7 @@
 import { QuestItemData, MaterialData } from '~/utils/data';
 import { ConvertRaw } from '~/utils/convert_raw';
-import type { Lang } from '~/utils/i18n';
-import type { TaskItemOperation, TaskOperation } from '~/types/task';
+import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
+import type { TaskItemOperation, TaskOperation } from '~/types/task_export';
 import { source_page_ids } from '~/utils/page_reference';
 import { get_output_root } from '~/utils/output';
 

@@ -3,7 +3,7 @@ import type {
     SourceTaskConditions,
     TaskConditionToken,
     TaskOperation,
-} from '~/types/task';
+} from '~/types/task_export';
 import { InteractionData } from '~/utils/data';
 
 type RawAction = Record<string, any>;

@@ -18,6 +18,7 @@ function load(relative, dependencies = {}) {
     const module = { exports: {} };
     const requireDependency = id => {
         if (Object.hasOwn(dependencies, id)) return dependencies[id];
+        if (id === '~/utils/export_message') return localRequire('@inteyvat-wiki/wiki-contracts/export_message');
         if (id === 'node:path' || id.startsWith('@inteyvat-wiki/wiki-contracts/')) return localRequire(id);
         throw new Error(`Unexpected dependency (no data access allowed): ${id}`);
     };
@@ -44,24 +45,15 @@ test('missing material type labels are omitted without synthesizing a source cla
         '~/utils/data': {MaterialData: {get_material: () => ({name: 'Trove', description: 'Original text', fullDescription: '',
             typeText, images: {filename_icon: 'UI_Trove'}})}},
         '~/utils/convert_raw': {ConvertRaw: {get_images_url: () => ''}},
-        '~/utils/i18n': {t: key => key}, '~/data/materials': {chest: ['trove']},
+        '~/data/materials': {chest: ['trove']},
     });
     for (typeText of [undefined, '']) {
         assert.deepEqual(material.get_material('trove', 'en', 'chest').info,
-            [{title: 'material.description', description: 'Original text', type: 'description'}]);
+            [{title: {$t: 'exported.material.description'}, description: 'Original text', type: 'description'}]);
     }
     typeText = 'Chest';
     assert.deepEqual(material.get_material('trove', 'en', 'chest').info[0],
-        {title: 'material.type', description: 'Chest', type: 'description'});
-});
-
-test('English and Chinese export labels contain the same keys', () => {
-    function keys(value, prefix = '') {
-        return Object.entries(value).flatMap(([key, item]) => typeof item === 'string'
-            ? [`${prefix}${key}`] : keys(item, `${prefix}${key}.`)).sort();
-    }
-    const locale = code => JSON.parse(fs.readFileSync(path.join(root, `i18n/locales/${code}.json`), 'utf8'));
-    assert.deepEqual(keys(locale('en')), keys(locale('zh_hans')));
+        {title: {$t: 'exported.material.type'}, description: 'Chest', type: 'description'});
 });
 
 test('task item operations resolve ordinary materials and category-qualified maintained pages', () => {
@@ -131,18 +123,20 @@ test('cold and warm task references agree on hidden text, missing text and tied 
     const tasks = { visible: { showType: 'QUEST_SHOW', name: 'Visible', steps: [
         { id: 20, order: 2, description: 'Shown' }, { id: 10, order: 1, description: 'Secret', listShowType: 'QUEST_HIDDEN' },
         { id: 21, order: 2, description: '' },
-    ], talks: [] }, hidden: { showType: 'QUEST_HIDDEN', name: 'Hidden', steps: [{ id: 30, order: 1, description: 'Step' }], talks: [] } };
+    ], talks: [] }, hidden: { showType: 'QUEST_HIDDEN', name: 'Hidden', steps: [{ id: 30, order: 1, description: 'Step' }], talks: [] },
+    unnamed: {showType: 'QUEST_SHOW', name: '', steps: [{id: 40, order: 1, description: 'Unnamed step'}], talks: []} };
     const api = load('src/task.ts', {
         '~/utils/data': { TaskData: { get_task: key => tasks[key] } },
-        '~/data/tasks': { world_quests: { visible_page: 'visible', hidden_page: 'hidden' } },
+        '~/data/tasks': { world_quests: { visible_page: 'visible', hidden_page: 'hidden', '': 'unnamed' } },
         '~/utils/dialogue': {}, '~/utils/page': {}, '~/utils/catalogue_periods': {}, '~/utils/map_page_locations': {},
-        '~/utils/i18n': {}, '~/utils/task_condition': {}, '~/utils/task_narration': {}, '~/utils/task_bubble': {}, '~/utils/task_item': {},
+        '~/utils/task_condition': {}, '~/utils/task_narration': {}, '~/utils/task_bubble': {}, '~/utils/task_item': {},
     });
     const refs = omitHiddenText => [...api.get_task_step_references('zh_hans', { omitHiddenText }).values()]
         .map(({ step, title, subtitle }) => [step, title, subtitle]);
     const full = refs(false), stripped = refs(true);
-    assert.deepEqual(full, [[1, 'Visible', 'Secret'], [2, 'Visible', 'Shown'], [3, 'Visible', '3'], [1, 'hidden_page', 'Step']]);
-    assert.deepEqual(stripped, [[1, 'Visible', ''], [2, 'Visible', 'Shown'], [3, 'Visible', ''], [1, '', 'Step']]);
+    assert.deepEqual(full, [[1, 'Visible', 'Secret'], [2, 'Visible', 'Shown'], [3, 'Visible', '3'], [1, 'hidden_page', 'Step'],
+        [1, {$t: 'exported.task_condition.task'}, 'Unnamed step']]);
+    assert.deepEqual(stripped, [[1, 'Visible', ''], [2, 'Visible', 'Shown'], [3, 'Visible', ''], [1, '', 'Step'], [1, '', 'Unnamed step']]);
     api.get_task_ids();
     assert.deepEqual(refs(false), full);
     assert.deepEqual(refs(true), stripped);
@@ -167,20 +161,6 @@ test('source page references retain exact Quest/File identities without using a 
     assert.equal(references.resolve('task', 2, 'en'), null);
     assert.equal(references.resolve('task', 3, 'en'), null);
     assert.equal(references.resolve('task', Number('16072349837766113727'), 'en'), null);
-});
-
-test('character parameter references are resolved during export, including integer format suffixes', () => {
-    const { character_parameter_text } = load('src/utils/character_text.ts');
-    const source = { skills: [{sub_ids: [11, 12], params: {param1: [0.3, 0.5]}}],
-        talents: [{id: 21, params: {param1: 40000, param2: 6500, param3: 3500, param4: 1.6}}] };
-    const before = JSON.stringify(source), text = character_parameter_text(source);
-    assert.equal(text('{PARAM#P21|1S1:I}/{PARAM#P21|2S1:I}/{PARAM#P21|3S1:I}'), '40000/6500/3500');
-    assert.equal(text('{PARAM#P11|1S100}%/{PARAM#P12|1S100}%'), '30%/50%');
-    assert.equal(text('{PARAM#P21|4S1:I}'), '2');
-    assert.equal(text('{NICKNAME} {LINK#N1}text{/LINK}'), '{NICKNAME} {LINK#N1}text{/LINK}');
-    for (const token of ['{PARAM#P21|1S1:X}', '{PARAM#P99|1S1}', '{PARAM#P21|99S1}', '{PARAM#future}'])
-        assert.throws(() => text(token), /character parameter/);
-    assert.equal(JSON.stringify(source), before);
 });
 
 test('task subtitles explicitly convert published fields, reject new enums/fields and preserve source objects', () => {
@@ -216,20 +196,29 @@ test('task subtitles explicitly convert published fields, reject new enums/field
     }
 });
 
-test('NPC birth points do not publish uninterpreted source condition objects', () => {
+const taskConditions = load('src/utils/task_condition.ts', {'~/utils/data': {find_data_name_by_id: () => null}});
+const taskDialogue = load('src/utils/dialogue.ts', {
+    '~/utils/data': {}, '~/utils/task_condition': taskConditions, '~/utils/task_interaction': {}, '~/utils/task_item': {},
+});
+
+test('NPC export keeps structured dialogue labels and does not publish uninterpreted birth conditions', () => {
     const npc = load('src/npc.ts', {
         '~/utils/map_page_locations': {npc_birth_location: () => ({map_link: '[[iw:map/teyvat?x=1&z=3]]'})},
-        '~/data/npcs': {}, '~/utils/page': page, '~/utils/data': {NpcData: {}}, '~/utils/i18n': {},
-        '~/utils/dialogue': {get_key_map: () => new Map(), get_source_dialog: value => value,
-            get_talk_dialogs: () => ({}), map_ids: ids => ids},
-        '~/utils/task_condition': {get_task_conditions: () => []},
+        '~/data/npcs': {}, '~/utils/page': page, '~/utils/data': {NpcData: {}},
+        '~/utils/dialogue': taskDialogue, '~/utils/task_condition': taskConditions,
         '~/task': {get_task_step_references: () => new Map(), get_task_id_map: () => new Map()},
     });
-    const source = {id: 123, name: 'Fixture', talks: [], entryTalks: [], diagnostics: [],
+    const raw = '#{NICKNAME}: $t("ingame.mate_name")';
+    const source = {id: 123, name: 'Fixture', talks: [{id: 1, initDialog: 10, nextTalks: [], trigger: {objectIds: [], objectNames: []},
+        beginConditions: {logic: '', conditions: [{type: 'QUEST_COND_IS_DAYTIME', rawParams: [1]}]},
+        dialogs: [{id: 10, roleType: 'TALK_ROLE_MATE_AVATAR', content: raw, nextDialogs: []}]}], entryTalks: [1], diagnostics: [],
         birthPoints: [{sceneId: 3, id: 42, position: [1, 2, 3], source: 'fixture.json',
             rawConditions: [[{$type: 'obfuscated.source.Type', condType: 'UNKNOWN', paramList: [1, 2]}]]}]};
     const before = JSON.stringify(source);
     const result = npc.get_npc(source, 'en');
+    assert.deepEqual(result.talks[1].dialogs[1].speaker, {$t: 'exported.ingame.mate_name'});
+    assert.equal(result.talks[1].title, raw);
+    assert.deepEqual(result.talks[1].conditions[0].subtitle, {$t: 'exported.task_condition.daytime'});
     assert.deepEqual(result.birth_points, [{scene_id: 3, id: 42, position: [1, 2, 3], source: 'fixture.json', map_link:'[[iw:map/teyvat?x=1&z=3]]'}]);
     assert(!JSON.stringify(result).includes('raw_conditions'));
     assert.equal(JSON.stringify(source), before, 'Raw evidence stays upstream and unchanged');
@@ -244,8 +233,7 @@ const grouping = { apply_page_groups: result => result, hall_page_groups: () => 
 const references = { PageReferences: class { resolve() { return null; } has() { return false; } } };
 const archive = load('src/utils/archive.ts', {
     '~/utils/page': page,
-    '~/utils/dialogue': { get_source_dialog: value => value, get_talk_dialogs: () => ({ dialogs: {} }) },
-    '~/utils/task_condition': { get_task_conditions: () => [] },
+    '~/utils/dialogue': taskDialogue, '~/utils/task_condition': taskConditions,
     '~/utils/archive_directory': directories,
     '~/utils/convert_raw': { ConvertRaw }, '~/utils/images': { image_basename: name => name },
     '~/utils/data': { ArchiveData: { get_records: () => records } },
@@ -261,11 +249,10 @@ test('classic lists export newest first without changing their maintained direct
     for (const [type, getter] of Object.entries(methods)) {
         const dataType = `${type[0].toUpperCase()}${type.slice(1)}Data`;
         const exporter = load(`src/${type}.ts`, {
-            '~/utils/character_text': load('src/utils/character_text.ts'),
             '~/utils/page': page,
             '~/utils/data': { [dataType]: { [getter]: () => sample } },
             '~/utils/convert_raw': { ConvertRaw },
-            '~/utils/i18n': { t: key => key },
+
             '~/data/characters': catalogue, '~/data/weapons': catalogue, '~/data/artifacts': catalogue,
         });
         assert.deepEqual(exporter[`get_${type}_list`]('en').map(entry => entry.id), ['latest', 'second', 'first']);
@@ -349,7 +336,7 @@ test('material generator applies archive order in both languages without changin
                 rarity: 1, filterText: 'Food', images: {filename_icon: id}}; },
         } },
         '~/utils/convert_raw': {ConvertRaw: {get_images_url: name => `${name}.png`}},
-        '~/utils/i18n': {t: key => key}, '~/data/materials': catalogue,
+        '~/data/materials': catalogue,
     });
     for (const lang of ['zh_hans', 'en']) {
         const list = material.get_material_list(lang);
@@ -377,7 +364,7 @@ test('food generator uses inventory rank then dish type, independent of localize
                 rarity: 1, filterText: 'Food', images: {filename_icon: id}}; },
         }},
         '~/utils/convert_raw': {ConvertRaw: {get_images_url: name => `${name}.png`}},
-        '~/utils/i18n': {t: key => key}, '~/data/materials': catalogue,
+        '~/data/materials': catalogue,
     });
     for (const lang of ['zh_hans', 'en']) {
         const list = material.get_material_list(lang);
@@ -541,6 +528,26 @@ test('dialogue key rewriting updates nested tokens without mutating input or unr
     assert.deepEqual(result, { ...talk, conditions: [expectedToken], initial_dialogs: [{ dialog: 1, conditions: [expectedToken] }] });
     assert.equal(talk.conditions[0].subtitle, 'QUEST_COND_ACTIVITY_OPEN');
     assert.throws(() => ConvertRaw.convert_dialogue_keys({ ...talk, conditions: [{ ...token, subtitle: 'QUEST_COND_UNKNOWN' }] }), /Unmapped condition/);
+});
+
+test('archive export preserves loose source label text and does not rewrite message parameters', () => {
+    const raw = '#{NICKNAME}: $t("task_condition.scene")';
+    const condition = {type: 'QUEST_COND_IS_DAYTIME', params: [1]};
+    const source = {...narrativeTalk(), source_dialogue: {
+        dialogs: [{id: 23, roleType: 'TALK_ROLE_MATE_AVATAR', content: raw, nextDialogs: []}],
+        conditions: {logic: 'LOGIC_AND', conditions: [condition, {type: 'QUEST_COND_PLAYER_CHOOSE_MALE', params: [0]}]},
+        labels: [{condition, title: raw, subtitle: raw}],
+    }};
+    const talk = ConvertRaw.convert_dialogue_keys(archive.convert_archive_talk(source, 'en'));
+    assert.deepEqual(talk.dialogs[1].speaker, {$t: 'exported.ingame.mate_name'});
+    assert.equal(talk.dialogs[1].content, raw);
+    assert.equal(talk.conditions[0].title, raw);
+    assert.equal(talk.conditions[0].subtitle, raw);
+    assert.deepEqual(talk.conditions[1].title, {$t: 'exported.task_condition.player'});
+    assert.deepEqual(talk.conditions[1].subtitle, {$t: 'exported.task_condition.male_player'});
+    const ref = {$t: 'exported.fixture', params: {subtitle: 'QUEST_COND_FUTURE', id: '["QUEST_COND_FUTURE",[]]'}};
+    talk.conditions[1].title = ref;
+    assert.deepEqual(ConvertRaw.convert_dialogue_keys(talk).conditions[1].title, ref);
 });
 
 test('low-level category writer serializes unchanged JSON and checks identity without disk writes', () => {

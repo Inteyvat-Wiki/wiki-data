@@ -2,7 +2,7 @@ import { create_page, export_category } from '~/utils/page';
 
 import { ArtifactData } from "~/utils/data";
 import { ConvertRaw } from "~/utils/convert_raw";
-import { Lang, t } from "~/utils/i18n";
+import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
 import { Artifact, ArtifactPages } from "@inteyvat-wiki/wiki-contracts/artifact";
 import artifact_list from "~/data/artifacts";
 

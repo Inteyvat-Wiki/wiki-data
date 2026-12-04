@@ -18,10 +18,33 @@ function load(name, dependencies) {
 }
 const {get_task_conditions} = load('task_condition', {
     '~/utils/data': {find_data_name_by_id: () => null},
-    '~/utils/i18n': {t: key => key},
+    '~/utils/export_message': require('@inteyvat-wiki/wiki-contracts/export_message'),
 });
 const {get_interaction_dialogs} = load('task_interaction', {
     '~/utils/data': {InteractionData: {get_giving() { throw new Error('Unexpected giving lookup'); }}},
+});
+
+test('mate is a whole speaker ref for speech and choices; other speaker labels and delimiters are literal', () => {
+    const {get_talk_dialogs} = load('dialogue', {
+        '~/utils/data': {}, '~/utils/task_condition': {}, '~/utils/task_interaction': {},
+        '~/utils/task_item': {}, '~/utils/export_message': require('@inteyvat-wiki/wiki-contracts/export_message'),
+    });
+    const raw = '#{NICKNAME}: $t("ingame.mate_name") / {F#Lumine}';
+    for (const lang of ['zh_hans', 'en']) {
+        const roles = ['MATE_AVATAR', 'NPC', 'PLAYER', 'MATE_AVATAR'];
+        const {dialogs} = get_talk_dialogs({dialogs: roles.map((role, i) => ({
+            id: i + 1, role: 'TALK_ROLE_' + role, content: raw, next_dialogs: i === 0 ? [2, 4] : [],
+            ...(i === 0 || i === 1 ? {speaker_title: raw, speaker_subtitle: raw} : {}),
+        }))}, new Map(), new Map(), lang);
+        assert.deepEqual(dialogs[1].speaker, {$t: 'exported.ingame.mate_name'});
+        assert.equal(dialogs[1].role, 'npc');
+        assert.equal(dialogs[1].content, raw);
+        assert.equal(dialogs[1].speaker_subtitle, raw);
+        assert.equal(dialogs[2].speaker, raw);
+        assert.equal(dialogs[3].speaker, '#{NICKNAME}');
+        assert.equal(dialogs[4].role, 'select');
+        assert.deepEqual(dialogs[4].speaker, dialogs[1].speaker);
+    }
 });
 
 function interaction(type, params, underscored = true) {

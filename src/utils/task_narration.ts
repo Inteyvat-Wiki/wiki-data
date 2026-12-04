@@ -1,4 +1,4 @@
-import type { Lang } from './i18n';
+import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
 import type { TaskNarration } from '../types/task';
 import { get_task_subtitles } from './task_subtitles';
 

@@ -7,6 +7,7 @@ const path = require('node:path');
 const { CONTENT_CATEGORIES, DEEP_CONTENT_GUARDS } = require('@inteyvat-wiki/wiki-contracts/registry');
 const { isWikiId } = require('@inteyvat-wiki/wiki-contracts/ids');
 const { isPageDataTrait } = require('@inteyvat-wiki/wiki-contracts/common');
+const { mapExportMessages } = require('@inteyvat-wiki/wiki-contracts/export_message');
 
 const LANGUAGES = Object.freeze(['zh_hans', 'en']);
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -90,6 +91,13 @@ function validateExports(output = 'data', options = {}) {
         }
         return ids;
     }
+    // Check the string-based display shape without depending on Wiki's translations.
+    // Deliberately not a valid ID or URL: references must not bypass these guards.
+    function readLocalized(file) {
+        const json = readJson(file);
+        try { return mapExportMessages(json, ref => `$t("${ref.$t}")`); }
+        catch (cause) { error('invalid_message', file, cause.message); return undefined; }
+    }
     function checkItems(directory, category, ids) {
         const files = new Set(), published = new Set();
         if (!expectPath(directory, 'directory')) return { files, published, count: null };
@@ -112,7 +120,7 @@ function validateExports(output = 'data', options = {}) {
             }
             files.add(id);
             if (ids && !ids.has(id)) error('stale_item', file, `Item is absent from common/${category}/ids.json`);
-            const document = readJson(file);
+            const document = readLocalized(file);
             if (document === undefined) continue;
             if (!isRecord(document)) error('invalid_item', file, 'Expected one JSON document object');
             else if (DEEP_CONTENT_GUARDS[category] && !DEEP_CONTENT_GUARDS[category].document(document))
@@ -125,7 +133,7 @@ function validateExports(output = 'data', options = {}) {
         return { files, published, count: files.size };
     }
     function checkPages(file, category, ids, itemFiles) {
-        const value = readJson(file);
+        const value = readLocalized(file);
         if (value === undefined) return null;
         if (!Array.isArray(value)) {
             error('invalid_pages', file, 'Expected a page array');

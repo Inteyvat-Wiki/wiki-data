@@ -6,7 +6,7 @@ import { get_serenitea_export } from '../src/serenitea';
 import { get_tcg_export } from '../src/tcg';
 import { get_miliastra_export } from '../src/miliastra';
 import { set_archive_output } from '../src/utils/archive';
-import type { ArchiveExport } from '@inteyvat-wiki/wiki-contracts/archive';
+import type { get_archive_export } from '../src/utils/archive';
 
 const output = fs.mkdtempSync(path.join(os.tmpdir(), 'wiki-archives-'));
 set_archive_output(output);
@@ -18,7 +18,7 @@ const allowed = {
 };
 const previous = new Map<string, string[]>();
 for (const lang of ['zh_hans', 'en'] as const) {
-    const results: Record<string, ArchiveExport> = Object.fromEntries(Object.entries(generators).map(([name, get]) => [name, get(lang)]));
+    const results: Record<string, ReturnType<typeof get_archive_export>> = Object.fromEntries(Object.entries(generators).map(([name, get]) => [name, get(lang)]));
     for (const [category, result] of Object.entries(results)) {
         const ids = result.files.map(file => file.id);
         const available = new Set(ids);

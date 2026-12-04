@@ -3,7 +3,9 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
-const { isMapCatalogue, isMapScene, isMapSceneIndex } = require('@inteyvat-wiki/wiki-contracts/map');
+const { isMapCatalogue } = require('@inteyvat-wiki/wiki-contracts/map');
+const { isExportMapScene, isExportMapSceneIndex } =
+    require('tsx/cjs/api').require('../src/utils/map_export_view.ts', __filename);
 const { readPngHeader } = require('@inteyvat-wiki/resource-tools');
 const root = path.resolve(__dirname, '..');
 fs.mkdirSync(path.join(root, 'tmp'), { recursive: true });
@@ -57,12 +59,12 @@ if (report.runs.legacy.status === 0 && report.runs.snapshot.status === 0) {
         if (!afterSet.has(indexName)) continue;
         try {
             const index = JSON.parse(fs.readFileSync(path.join(candidate, indexName), 'utf8'));
-            assert(isMapSceneIndex(index) && index.scenes.length, 'Invalid map scene index');
+            assert(isExportMapSceneIndex(index) && index.scenes.length, 'Invalid map scene index');
             addedMapScenes.add(indexName);
             for (const entry of index.scenes) {
                 const name = `${language}/map/scenes/${entry.id}.json`;
                 const scene = JSON.parse(fs.readFileSync(path.join(candidate, name), 'utf8'));
-                assert(isMapScene(scene) && scene.id === entry.id, 'Invalid map scene');
+                assert(isExportMapScene(scene) && scene.id === entry.id, 'Invalid map scene');
                 for (const key of ['overlays', 'markers', 'regions', 'layers']) assert.equal(scene[key].length, entry.counts[key]);
                 addedMapScenes.add(name);
                 const sceneImages = [...scene.overlays.map(overlay => overlay.image), ...scene.regions.flatMap(region => region.mesh ? [region.mesh.texture] : [])];

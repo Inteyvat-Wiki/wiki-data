@@ -2,7 +2,7 @@ import path from 'node:path';
 import type { ContentExport } from '@inteyvat-wiki/wiki-contracts/registry';
 import type { OutfitItem, OutfitImage, OutfitCharacter } from '@inteyvat-wiki/wiki-contracts/outfit';
 import { isWikiId } from '@inteyvat-wiki/wiki-contracts/ids';
-import type { Lang } from './utils/i18n';
+import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
 import { OutfitData, type OutfitSourceRecord } from './utils/data';
 import { ConvertRaw } from './utils/convert_raw';
 import { create_page, export_category, named_entries, type PageEntry } from './utils/page';

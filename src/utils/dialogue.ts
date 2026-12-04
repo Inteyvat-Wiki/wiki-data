@@ -1,10 +1,11 @@
 import { InteractionData } from '~/utils/data';
-import { Lang, t } from '~/utils/i18n';
+import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
+import { message } from '~/utils/export_message';
 import { get_task_conditions } from '~/utils/task_condition';
 import { get_interaction_dialogs } from '~/utils/task_interaction';
 import { get_task_operations } from '~/utils/task_item';
 import type { InteractionDialog } from '~/utils/task_interaction';
-import type { TaskDialog, TaskDialogNext, TaskDialogRole, TaskOperation, TaskStepReference } from '~/types/task';
+import type { TaskDialog, TaskDialogNext, TaskDialogRole, TaskOperation, TaskStepReference } from '~/types/task_export';
 
 export type SourceDialog = {
     id: number,
@@ -74,8 +75,8 @@ function get_dialog_role(role: string, show_type?: string, is_choice = false): T
 }
 
 // 说话人：同伴用通用称呼，玩家用 {NICKNAME} 占位（由前端 process_text 替换）
-function get_speaker(dialog: SourceDialog, lang: Lang): string | undefined {
-    if (dialog.role === 'TALK_ROLE_MATE_AVATAR') return t('ingame.mate_name', lang);
+function get_speaker(dialog: SourceDialog): TaskDialog['speaker'] {
+    if (dialog.role === 'TALK_ROLE_MATE_AVATAR') return message('ingame.mate_name');
     if (dialog.role === 'TALK_ROLE_NPC') return dialog.speaker_title || dialog.speaker_name;
     if (dialog.role === 'TALK_ROLE_PLAYER') {
         return dialog.speaker_title || dialog.speaker_name || '#{NICKNAME}';
@@ -147,7 +148,7 @@ export function get_talk_dialogs(
 
     const result = Object.fromEntries(visible_dialogs.map((dialog, index) => {
         const role = get_dialog_role(dialog.role, dialog.show_type, choice_ids.has(dialog.id))!;
-        const speaker = get_speaker(dialog, lang);
+        const speaker = get_speaker(dialog);
         const interaction = interaction_dialogs.get(dialog.id);
         const next_dialogs = interaction
             ? interaction.next_dialogs.flatMap(next => map_next(next) || [])

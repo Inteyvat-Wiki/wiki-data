@@ -3,12 +3,13 @@ import npc_index from '~/data/npcs';
 import { create_page, export_category } from '~/utils/page';
 import { NpcData } from '~/utils/data';
 import { npc_birth_location } from '~/utils/map_page_locations';
-import { Lang } from '~/utils/i18n';
+import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
 import { get_key_map, get_source_dialog, get_talk_dialogs, map_ids } from '~/utils/dialogue';
 import { get_task_conditions } from '~/utils/task_condition';
 import { get_task_id_map, get_task_step_references } from '~/task';
 import type { Npc, NpcPages } from '@inteyvat-wiki/wiki-contracts/npc';
 import type { SourceTaskConditions } from '~/types/task';
+import type { WithWireTalks } from '~/types/task_export';
 
 function get_conditions(source: SourceNpc['talks'][number]['beginConditions']): SourceTaskConditions {
     return {
@@ -23,7 +24,7 @@ function get_conditions(source: SourceNpc['talks'][number]['beginConditions']): 
 
 const reference_cache = new Map<Lang, ReturnType<typeof get_task_step_references>>();
 
-export function get_npc(source: SourceNpc, lang: Lang): Npc {
+export function get_npc(source: SourceNpc, lang: Lang): WithWireTalks<Npc> {
     if (!reference_cache.has(lang)) reference_cache.set(lang, get_task_step_references(lang));
     const references = reference_cache.get(lang)!;
     const tasks = get_task_id_map();
@@ -80,7 +81,7 @@ export function get_npc(source: SourceNpc, lang: Lang): Npc {
     };
 }
 
-export function get_npc_export(lang: Lang): { files: { id: string, data: Npc }[], list: NpcPages } {
+export function get_npc_export(lang: Lang): { files: { id: string, data: WithWireTalks<Npc> }[], list: NpcPages } {
     const files = Object.entries(npc_index).map(([id, name]) => ({
         id, data: get_npc(NpcData.get_npc(name, lang), lang),
     }));
