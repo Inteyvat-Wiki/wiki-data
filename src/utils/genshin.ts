@@ -4,6 +4,7 @@ import { pipeline_config as config } from './config';
 // One initialization boundary; normal public query calls remain unchanged.
 export const wiki_source_folders = ['characters', 'talents', 'constellations', 'stories', 'voiceovers', 'weapons',
     'artifacts', 'materials', 'foods', 'enemies', 'animals', 'geographies', 'dungeons', 'maplayers', 'maps', 'books',
+    'regionintros',
     'documents', 'chapters', 'tasks', 'questitems', 'npcs', 'interactions', 'hyperlinks', 'serenitea', 'tcg',
     'miliastra', 'misc', 'tasksubtitles', 'outfits', 'weaponskins', 'windgliders'];
 type SourceInfo = { backend: 'legacy' | 'snapshot'; snapshotId?: string };

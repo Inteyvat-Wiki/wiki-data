@@ -2,7 +2,7 @@ export type DirectoryValue = string | number | DirectoryValue[] | { [key: string
 export type SourceFolder = 'characters' | 'talents' | 'weapons' | 'artifacts' | 'materials' | 'foods'
     | 'enemies' | 'animals' | 'geographies' | 'dungeons' | 'books' | 'documents' | 'chapters'
     | 'tasks' | 'questitems' | 'npcs' | 'serenitea' | 'tcg' | 'miliastra' | 'misc'
-    | 'outfits' | 'weaponskins' | 'windgliders' | 'maps';
+    | 'outfits' | 'weaponskins' | 'windgliders' | 'maps' | 'regionintros';
 
 // Unknown fields stay at the upstream boundary; each category explicitly selects what it needs.
 export interface SourceRecord {

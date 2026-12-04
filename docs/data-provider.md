@@ -65,7 +65,11 @@
 
 `npm run pipeline -- doctor` 只检查路径与包是否可用，不触发解析或提取；完整的文件哈希和快照完整性由 `export` 的上游准备阶段检查。
 
-`npm run pipeline -- export all` 导出全部栏目；也可选择 `characters`、`weapons`、`outfits`、`npcs`、`tasks`、`archives`、`misc`、`maps`。原有 `gen:*` 命令同样读取统一配置。所有图片请求写到本次导出的 `common/image-requests.json`，局部导出只包含本次栏目请求。
+`npm run pipeline -- export all` 导出全部栏目；也可选择 `characters`、`weapons`、`geographies`、`outfits`、`npcs`、`tasks`、`archives`、`misc`、`maps`。原有 `gen:*` 命令同样读取统一配置。所有图片请求写到本次导出的 `common/image-requests.json`，局部导出只包含本次栏目请求。
+
+地理志的「大地区」消费 genshin-db 的独立 `regionintros` 快照栏目，以 `src/data/geographies.js` 中的英文文件名选择导出条目。英文标题同名时较晚活动的源文件名追加版本后缀（例如 `_5_1`）；Wiki 页仍使用活动 ID。版本只用于排序，原文走地理志的普通详情与搜索协议，经过校验的历史背景图归入地理志。它们不是地图上的地点，不另写地图分类或地图附加 JSON。
+
+「观景点」目录只决定收录范围。源顺序按 `cityId`（genshin-db 的 `regionId`）分区，组内按 `sortOrder` 升序，同序号按源 ID。导出时将完整观景点列表反转，包含地区块及其内部顺序。目录仍按源顺序维护，地区标记只用作注释和追加位置。
 
 `npm run pipeline -- images` 预览图片需求，不启动 AnimeStudio；加 `--apply` 才读取资源索引并提取精确同名的所有首选候选。图片保留来源报告，提取目录直接成为通用图片读取入口，不再需要导入到 `src/images`。完成后再次导出相应栏目，生成有效图片链接。缺失名称会列出并返回状态 2；不会冒充完整提取。
 

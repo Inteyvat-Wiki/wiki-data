@@ -1,5 +1,6 @@
 /** @type {import('./data').GeographyDirectory} */
 const data = {
+    // 观景点只维护收录名单。目录按源顺序维护，分区注释仅便于查阅；展示顺序在导出时反转。
     "viewpoint": [
         // #region viewpoint:mondstadt
         "the_city_of_wind",                                             // 风之城
@@ -245,37 +246,64 @@ const data = {
         "nightmare_omen",                                               // 噩梦的预兆
         "hall_of_resounding_valor",                                     // 战歌回荡的厅堂
         "wonderland_in_the_rabbit_hole",                                // 兔子洞里的仙境
+
+        // 霜月场景（源图鉴仍归挪德卡莱）
+        "silent_barrens",                                               // 静默荒原
+        "a_gaze_toward_the_stars",                                      // 凝望群星之眼
+        "sanctuary_of_life",                                            // 生灵的休养地
+        "spine_of_the_skyship",                                         // 天艏的脊骨
+        "a_gaze_upon_the_world",                                        // 投向世界的一眸
+        "sea_of_broken_skies",                                          // 天幕破碎之海
+        "the_dark_fortress",                                            // 漆黑要塞
+        "moonheart_gap",                                                // 月心的罅隙
+        "heart_of_the_moon",                                            // 月亮的心
+        "the_iridescent_lake",                                          // 绚彩的湖泊
+        "land_of_raging_storms",                                        // 风暴肆虐之地
+        "the_boatmans_songhouse",                                       // 船工的颂屋
+        "shelter_of_the_blackbody",                                     // 黑体的收容所
+        "the_fallen_moongazer",                                         // 坠落的望月者
+        "silent_stone_circle",                                          // 无言的寂石阵
+        "the_next_journey",                                             // 「下一次启程」
+        "the_concealing_veil",                                          // 遮蔽之笼
         // #endregion viewpoint:nod-krai
 
         // #region viewpoint:snezhnaya
-        "a_city_forged_of_towering_kristall",                           // 耸立晶石所铸的城市
-        "a_peak_thrust_skyward_like_a_wing",                            // 如翼挥向天空之峰
-        "an_emerald_amid_the_pale_snowland",                            // 苍白雪原上的碧玉
+        "borderlands_town",                                             // 连接边地的小镇
+        "snowentombed_crownlands",                                      // 雪葬王冕之地
+        "central_railway_hub",                                          // 铁路汇集的中枢
+        "glacial_palace_of_the_polestar",                               // 极星的冰雪之宫
+        "everburning_hearth_core",                                      // 永恒燃烧的炉心
+        "citadel_of_fools",                                             // 愚人们的卫城
+        "where_dancers_and_singers_weave_their_dreams",                 // 舞者与歌者织梦之地
+        "prime_ice_excavation_site",                                    // 臻冰发掘所
+        "a_lonely_mansion_against_the_whiteout",                        // 风雪山中之馆
+        "faes_hidden_settlement",                                       // 小妖精们的聚落
+        "fiery_plumage_valley",                                         // 叶如火羽的山谷
+        "where_warriors_sing_the_sea_shanties",                         // 唱响渔歌的勇士乡
+        "cavern_of_melodic_tides",                                      // 潮汐如歌的洞窟
+        "where_the_first_dawn_breaks",                                  // 曙光重新升起之处
+        "where_frost_entombs_all_sorrows",                              // 将悲哀冰封之处
+        "where_slope_meets_captured_lightning",                         // 远雷如冰凝结的山麓
+        "where_kristall_roots_run_deep",                                // 晶石如林生长之地
         "chasm_ascent_junction",                                        // 峡间升降的枢纽
+        "a_city_forged_of_towering_kristall",                           // 耸立晶石所铸的城市
+        "where_ice_picks_clink",                                        // 冰镐叮当作响之处
+        "sanctum_once_lit_by_the_kristall_tree",                        // 晶树一度映照的净土
+        "an_emerald_amid_the_pale_snowland",                            // 苍白雪原上的碧玉
+        "the_harbor_that_never_freezes",                                // 永不冻结之港
+        "a_peak_thrust_skyward_like_a_wing",                            // 如翼挥向天空之峰
         "city_of_the_ancient_kristallblight",                           // 古老晶灾之城
         "hollow_of_scaled_kristall",                                    // 晶如鳞石的空窟
         "palace_of_deathly_reflections",                                // 镜映死相之宫
-        "sanctum_once_lit_by_the_kristall_tree",                        // 晶树一度映照的净土
-        "the_harbor_that_never_freezes",                                // 永不冻结之港
-        "where_ice_picks_clink",                                        // 冰镐叮当作响之处
-        "where_kristall_roots_run_deep",                                // 晶石如林生长之地
-        "a_lonely_mansion_against_the_whiteout",                        // 风雪山中之馆
-        "borderlands_town",                                             // 连接边地的小镇
-        "cavern_of_melodic_tides",                                      // 潮汐如歌的洞窟
-        "central_railway_hub",                                          // 铁路汇集的中枢
-        "citadel_of_fools",                                             // 愚人们的卫城
-        "everburning_hearth_core",                                      // 永恒燃烧的炉心
-        "faes_hidden_settlement",                                       // 小妖精们的聚落
-        "fiery_plumage_valley",                                         // 叶如火羽的山谷
-        "glacial_palace_of_the_polestar",                               // 极星的冰雪之宫
-        "prime_ice_excavation_site",                                    // 臻冰发掘所
-        "snowentombed_crownlands",                                      // 雪葬王冕之地
-        "where_dancers_and_singers_weave_their_dreams",                 // 舞者与歌者织梦之地
-        "where_frost_entombs_all_sorrows",                              // 将悲哀冰封之处
-        "where_slope_meets_captured_lightning",                         // 远雷如冰凝结的山麓
-        "where_the_first_dawn_breaks",                                  // 曙光重新升起之处
-        "where_warriors_sing_the_sea_shanties",                         // 唱响渔歌的勇士乡
         // #endregion viewpoint:snezhnaya
+
+        // #region viewpoint:temple_of_space
+        "amidst_the_inktinged_mist",                                    // 墨染轻岚间
+        "hall_of_a_thousand_pillars",                                   // 千柱之殿
+        "pavilion_of_scorching_sands_and_blazing_sun",                  // 炽沙与骄阳的高阁
+        "the_moving_finger_writes",                                     // 指动字成
+        "of_vastness_and_the_infinitesimal",                            // 五百由旬一极微
+        // #endregion viewpoint:temple_of_space
     ],
     "dungeon": [
         // #region dungeon:others
@@ -378,6 +406,31 @@ const data = {
         "relics_of_the_fallen_grace",                                   // 荒坠的圣迹
         "scars_of_cursed_obsession",                                    // 妄念的创痕
         // #endregion dungeon:snezhnaya
+    ],
+    // 大地区使用 regionintros 的英文文件名，按活动版本排序，此目录只决定是否导出。
+    "region_intro": [
+        "enkanomiya",                                                                  // 2.4 渊下宫
+        "the_chasm",                                                                   // 2.6 层岩巨渊
+        "dharma_forest",                                                               // 3.0 诸法丛林
+        "searing_dreams_in_the_sea_of_sand",                                           // 3.1 沙海热梦
+        "desert_of_hadramaveth",                                                       // 3.4 千壑沙地
+        "girdle_of_the_sands",                                                         // 3.6 苍漠囿土
+        "the_terrestrial_sea_origin_of_all_waters",                                    // 4.0 地上之海，万水源流
+        "variation_on_debris_and_metal",                                               // 4.1 残垣与铁壁的变奏
+        "about_lakelight_and_foggy_forests_the_terrestrial_sea_and_fathomless_tower",  // 4.2 关于湖光与幽林，地海与深塔
+        "lithic_oath_in_chenyu",                                                       // 4.4 万壑千岩沉玉间
+        "the_undersea_capital_the_lost_homeland",                                      // 4.6 海底的王都，失落的故土
+        "land_of_vibrant_stone_and_flaming_springs",                                   // 5.0 彩石与焰泉之国
+        // "land_of_vibrant_stone_and_flaming_springs_5_1",                               // 5.1 彩石与焰泉之国（与 5.0 重复，不导出）
+        "facing_the_windborne_cliff_and_city_of_flowing_ash",                          // 5.2 朝向领风之崖与流灰之都
+        "the_sacred_mountain_and_sanctified_land",                                     // 5.5 圣山所在是安饶之陆
+        "an_easybreezy_natlan_in_an_easybreezy_summer",                                // 5.8 悠悠纳塔，悠悠夏天！
+        "the_isle_of_cold_moonlight",                                                  // 6.0 冷月逸照的乐屿
+        "the_lament_of_the_cliffshadowed_hollow",                                      // 6.3 荒崖与墟壑的诗篇
+        "the_stilled_interstice_of_a_thousand_winds",                                  // 6.5 千风凝滞之隙
+        "when_we_look_up_at_the_moon",                                                 // 6.7 当我们抬头望月亮
+        "the_godforsaken_frostlands",                                                  // 7.0 无神怜爱的冻土
+        "where_kristall_roots_run_deep",                                               // 7.2 晶石如林生长之地
     ],
 };
 

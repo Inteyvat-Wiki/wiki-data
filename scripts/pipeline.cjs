@@ -10,7 +10,7 @@ const help = `Wiki data pipeline (no extraction during npm install)
   node scripts/pipeline.cjs config [--config FILE]
   node scripts/pipeline.cjs init [--config NEW_FILE]
   node scripts/pipeline.cjs doctor [--config FILE]
-  node scripts/pipeline.cjs export [all|characters|weapons|outfits|npcs|tasks|archives|misc|maps] [--config FILE]
+  node scripts/pipeline.cjs export [all|characters|weapons|geographies|outfits|npcs|tasks|archives|misc|maps] [--config FILE]
   node scripts/pipeline.cjs images [--manifest FILE] [--apply] [--config FILE]
   node scripts/pipeline.cjs lua --plan FILE [--apply] [--config FILE]
   node scripts/pipeline.cjs resources --kind KIND --plan FILE [--apply] [--config FILE]
@@ -114,6 +114,7 @@ function doctor(config) {
 }
 function exportData(config, target = 'all') {
     const entries = {all: 'index.ts', characters: 'scripts/generate_characters.ts', weapons: 'scripts/generate_weapons.ts',
+        geographies: 'scripts/generate_geographies.ts',
         outfits: 'scripts/generate_outfits.ts', npcs: 'scripts/generate_npcs.ts', tasks: 'scripts/generate_tasks.ts',
         archives: 'scripts/generate_archives.ts', misc: 'scripts/generate_misc.ts', maps: 'scripts/generate_maps.ts'};
     if (!Object.hasOwn(entries, target)) throw new Error(`Unknown export target: ${target}`);
@@ -229,7 +230,7 @@ function resources(config, options, api = require('@inteyvat-wiki/genshin-db').r
     save(path.join(work, 'request.json'), {kind, planFile, options: preparedOptions});
     const result = api.prepare(kind, preparedOptions);
     const cacheKey = {miliastra: 'miliastra', profileFrames: 'profileFrames', worldAreas: 'worldAreas', mapAreaConfigs: 'mapAreaConfigs',
-        mapIcons: 'mapIcons', mapAtlas: 'maps', maps: 'maps', mapBase: 'mapBase', mapFog: 'mapFog', mapEffects: 'mapEffects', mapLimitOutlines: 'mapLimitOutlines', levelTags: 'levelTags'}[kind];
+        mapIcons: 'mapIcons', mapAtlas: 'maps', maps: 'maps', mapBase: 'mapBase', mapFog: 'mapFog', mapEffects: 'mapEffects', mapLimitOutlines: 'mapLimitOutlines', levelTags: 'levelTags', mapCrossScenes: 'mapCrossScenes'}[kind];
     if (cacheKey) {
         if (!result.cachePath || !fs.statSync(result.cachePath).isFile()) throw new Error('Resource preparer did not produce its cache');
         const bindings = path.join(config.cache.resources, 'prepared.json');

@@ -34,7 +34,7 @@ function context(directory: DirectoryValue, records: Partial<Record<SourceFolder
 }
 
 test('directories without an insertion rule keep tail appending', () => {
-    assert.deepEqual(adapters.filter(adapter => adapter.ordering).map(adapter => adapter.category), ['materials', 'living_beings', 'books', 'serenitea', 'tcg', 'miliastra', 'misc', 'outfits']);
+    assert.deepEqual(adapters.filter(adapter => adapter.ordering).map(adapter => adapter.category), ['materials', 'living_beings', 'geographies', 'books', 'serenitea', 'tcg', 'miliastra', 'misc', 'outfits']);
     assert.deepEqual(value(planCatalogue(fixture([entry('earlier')]), wrap('["later"]'), '7.1', empty).after), ['later', 'earlier']);
 });
 

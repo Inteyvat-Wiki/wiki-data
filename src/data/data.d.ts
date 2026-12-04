@@ -1,6 +1,6 @@
 import type { ArchiveType } from '@inteyvat-wiki/wiki-contracts/archive';
 import type { ChapterGroupType } from '@inteyvat-wiki/wiki-contracts/chapter_group';
-import type { GeographyType } from '@inteyvat-wiki/wiki-contracts/common';
+import type { GeographyPlaceType } from '@inteyvat-wiki/wiki-contracts/geography';
 import type { MiscType } from '@inteyvat-wiki/wiki-contracts/category';
 import type { OutfitType } from '@inteyvat-wiki/wiki-contracts/outfit';
 import type { TaskType } from '@inteyvat-wiki/wiki-contracts/task';
@@ -14,7 +14,7 @@ export type CharacterIllustrationDirectory = Record<string, Array<
 >>;
 export type NamedDirectory<T extends string | number> = Record<string, T | Record<string, T>>;
 export type MaterialDirectory = Record<string, Array<string | string[]>>;
-export type GeographyDirectory = Record<GeographyType, string[]>;
+export type GeographyDirectory = Record<GeographyPlaceType | 'region_intro', string[]>;
 export type LivingBeingDirectory = Record<'enemy' | 'animal', string[]>;
 export type ChapterDirectory = Record<ChapterGroupType, Record<string, string[]>>;
 export type TaskSource = `Quest ${number}` | `Quest ${number}, File ${number}`;
@@ -50,6 +50,7 @@ export interface MapDirectoryScene {
     labels: string[];
     areas: string[];
     maskGroups: Record<string, string[]>;
+    renameGroups?: Record<string, string[]>; // group -> source name-rule IDs, independent of asset hashes
 }
 export interface MapDirectory {
     schema: 1;

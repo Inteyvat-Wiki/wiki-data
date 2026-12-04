@@ -42,7 +42,7 @@ test('classic adapters declare independent file names and their actual query fol
     assert.deepEqual(characters.folders, ['characters', 'talents']);
     assert.deepEqual(materials.folders, ['materials', 'foods', 'characters', 'talents']);
     assert.deepEqual(living.folders, ['enemies', 'animals']);
-    assert.deepEqual(geographies.folders, ['geographies', 'dungeons']);
+    assert.deepEqual(geographies.folders, ['geographies', 'dungeons', 'regionintros']);
 });
 
 for (const [adapter, folder, name, title, value] of [
@@ -142,7 +142,7 @@ test('unknown, mismatched-folder and inconsistent bilingual codex categories req
 
 test('geographies append to viewpoint/domain lists, not legacy region groups', () => {
     const result = geographies.collect(context({ viewpoint: [], dungeon: ['old_gate'] }, {
-        geographies: [record('New Vista', '新风景', { regionId: 8 })],
+        geographies: [record('New Vista', '新风景', { regionId: 8, sortOrder: 631, id: 101 })],
         dungeons: [record('Old Gate', '旧门'), record('New Gate', '新门', { regionId: 8, entryId: 123 })],
     }));
     assert.deepEqual(result.entries.map(entry => [entry.path, entry.value]), [
@@ -435,7 +435,7 @@ test('every classic category round-trips synthetic proposals through the real pu
         foods: [record('New Dish', '新菜', { id: 7 })],
         enemies: [record('New Slime', '新史莱姆', { id: 8, categoryType: 'CODEX_SUBTYPE_ELEMENTAL' })],
         animals: [record('New Bird', '新鸟', { id: 9, categoryType: 'SUBTYPE_AVIARY' })],
-        geographies: [record('New Vista', '新风景', { id: 10 })],
+        geographies: [record('New Vista', '新风景', { id: 10, regionId: 1, sortOrder: 11 })],
         dungeons: [record('New Gate', '新门', { id: 11, entryId: 12 })],
         books: [record('Repeated Book', '重名书籍', { id: 13, alias: ['Book 1', 'repeated_book-01'] })],
     };

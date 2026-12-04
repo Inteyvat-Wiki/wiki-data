@@ -1,7 +1,7 @@
 import { Language, type ArchiveRecord, type MiscRecord, type QueryFunction, type Outfit, type WeaponSkin, type WindGlider } from '@inteyvat-wiki/genshin-db';
 import genshindb from './genshin';
 import { parse_source_alias } from './source_alias';
-import { Lang } from '~/utils/i18n';
+import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
 
 const language_map: Record<Lang, Language> = {
     'zh_hans': Language.ChineseSimplified,
@@ -220,6 +220,12 @@ export const LivingBeingData = {
 }
 
 export const GeographyData = {
+
+    get_region_intro: (filename: string, lang: Lang) => {
+        const record = genshindb.getRecord('regionintros', filename, { language: language_map[lang] });
+        if (!record) throw new Error(`Region introduction ${filename} not found in genshindb`);
+        return record;
+    },
 
     get_geography: (name: string, lang: Lang) => {
         name = normalize_alias_query(name);

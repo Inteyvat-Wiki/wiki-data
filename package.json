@@ -12,6 +12,7 @@
     "gen": "tsx index.ts",
     "gen:characters": "tsx scripts/generate_characters.ts",
     "gen:weapons": "tsx scripts/generate_weapons.ts",
+    "gen:geographies": "tsx scripts/generate_geographies.ts",
     "gen:outfits": "tsx scripts/generate_outfits.ts",
     "check:outfits": "node --import tsx --test scripts/outfits.test.ts",
     "check:outfits:export": "tsx scripts/check_outfits.ts",

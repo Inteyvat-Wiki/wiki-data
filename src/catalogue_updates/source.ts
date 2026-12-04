@@ -3,10 +3,10 @@ import type { BilingualRecord, CatalogueIssue, EntryProposal, SourceFolder, Sour
 
 // Only catalogue metadata is retained, not dialogue bodies or image binaries.
 const metadata = ['name', 'id', 'alias', 'dupealias', 'type', 'category', 'categoryType', 'typeText', 'order',
-    'show', 'isDisuse', 'associationType', 'sortOrder', 'characterId', 'characterName', 'character',
+    'show', 'isDisuse', 'associationType', 'sortOrder', 'regionId', 'characterId', 'characterName', 'character',
     'avatarId', 'avatarName', 'avatar', 'weaponType', 'quality', 'chapterId', 'chapter', 'chapterName',
     'numberName', 'taskIds', 'questType', 'questId', 'questDataId', 'fileId', 'parentId', 'kind',
-    'sceneId', 'scene_id', 'scene', 'source', 'relations', 'evidence', 'isDefault', 'data',
+    'sceneId', 'scene_id', 'scene', 'source', 'relations', 'evidence', 'isDefault', 'data', 'releaseVersion',
     'furniture_type', 'descriptionRaw', 'description', 'story', 'sortRank', 'costs', 'foodtype', 'setId', 'codexId', 'documentKind'];
 
 function record(value: unknown): SourceRecord {
