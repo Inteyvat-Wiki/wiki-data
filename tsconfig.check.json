@@ -9,6 +9,6 @@
         "strict": true,
         "skipLibCheck": true
     },
-    "include": ["index.ts", "src/**/*.ts", "src/data/*.js", "scripts/update_catalogues.ts"],
+    "include": ["index.ts", "src/**/*.ts", "src/data/*.js", "scripts/catalogues/update_catalogues.ts", "scripts/checks/check_task_condition_keys.ts"],
     "exclude": ["node_modules", "data", "tmp", ".cache", "src/images", "src/lua"]
 }

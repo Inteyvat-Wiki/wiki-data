@@ -1,4 +1,4 @@
-import { get_key_map, map_ids, get_source_dialog, get_talk_dialogs } from '~/utils/dialogue';
+import { get_key_map, map_ids, get_source_dialog, get_talk_dialogs, talk_begin_way } from '~/utils/dialogue';
 import type { SourceDialog } from '~/utils/dialogue';
 import { create_page, export_category } from '~/utils/page';
 import { catalogue_periods, newest_period_first } from '~/utils/catalogue_periods';
@@ -6,25 +6,16 @@ import { coordinate_location } from '~/utils/map_page_locations';
 
 import { TaskData } from "~/utils/data";
 import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
-import { message } from "~/utils/export_message";
-import { get_task_conditions } from "~/utils/task_condition";
-import { get_task_narrations } from "~/utils/task_narration";
-import { get_task_bubbles } from "~/utils/task_bubble";
+import { get_source_conditions, get_task_conditions, get_step_event_conditions } from "~/utils/task_condition";
+import { get_published_task_subtitles } from "~/utils/task_subtitles";
+import { opaque_id } from "~/utils/opaque_id";
 import { get_task_item_operation } from "~/utils/task_item";
 import task_index from "~/data/tasks";
-import type {
-    SourceTaskCondition,
-    SourceTaskConditions,
-    Task,
-    TaskExport,
-    TaskItemOperation,
-    TaskStep,
-    TaskStepReference,
-    TaskTalk,
-    TaskTriggerPoint,
-    TaskFinishConditionToken,
-    TaskType,
-} from "~/types/task_export";
+import { task_reference_ids, validate_task_sources } from '~/utils/source_alias';
+import { message, type ContentExport, type ExportDocument, type TaskWire } from '@inteyvat-wiki/wiki-contracts/export';
+import type { TaskItemOperation, TaskStep, TaskTalk, TaskTriggerPoint, TaskFinishConditionToken, TaskType } from '@inteyvat-wiki/wiki-contracts/task';
+import type { TaskItemOperation as SourceTaskItemOperation } from '@inteyvat-wiki/genshin-db';
+import type { SourceTaskCondition, SourceTaskConditions, TaskStepReference } from '~/types/task';
 
 type TaskEntry = {
     id: string,
@@ -35,7 +26,7 @@ type TaskEntry = {
 // ---- 原始数据（genshin-db）中间结构 ----
 
 type SourceTaskStep = {
-    operations: TaskItemOperation[],
+    operations: TaskWire<TaskItemOperation>[],
     id: number,
     hidden: boolean,
     description: string,
@@ -47,7 +38,7 @@ type SourceTaskStep = {
 type SourceTaskTalk = {
     id: number,
     priority: number,
-    begin_way: TaskTalk['begin_way'],
+    begin_way: TaskWire<TaskTalk>['begin_way'],
     next_talks: number[],
     trigger_ids: string[],
     perform_cfg?: string,
@@ -58,7 +49,7 @@ type SourceTaskTalk = {
 };
 
 type SourceTask = {
-    operations: TaskItemOperation[],
+    operations: TaskWire<TaskItemOperation>[],
     quest_id: number,
     hidden: boolean,
     name: string | null,
@@ -74,6 +65,7 @@ type SourceTask = {
 const entries_by_type = Object.entries(task_index).map(([type, tasks]) =>
     Object.entries(tasks).map(([id, source]) => ({ id, type: type as TaskType, source })));
 const entries = entries_by_type.flat();
+validate_task_sources(entries);
 const task_types = new Map(entries.map(({ id, type }) => [id, type]));
 const source_names = [...new Set(entries.map(entry => entry.source))];
 const task_cache = new Map<Lang, Map<string, SourceTask>>();
@@ -85,15 +77,14 @@ export function get_task_period(id: string): string | undefined {
     return type === undefined ? undefined : catalogue_periods('tasks', type).get(id);
 }
 
-function get_item_operations(operations: any[] = [], lang: Lang): TaskItemOperation[] {
+function get_item_operations(operations: SourceTaskItemOperation[] = [], lang: Lang): TaskWire<TaskItemOperation>[] {
     return operations.map(operation => get_task_item_operation({
         type: 'item',
         action: operation.action,
-        items: operation.items,
-        ...(operation.choices?.length ? { choices: operation.choices } : {}),
+        items: operation.items.map(({ id, count }) => ({ id, count })),
+        ...(operation.choices?.length ? { choices: operation.choices.map(({ id }) => ({ id })) } : {}),
         ...(operation.count === undefined ? {} : { count: operation.count }),
         ...(operation.givingId === undefined ? {} : { giving_id: operation.givingId }),
-        ...(operation.rewardId === undefined ? {} : { reward_id: operation.rewardId }),
         ...(operation.remove === undefined ? {} : { remove: operation.remove }),
     }, lang));
 }
@@ -105,19 +96,6 @@ function get_hidden(show_type: unknown): boolean | undefined {
     return undefined;
 }
 
-function get_source_conditions(data: any): SourceTaskConditions {
-    const conditions: SourceTaskCondition[] = (data?.conditions || []).map((condition: any) => ({
-        type: condition.type,
-        params: condition.rawParams || [],
-        ...(condition.stepId === undefined ? {} : { step_id: condition.stepId }),
-        ...(condition.talkId === undefined ? {} : { talk_id: condition.talkId }),
-        ...(condition.stateName ? { state: condition.stateName } : {}),
-    }));
-    return {
-        logic: data?.logic || '',
-        conditions,
-    };
-}
 
 // 步骤直接关联的对话：取自 finishConditions 里的 QUEST_CONTENT_COMPLETE_TALK 条件
 function get_step_talks(step: any): number[] {
@@ -129,17 +107,18 @@ function get_step_talks(step: any): number[] {
 
 function get_source_talk(talk: any): SourceTaskTalk {
     // 触发点位：仅保留场景 id 与三维坐标均合法的条目
+    const trigger_ids: string[] = (talk.trigger?.objectIds || []).map((id: number) => opaque_id('trigger', ['npc', id]));
     const trigger_points: TaskTriggerPoint[] = (talk.trigger?.points || []).flatMap((point: any) => {
         if (typeof point.sceneId !== 'number' || !Array.isArray(point.position) || point.position.length !== 3) {
             return [];
         }
         if (!point.position.every(Number.isFinite)) return [];
         const position: [number, number, number] = [point.position[0], point.position[1], point.position[2]];
+        trigger_ids.push(opaque_id('trigger', ['point', point.sceneId, typeof point.pointId === 'number' ? point.pointId : position]));
 
         return [{
             scene_id: point.sceneId,
             ...coordinate_location(point.sceneId, position[0], position[2]),
-            ...(typeof point.pointId === 'number' ? { point_id: point.pointId } : {}),
             position,
         }];
     });
@@ -147,13 +126,9 @@ function get_source_talk(talk: any): SourceTaskTalk {
     return {
         id: talk.id,
         priority: talk.priority ?? 0,
-        begin_way: talk.beginWay === 'TALK_BEGIN_MANUAL' ? 'manual'
-            : talk.beginWay === 'TALK_BEGIN_AUTO' ? 'auto' : null,
+        begin_way: talk_begin_way(talk.beginWay, talk.id),
         next_talks: talk.nextTalks || [],
-        trigger_ids: [
-            ...(talk.trigger?.objectIds || []).map((id: number) => `npc:${id}`),
-            ...trigger_points.map(point => `point:${point.scene_id}:${point.point_id ?? point.position.join(',')}`),
-        ],
+        trigger_ids,
         ...(talk.performCfg ? { perform_cfg: talk.performCfg } : {}),
         conditions: get_source_conditions(talk.beginConditions),
         objects: talk.trigger?.objectNames || [],
@@ -220,12 +195,8 @@ function get_source_tasks(lang: Lang): Map<string, SourceTask> {
 export function get_task_id_map(): Map<number, string> {
     if (task_id_map) return task_id_map;
 
-    task_id_map = new Map<number, string>();
     const tasks = get_source_tasks('zh_hans');
-    for (const entry of entries) {
-        const task = tasks.get(entry.source);
-        if (task) task_id_map.set(task.quest_id, entry.id);
-    }
+    task_id_map = task_reference_ids(entries.filter(entry => tasks.has(entry.source)));
     return task_id_map;
 }
 
@@ -267,29 +238,12 @@ function get_step_end_conditions(
     references: Map<number, TaskStepReference>,
     own_references: Map<number, TaskStepReference>,
     lang: Lang,
-): TaskFinishConditionToken[] {
-    return step[`${event}_conditions`].flatMap((condition, index): TaskFinishConditionToken[] => {
+): TaskWire<TaskFinishConditionToken>[] {
+    return step[`${event}_conditions`].flatMap((condition, index): TaskWire<TaskFinishConditionToken>[] => {
         const talk = condition.talk_id === undefined ? undefined : talk_keys.get(condition.talk_id);
-        const semantic = /^QUEST_CONTENT_QUEST_(?:GLOBAL_)?VAR_/.test(condition.type)
-            || /^QUEST_CONTENT_QUEST_STATE_(?:NOT_)?EQUAL$/.test(condition.type);
-        let tokens: TaskFinishConditionToken[] = talk === undefined
-            ? get_task_conditions({
-                logic: '',
-                conditions: [{
-                    ...condition,
-                    type: semantic ? condition.type.replace(/^QUEST_CONTENT_/, 'QUEST_COND_') : condition.type,
-                    ...(/QUEST_CONTENT_QUEST_STATE_(NOT_)?EQUAL/.test(condition.type)
-                        ? { step_id: Number(condition.params[0]), state: ['QUEST_STATE_NONE',
-                            'QUEST_STATE_UNSTARTED', 'QUEST_STATE_UNFINISHED', 'QUEST_STATE_FINISHED',
-                            'QUEST_STATE_FAILED'][Number(condition.params[1])] } : {}),
-                }],
-            }, references, own_references, lang)
+        const tokens: TaskWire<TaskFinishConditionToken>[] = talk === undefined
+            ? get_step_event_conditions(condition, event, step.id, references, own_references, lang)
             : [{ type: 'talk', talk }];
-        if (!tokens.length) tokens = get_task_conditions({ logic: '', conditions: [condition] },
-            references, own_references, lang);
-        if (talk === undefined && !semantic) tokens = tokens.map(token => typeof token === 'string'
-            || token.type === 'talk' ? token : { ...token,
-                id: JSON.stringify([event, step.id, condition.type, condition.params]) });
         return [...tokens, ...(index > 0 ? ['or' as const] : [])];
     });
 }
@@ -300,7 +254,7 @@ function get_steps(
     references: Map<number, TaskStepReference>,
     own_references: Map<number, TaskStepReference>,
     lang: Lang,
-): Record<string, TaskStep> {
+): Record<string, TaskWire<TaskStep>> {
     return Object.fromEntries(steps.map((step, index) => [String(index + 1), {
         hidden: step.hidden,
         ...(step.operations.length ? { operations: step.operations } : {}),
@@ -316,7 +270,7 @@ function get_talks(
     references: Map<number, TaskStepReference>,
     own_references: Map<number, TaskStepReference>,
     lang: Lang,
-): Record<string, TaskTalk> {
+): Record<string, TaskWire<TaskTalk>> {
     const talk_keys = get_key_map(talks);
     return Object.fromEntries(talks.map((talk, index) => {
         const dialog_data = get_talk_dialogs(talk, references, own_references, lang);
@@ -325,7 +279,7 @@ function get_talks(
             begin_way: talk.begin_way,
             next_talks: map_ids(talk.next_talks, talk_keys) as number[],
             trigger_ids: talk.trigger_ids,
-            conditions: get_task_conditions(talk.conditions, references, own_references, lang),
+            conditions: get_task_conditions(talk.conditions, references, own_references, lang, talk.id),
             objects: talk.objects,
             trigger_points: talk.trigger_points,
             dialogs: dialog_data.dialogs,
@@ -340,7 +294,7 @@ function get_task(
     source: SourceTask,
     references: Map<number, TaskStepReference>,
     lang: Lang,
-): Task {
+): ExportDocument<'task'> {
     const talk_keys = get_key_map(source.talks);
     // 本任务自己的 step 引用：条件中引用的步骤优先解析为内部步骤
     const own_references = new Map<number, TaskStepReference>();
@@ -358,22 +312,21 @@ function get_task(
         suggested_tasks: map_ids(source.suggested_tasks, get_task_id_map()) as string[],
         steps: get_steps(source.steps, talk_keys, references, own_references, lang),
         talks: get_talks(source.talks, references, own_references, lang),
-        narrations: get_task_narrations(source.quest_id, get_key_map(source.steps), lang),
-        bubbles: get_task_bubbles(source.quest_id, get_key_map(source.steps), lang),
+        ...get_published_task_subtitles(source.quest_id, get_key_map(source.steps), lang),
     };
 }
 
-export function get_task_export(lang: Lang): TaskExport {
+export function get_task_export(lang: Lang): ContentExport<'task'> {
     const source_tasks = get_source_tasks(lang);
     const references = get_step_references(source => source_tasks.get(source));
     const available_entries = entries.filter(entry => source_tasks.has(entry.source));
 
     const files = available_entries.map(entry => ({
         id: entry.id,
-        task: get_task(entry, source_tasks.get(entry.source)!, references, lang),
+        data: get_task(entry, source_tasks.get(entry.source)!, references, lang),
     }));
     const related_tasks = new Map<number, Set<string>>();
-    for (const { id, task } of files) {
+    for (const { id, data: task } of files) {
         if (!task.name) continue;
         const operations = [
             ...(task.operations || []),
@@ -419,7 +372,7 @@ export function get_quest_item_tasks(id: number, lang: Lang): string[] {
 
 export function gen_task(lang: Lang, path: string) {
     const { files, list } = get_task_export(lang);
-    export_category(path, list, files.map(file => ({ id: file.id, data: file.task })));
+    export_category<'task'>(path, list, files);
 }
 
 export function get_task_step_references(lang: Lang, options: { omitHiddenText?: boolean } = {}): Map<number, TaskStepReference> {

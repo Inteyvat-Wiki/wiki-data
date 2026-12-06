@@ -60,6 +60,9 @@ export function collectArchives(context: AdapterContext, folder: ArchiveFolder,
     const candidates: ArchiveCandidate[] = [];
     for (const record of context.records(folder)) {
         const { id, type } = record.english;
+        // Explicitly retired by the Wiki, not a newly discovered unmapped category.
+        if (record.chinese.type === type && (folder === 'serenitea' && type === 'host'
+            || folder === 'miliastra' && type === 'lore' || folder === 'misc' && type === 'mail_template')) continue;
         if (typeof type !== 'string' || !Object.hasOwn(types, type)) {
             sourceIssue(result, record, `未映射的 ${folder} 类型：${String(type)}`);
             continue;

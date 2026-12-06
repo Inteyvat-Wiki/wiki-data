@@ -1,6 +1,6 @@
-import { Language, type ArchiveRecord, type MiscRecord, type QueryFunction, type Outfit, type WeaponSkin, type WindGlider } from '@inteyvat-wiki/genshin-db';
+import { Language, type ArchiveRecord, type MiscRecord, type QueryFunction, type RecordVersions, type Outfit, type WeaponSkin, type WindGlider } from '@inteyvat-wiki/genshin-db';
 import genshindb from './genshin';
-import { parse_source_alias } from './source_alias';
+import { catalogue_filename, parse_source_alias, quest_source } from './source_alias';
 import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
 
 const language_map: Record<Lang, Language> = {
@@ -19,6 +19,17 @@ const language_map: Record<Lang, Language> = {
     'th': Language.Thai,
     'tr': Language.Turkish,
     'vi': Language.Vietnamese,
+}
+
+type NameFolder = 'characters' | 'talents' | 'constellations' | 'stories' | 'voiceovers' | 'weapons' | 'artifacts'
+    | 'materials' | 'foods' | 'enemies' | 'animals' | 'geographies' | 'dungeons' | 'chapters';
+type SourceRow<F extends NameFolder> = (typeof genshindb)[F] extends QueryFunction<infer R> ? R : never;
+function catalogue_record<F extends NameFolder>(folder: F, id: string, lang: Lang) {
+    const filename = catalogue_filename(folder, id);
+    const row = genshindb.getRecord<SourceRow<F> & RecordVersions>(
+        folder, filename, {language: language_map[lang]});
+    if (!row) throw new Error(`Missing catalogue record ${folder}/${filename} (${lang}, page ${id})`);
+    return row;
 }
 
 const alias_query_options = (lang: Lang) => ({
@@ -110,56 +121,30 @@ export function get_hyperlinks(lang: Lang) {
 export const CharacterData = {
 
     get_character: (name: string, lang: Lang) => {
-        if (name.startsWith('aether')) name = 'aether';
-        else if (name.startsWith('lumine')) name = 'lumine';
-        else name = normalize_alias_query(name);
-        let res = genshindb.characters(name, alias_query_options(lang));
-        if (!res) throw new Error(`Character ${name} not found in genshindb`);
-        return res;
+        return catalogue_record('characters', name, lang);
     },
 
     get_talents: (name: string, lang: Lang) => {
-        if (name.startsWith('aether') || name.startsWith('lumine')) name = 'traveler' + name.slice(name.indexOf('_') + 1);
-        else name = normalize_alias_query(name);
-        let res = genshindb.talents(name, alias_query_options(lang));
-        if (!res) throw new Error(`Talents of character ${name} not found in genshindb`);
-        return res;
+        return catalogue_record('talents', name, lang);
     },
 
     get_constellations: (name: string, lang: Lang) => {
-        if (name.startsWith('aether') || name.startsWith('lumine')) name = 'traveler' + name.slice(name.indexOf('_') + 1);
-        else name = normalize_alias_query(name);
-        let res = genshindb.constellations(name, alias_query_options(lang));
-        if (!res) throw new Error(`Constellations of character ${name} not found in genshindb`);
-        return res;
+        return catalogue_record('constellations', name, lang);
     },
 
     get_stories: (name: string, lang: Lang) => {
-        if (name.startsWith('aether')) name = 'aether';
-        else if (name.startsWith('lumine')) name = 'lumine';
-        else name = normalize_alias_query(name);
-        let res = genshindb.stories(name, alias_query_options(lang));
-        if (!res) throw new Error(`Stories of character ${name} not found in genshindb`);
-        return res;
+        return catalogue_record('stories', name, lang);
     },
 
     get_voiceovers: (name: string, lang: Lang) => {
-        if (name.startsWith('aether')) name = 'aether';
-        else if (name.startsWith('lumine')) name = 'lumine';
-        else name = normalize_alias_query(name);
-        let res = genshindb.voiceovers(name, alias_query_options(lang));
-        if (!res) throw new Error(`Voiceovers of character ${name} not found in genshindb`);
-        return res;
+        return catalogue_record('voiceovers', name, lang);
     },
 }
 
 export const WeaponData = {
 
     get_weapon: (name: string, lang: Lang) => {
-        name = normalize_alias_query(name);
-        let res = genshindb.weapons(name, alias_query_options(lang));
-        if (!res) throw new Error(`Weapon ${name} not found in genshindb`);
-        return res;
+        return catalogue_record('weapons', name, lang);
     },
 
 }
@@ -167,10 +152,7 @@ export const WeaponData = {
 export const ArtifactData = {
 
     get_artifact: (name: string, lang: Lang) => {
-        name = normalize_alias_query(name);
-        let res = genshindb.artifacts(name, alias_query_options(lang));
-        if (!res) throw new Error(`Artifact ${name} not found in genshindb`);
-        return res;
+        return catalogue_record('artifacts', name, lang);
     },
 }
 
@@ -182,10 +164,7 @@ export const MaterialData = {
     },
 
     get_material: (name: string, lang: Lang) => {
-        name = normalize_alias_query(name);
-        let res = genshindb.materials(name, alias_query_options(lang));
-        if (!res) throw new Error(`Material ${name} not found in genshindb`);
-        return res;
+        return catalogue_record('materials', name, lang);
     },
 
     get_material_by_id: (id: number, lang: Lang) => {
@@ -195,27 +174,18 @@ export const MaterialData = {
     },
 
     get_food: (name: string, lang: Lang) => {
-        name = normalize_alias_query(name);
-        let res = genshindb.foods(name, alias_query_options(lang));
-        if (!res) throw new Error(`Food ${name} not found in genshindb`);
-        return res;
+        return catalogue_record('foods', name, lang);
     }
 }
 
 export const LivingBeingData = {
 
     get_enemy: (name: string, lang: Lang) => {
-        name = normalize_alias_query(name);
-        let res = genshindb.enemies(name, alias_query_options(lang));
-        if (!res) throw new Error(`Enemy ${name} not found in genshindb`);
-        return res;
+        return catalogue_record('enemies', name, lang);
     },
 
     get_animal: (name: string, lang: Lang) => {
-        name = normalize_alias_query(name);
-        let res = genshindb.animals(name, alias_query_options(lang));
-        if (!res) throw new Error(`Animal ${name} not found in genshindb`);
-        return res;
+        return catalogue_record('animals', name, lang);
     },
 }
 
@@ -228,17 +198,11 @@ export const GeographyData = {
     },
 
     get_geography: (name: string, lang: Lang) => {
-        name = normalize_alias_query(name);
-        let res = genshindb.geographies(name, alias_query_options(lang));
-        if (!res) throw new Error(`Geography ${name} not found in genshindb`);
-        return res;
+        return catalogue_record('geographies', name, lang);
     },
 
     get_dungeon: (name: string, lang: Lang) => {
-        name = normalize_alias_query(name);
-        let res = genshindb.dungeons(name, alias_query_options(lang));
-        if (!res) throw new Error(`Dungeon ${name} not found in genshindb`);
-        return res;
+        return catalogue_record('dungeons', name, lang);
     },
 }
 
@@ -280,21 +244,16 @@ export const DocumentData = {
 export const ChapterData = {
 
     get_chapter: (name: string, lang: Lang) => {
-        name = normalize_alias_query(name);
-        let res = genshindb.chapters(name, alias_query_options(lang));
-        if (!res) throw new Error(`Chapter ${name} not found in genshindb`);
-        return res;
+        return catalogue_record('chapters', name, lang);
     },
 }
 
 export const TaskData = {
 
     get_task: (name: string, lang: Lang) => {
-        const key = parse_source_alias(name);
-        if (key?.kind !== 'Quest') throw new Error(`Invalid task alias: ${name}`);
-        const alias = `Quest ${key.id}, File ${key.file ?? key.id}`;
+        const {id, alias} = quest_source(name);
         const res = genshindb.tasks(alias, { ...alias_query_options(lang), matchNames: false, matchAltNames: false });
-        if (!res || res.id !== key.id || res.alias !== alias) throw new Error(`Task ${name} not found in genshindb`);
+        if (!res || res.alias !== alias || id !== res.id) throw new Error(`Task ${name} not found in genshindb`);
         return res;
     },
 }
@@ -306,9 +265,10 @@ export const QuestItemData = {
     },
     
     get_quest_item: (name: string, lang: Lang) => {
-        name = normalize_alias_query(name);
-        let res = genshindb.questitems(name, alias_query_options(lang));
-        if (!res) throw new Error(`Quest item ${name} not found in genshindb`);
+        const key = parse_source_alias(name);
+        if (key?.kind !== 'QuestItem') throw new Error(`Invalid quest item alias: ${name}`);
+        const res = genshindb.questitems(String(key.id), id_query_options(lang));
+        if (res?.id !== key.id || res.alias !== name) throw new Error(`Quest item ${name} not found in genshindb (${lang})`);
         return res;
     }
 }
@@ -320,8 +280,10 @@ export const NpcData = {
     }) || [],
 
     get_npc: (name: string, lang: Lang) => {
-        const result = genshindb.npcs(name, alias_query_options(lang));
-        if (!result) throw new Error(`NPC ${name} not found in genshindb`);
+        const key = parse_source_alias(name);
+        if (key?.kind !== 'NPC') throw new Error(`Invalid NPC alias: ${name}`);
+        const result = genshindb.npcs(String(key.id), id_query_options(lang));
+        if (result?.id !== key.id || result.alias !== name) throw new Error(`NPC ${name} not found in genshindb (${lang})`);
         return result;
     },
 }

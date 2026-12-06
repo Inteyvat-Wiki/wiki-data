@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import type { MapRecord } from '@inteyvat-wiki/genshin-db';
-import type { MapCoordinate, MapOverlay, MapPredicate } from '@inteyvat-wiki/wiki-contracts/map';
+import type { MapCoordinate, MapOverlay, MapDisplayCondition } from '@inteyvat-wiki/wiki-contracts/map';
 import { build_map_scene_index } from './utils/map_scene_index';
 import { get_map_records } from './utils/map_source';
 import { images } from './utils/images';
@@ -10,8 +10,7 @@ import { checked_map_image, convert_native_boundary, convert_sprite_boundary } f
 import { render_outside_fog } from './utils/map_fog';
 import { map_icon_exporter, map_layer_marker_icons } from './utils/map_icons';
 import { ConvertRaw } from './utils/convert_raw';
-import { message } from './utils/export_message';
-import { isExportMapScene, type ExportMapScene as MapScene, type ExportMapSceneIndex as MapSceneIndex, type MapExport } from './utils/map_export_view';
+import { message, isExportMapScene, type ExportMapScene as MapScene, type ExportMapSceneIndex as MapSceneIndex, type MapExport } from '@inteyvat-wiki/wiki-contracts/export';
 import { unique_map_text } from './utils/map_display_text';
 import { map_area } from './utils/map_areas';
 import { map_text_lines } from './utils/map_text';
@@ -111,16 +110,16 @@ export function build_map_scenes(records: MapRecord[], lang: Locale,
         if (!data.image_file) { scene(data.scene_id).issues.push(message('map.issues.no_verified_image')); continue; }
         if (!Array.isArray(display.corners) || display.corners.length !== 4 || display.corners.some((point: any) => !Number.isFinite(point.x) || !Number.isFinite(point.y))) throw new Error(`Invalid native image corners: ${record.id}`);
         const map = scene(data.scene_id), assetKey = map_atlas_key(record);
-        if (atlasConflicts.has(assetKey)) { map.issues.push(message('map.issues.layout_conflict', { asset: data.asset_name })); continue; }
+        if (atlasConflicts.has(assetKey)) { map.issues.push(message('map.issues.layout_conflict')); continue; }
         if (renderedAtlas.has(assetKey)) continue;
         if (typeof data.image_sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(data.image_sha256)) throw new Error(`Missing native image identity: ${record.id}`);
         if (createHash('sha256').update(fs.readFileSync(String(data.image_file))).digest('hex') !== data.image_sha256) throw new Error(`Native map image changed after snapshot preparation: ${record.id}`);
         const url = copyImage(String(data.image_file), `map/scenes/${map.id}/${record.id}`);
-        if (!url) { map.issues.push(message('map.issues.missing_image', { id: record.id })); continue; }
+        if (!url) { map.issues.push(message('map.issues.missing_image')); continue; }
         const corners = [3,2,1,0].map(index => ({ x: Number(display.corners[index].x), y: Number(display.corners[index].y) })) as [MapCoordinate,MapCoordinate,MapCoordinate,MapCoordinate];
         const bounds = extend(undefined, corners)!;
         const layerId = data.floor_id ? `floor-${data.floor_id}` : undefined;
-        const condition: MapExport<MapPredicate> = {op:'unknown',reason:message('map.condition.unconfirmed_visibility')};
+        const condition: MapExport<MapDisplayCondition> = [{type:'unknown',reason:message('map.condition.unconfirmed_visibility')}];
         const alpha = Array.isArray(data.component_color) ? Number(data.component_color[3]) : 1;
         if (!Number.isFinite(alpha) || alpha < 0 || alpha > 1) throw new Error('Invalid native component opacity');
         if (Array.isArray(data.component_color) && data.component_color.slice(0,3).some(value=>value!==1)) map.issues.push(message('map.issues.image_tint'));
@@ -221,14 +220,14 @@ export function build_map_scenes(records: MapRecord[], lang: Locale,
             // Filter before bounds/layer/state accumulation as well as marker creation.
             if (record.kind === 'point' && ConvertRaw.get_map_point_metadata(data).display?.exclude) continue;
             const visibility = ConvertRaw.get_map_point_visibility(data.visibility);
-            let condition: MapExport<MapPredicate> | undefined;
+            let condition: MapExport<MapDisplayCondition> | undefined;
             // A text rename does not control the marker's visibility.
             if (isPlace) condition = undefined;
-            else if (visibility === 'never' || visibility === 'hidden' || data.invisible === true) condition = { op: 'constant', value: false };
+            else if (visibility === 'never' || visibility === 'hidden' || data.invisible === true) condition = [{ type: 'constant', value: false }];
             // Wiki shows selected places independently of player unlock progress.
             // Preserve source visibility in the catalogue, without exporting an unlock control.
-            else if (visibility === 'always' || visibility === 'when_unlocked') condition = { op: 'constant', value: true };
-            else condition = { op: 'unknown', reason: message('map.condition.unspecified_visibility') };
+            else if (visibility === 'always' || visibility === 'when_unlocked') condition = [{ type: 'constant', value: true }];
+            else condition = [{ type: 'unknown', reason: message('map.condition.unspecified_visibility') }];
             const layerId = data.floor_id ? `floor-${data.floor_id}` : undefined;
             const pointKind = ConvertRaw.get_map_point_marker_kind(data.point_class);
             const iconRecord = byId.get(record.relations.find(relation => relation.role === 'map_icon' && relation.category === 'maps')?.id || '');

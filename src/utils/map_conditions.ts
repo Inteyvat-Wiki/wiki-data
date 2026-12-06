@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
-import type { MapPredicate, MapStateChoice } from '@inteyvat-wiki/wiki-contracts/map';
+import { joinConditions, selectedConditions, type SelectionCondition } from '@inteyvat-wiki/wiki-contracts/condition';
+import type { MapDisplayCondition, MapStateChoice } from '@inteyvat-wiki/wiki-contracts/map';
 
 export type ReferenceConditions = Record<string, Record<string, { description: string | null; default?: boolean }>>;
 const stable = (prefix: string, text: string) => prefix + createHash('sha256').update(text).digest('hex').slice(0, 16);
@@ -15,7 +16,7 @@ export function reference_choices(source: ReferenceConditions): MapStateChoice[]
     }); });
 }
 /** Parse only the finite, audited syntax used by the old reference data. No regex is shipped or executed by the Wiki. */
-export function reference_predicate(expression: string | undefined, source: ReferenceConditions): MapPredicate | undefined {
+export function reference_predicate(expression: string | undefined, source: ReferenceConditions): MapDisplayCondition | undefined {
     if (!expression) return undefined;
     const terms: string[] = [];
     if (expression.startsWith('(?=')) {
@@ -27,7 +28,7 @@ export function reference_predicate(expression: string | undefined, source: Refe
             terms.push(remainder.slice(prefix.length, end)); remainder = remainder.slice(end + 1);
         }
     } else terms.push(expression);
-    const args: MapPredicate[] = terms.map(term => {
+    const operands: SelectionCondition[] = terms.map(term => {
         // Match the entire group prefix. “安眠处” must never match “真正的安眠处”.
         const groups = Object.keys(source).filter(group => term.startsWith(group + ':'));
         if (groups.length !== 1) throw new Error(`Ambiguous or unknown map condition group: ${term}`);
@@ -44,11 +45,10 @@ export function reference_predicate(expression: string | undefined, source: Refe
             matches = options.filter(option => option === term);
         }
         if (!matches.length) throw new Error(`Map condition selects no option: ${term}`);
-        return { op: 'selected', key: stable('reference-', group), values: matches.map(value => stable('option-', value)) };
+        return { type: 'selected', key: stable('reference-', group), values: matches.map(value => stable('option-', value)) };
     });
-    return args.length === 1 ? args[0] : { op: 'all', args };
+    return joinConditions(operands.map(operand => [operand]), 'and');
 }
-export function predicate_keys(predicate?: MapPredicate): string[] {
-    if (!predicate) return [];
-    return predicate.op === 'selected' ? [predicate.key] : predicate.op === 'all' || predicate.op === 'any' ? predicate.args.flatMap(predicate_keys) : [];
+export function predicate_keys(predicate?: MapDisplayCondition): string[] {
+    return selectedConditions(predicate).map(operand => operand.key);
 }

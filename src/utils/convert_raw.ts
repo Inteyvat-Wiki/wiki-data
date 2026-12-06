@@ -1,6 +1,6 @@
 
 import { furnitureRoles } from './furniture_roles';
-import type { Character, Weapon, MapRecord, RegionIntro } from '@inteyvat-wiki/genshin-db';
+import type { Character, Food, Weapon, MapRecord, RegionIntro } from '@inteyvat-wiki/genshin-db';
 import { isGeographyVersion } from '@inteyvat-wiki/wiki-contracts/geography';
 import type { MapCatalogueKind, MapRegion } from '@inteyvat-wiki/wiki-contracts/map';
 import { map_area_polygon } from './map_areas';
@@ -9,7 +9,7 @@ import { map_initial_state, map_state_write, map_level_state, map_level_write, m
 import type { ElementType, WeaponType } from '@inteyvat-wiki/wiki-contracts/common';
 import type { OutfitType } from '@inteyvat-wiki/wiki-contracts/outfit';
 import type { ArchiveCategory, ArchiveType, ArchiveTalk, CardType } from '@inteyvat-wiki/wiki-contracts/archive';
-import type { TaskWire } from '~/types/task_export';
+import { isExportMessage, type TaskWire } from '@inteyvat-wiki/wiki-contracts/export';
 import type { MiscType, TutorialCategory, MessageKind, LoadingAction, LoadingTerrain, LoadingDungeonType } from '@inteyvat-wiki/wiki-contracts/misc';
 
 import { images, prefer_image } from './images';
@@ -292,17 +292,10 @@ function convert_region_intro_source(record: RegionIntro) {
     const version = record.releaseVersion;
     if (!Number.isSafeInteger(record.id) || record.id <= 0 || !isGeographyVersion(version))
         throw new Error(`Invalid region introduction identity or version: ${record.id}`);
-    const backgrounds = map_source_list(record.backgroundImages).map(value => {
-        const image = map_source_object(value, ['file', 'sha256', 'width', 'height'], 'region introduction background');
-        const width = map_source_number(image.width), height = map_source_number(image.height);
-        if (!Number.isSafeInteger(width) || width < 1 || !Number.isSafeInteger(height) || height < 1)
-            throw new Error(`Invalid region introduction image size: ${record.id}`);
-        return { file: map_source_string(image.file), sha256: map_source_string(image.sha256) };
-    });
-    return { version, title: map_source_string(record.name), description: map_source_string(record.description), backgrounds };
+    return { version, title: map_source_string(record.name), description: map_source_string(record.description) };
 }
 
-function convert_map_cross_scene_entry(record: MapRecord) {
+function convert_map_cross_scene_entry(record: Pick<MapRecord, 'id' | 'data'>) {
     const data = map_source_object(record.data, map_cross_scene_fields, record.id);
     const point = map_source_object(data.position, ['x', 'y', 'z'], 'cross-scene entry coordinate');
     for (const value of [data.icon_key, data.picture_key]) {
@@ -516,6 +509,26 @@ function convert_boundary_parts(record: MapRecord) {
     });
 }
 
+const stat_units = {
+    FIGHT_PROP_ATTACK_PERCENT: 'percent',
+    FIGHT_PROP_CHARGE_EFFICIENCY: 'percent',
+    FIGHT_PROP_CRITICAL: 'percent',
+    FIGHT_PROP_CRITICAL_HURT: 'percent',
+    FIGHT_PROP_DEFENSE_PERCENT: 'percent',
+    FIGHT_PROP_ELEC_ADD_HURT: 'percent',
+    FIGHT_PROP_ELEMENT_MASTERY: 'flat',
+    FIGHT_PROP_FIRE_ADD_HURT: 'percent',
+    FIGHT_PROP_GRASS_ADD_HURT: 'percent',
+    FIGHT_PROP_HEAL_ADD: 'percent',
+    FIGHT_PROP_HP_PERCENT: 'percent',
+    FIGHT_PROP_ICE_ADD_HURT: 'percent',
+    FIGHT_PROP_PHYSICAL_ADD_HURT: 'percent',
+    FIGHT_PROP_ROCK_ADD_HURT: 'percent',
+    FIGHT_PROP_WATER_ADD_HURT: 'percent',
+    FIGHT_PROP_WIND_ADD_HURT: 'percent',
+} as const satisfies Record<Character['substatType'] | NonNullable<Weapon['mainStatType']>, 'flat' | 'percent'>;
+const food_kinds = { NORMAL: 'normal', SPECIALTY: 'specialty' } as const satisfies Record<Food['foodtype'], string>;
+
 export const ConvertRaw = {
     get_subtitle_event: (key: string) => mapped_key({ start: 'start', finish: 'finish', failed: 'failed' }, key, 'subtitle event'),
     get_subtitle_role: (key: string) => mapped_key({ npc: 'npc', text: 'text', black_screen: 'black_screen' }, key, 'subtitle role'),
@@ -724,6 +737,32 @@ export const ConvertRaw = {
         }, kind, 'archive image kind');
     },
 
+    get_entry_image_role: (kind?: string): string | undefined => {
+        switch (kind) {
+            case 'costume_icon':
+            case 'hash_icon':
+            case 'material_icon':
+            case 'resource_icon':
+                return 'icon';
+            case 'icon':
+            case 'portrait':
+            case 'player':
+            case 'opponent':
+            case 'banner':
+            case 'background':
+            case 'card':
+            case 'preview':
+            case 'theme':
+            case 'loading_background':
+            case 'monster_icon':
+                return kind;
+            default:
+                // Only known source kinds reach this projection. Unused
+                // source qualifiers (e.g. platform or variant) stay internal.
+                return undefined;
+        }
+    },
+
     // Keep condition identities consistent in both tokens and dialogue flows.
     convert_dialogue_keys: (value: TaskWire<ArchiveTalk>): TaskWire<ArchiveTalk> => {
         function convert(value: string, key: string): string {
@@ -739,7 +778,11 @@ export const ConvertRaw = {
         // Only string-valued id/subtitle fields change; no literal-preserving T -> T promise.
         const result = structuredClone(value);
         function visit(value: unknown): void {
-            if (!value || typeof value !== 'object' || Object.hasOwn(value, '$t')) return;
+            if (!value || typeof value !== 'object') return;
+            if (Object.hasOwn(value, '$t')) {
+                if (!isExportMessage(value)) throw new Error('Invalid export message in dialogue');
+                return;
+            }
             for (const [key, child] of Object.entries(value)) {
                 if (typeof child === 'string') Reflect.set(value, key, convert(child, key));
                 else visit(child);
@@ -807,27 +850,6 @@ export const ConvertRaw = {
         return mapped_key(weapon_map, weapon, 'weapon type');
     },
 
-    is_precent_stat_type: (stat: Character['substatType']) => {
-        if ([
-            'FIGHT_PROP_ATTACK_PERCENT',
-            'FIGHT_PROP_CHARGE_EFFICIENCY',
-            'FIGHT_PROP_CRITICAL',
-            'FIGHT_PROP_CRITICAL_HURT',
-            'FIGHT_PROP_DEFENSE_PERCENT',
-            'FIGHT_PROP_ELEC_ADD_HURT',
-            // 'FIGHT_PROP_ELEMENT_MASTERY',
-            'FIGHT_PROP_FIRE_ADD_HURT',
-            'FIGHT_PROP_GRASS_ADD_HURT',
-            'FIGHT_PROP_HEAL_ADD',
-            'FIGHT_PROP_HP_PERCENT',
-            'FIGHT_PROP_ICE_ADD_HURT',
-            'FIGHT_PROP_PHYSICAL_ADD_HURT',
-            'FIGHT_PROP_ROCK_ADD_HURT',
-            'FIGHT_PROP_WATER_ADD_HURT',
-            'FIGHT_PROP_WIND_ADD_HURT'
-        ].includes(stat)) {
-            return true;
-        }
-        return false;
-    },
+    stat_unit: (stat: Character['substatType'] | NonNullable<Weapon['mainStatType']>) => mapped_key(stat_units, stat, 'stat unit'),
+    food_kind: (kind: Food['foodtype']) => mapped_key(food_kinds, kind, 'food kind'),
 }

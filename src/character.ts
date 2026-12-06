@@ -3,8 +3,7 @@ import { create_page, export_category } from '~/utils/page';
 import { CharacterData, get_hyperlinks } from "~/utils/data";
 import { ConvertRaw } from "~/utils/convert_raw";
 import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
-import { message, type WithInfoMessages } from "~/utils/export_message";
-import { Character, CharacterPages } from "~/types/character";
+import { message, type ExportDocument, type ExportPages } from '@inteyvat-wiki/wiki-contracts/export';
 import character_list from "~/data/characters";
 
 const character_ascension_list: { min: number; max: number; step: number }[] = [
@@ -18,7 +17,7 @@ const character_ascension_list: { min: number; max: number; step: number }[] = [
     { min: 90, max: 100, step: 5 },
 ];
 
-export function get_character(name: string, lang: Lang): WithInfoMessages<Character> {
+export function get_character(name: string, lang: Lang): ExportDocument<'character'> {
     const character_data = CharacterData.get_character(name, lang);
     const talents_data = CharacterData.get_talents(name, lang);
     const constellations_data = CharacterData.get_constellations(name, lang);
@@ -39,6 +38,7 @@ export function get_character(name: string, lang: Lang): WithInfoMessages<Charac
         };
 
         const initial_sub_stat = character_data.stats(1, 0).specialized!;
+        const percent = ConvertRaw.stat_unit(character_data.substatType) === 'percent';
         for (let ascension = 0; ascension < character_ascension_list.length; ascension++) {
             const { min, max, step } = character_ascension_list[ascension];
             hp[ascension] = {};
@@ -52,8 +52,7 @@ export function get_character(name: string, lang: Lang): WithInfoMessages<Charac
             }
             sub_stat.value.push(((
                 character_data.stats(max, ascension).specialized! - initial_sub_stat)
-                * (ConvertRaw.is_precent_stat_type(character_data.substatType) ? 100 : 1)).toString()
-                + (ConvertRaw.is_precent_stat_type(character_data.substatType) ? '%' : '')
+                * (percent ? 100 : 1)).toString() + (percent ? '%' : '')
             );
         }
         return {
@@ -65,7 +64,7 @@ export function get_character(name: string, lang: Lang): WithInfoMessages<Charac
     }
 
     function get_character_skills() {
-        const res: Character["skills"] = [];
+        const res: ExportDocument<'character'>["skills"] = [];
 
         let index = 0;
         for (let skill_key of ['combat1', 'combat2', 'combatsp', 'combatju', 'combat3']) {
@@ -94,7 +93,7 @@ export function get_character(name: string, lang: Lang): WithInfoMessages<Charac
     }
 
     function get_character_talents() {
-        const res: Character["talents"] = [];
+        const res: ExportDocument<'character'>["talents"] = [];
 
         let index = 0;
         for (let talent_key of ['passive1', 'passive2', 'passive3', 'passive4']) {
@@ -116,7 +115,7 @@ export function get_character(name: string, lang: Lang): WithInfoMessages<Charac
     }
 
     function get_character_constellations() {
-        const res: Character["constellations"] = [];
+        const res: ExportDocument<'character'>["constellations"] = [];
 
         for (let constellation_key of ['c1', 'c2', 'c3', 'c4', 'c5', 'c6']) {
             const constellation = (constellations_data as any)[constellation_key];
@@ -132,7 +131,7 @@ export function get_character(name: string, lang: Lang): WithInfoMessages<Charac
     }
 
     function get_character_link_descriptions() {
-        const res: Character["link_description"] = [];
+        const res: ExportDocument<'character'>["link_description"] = [];
 
         const linked_id: { [key: string]: boolean } = {};
         for (const source of [talents_data, constellations_data]) {
@@ -160,7 +159,7 @@ export function get_character(name: string, lang: Lang): WithInfoMessages<Charac
     }
 
     function get_character_stories() {
-        const res: Character["stories"] = [];
+        const res: ExportDocument<'character'>["stories"] = [];
 
         for (let story of stories_data.stories) {
             res.push({
@@ -174,7 +173,7 @@ export function get_character(name: string, lang: Lang): WithInfoMessages<Charac
     }
 
     function get_character_voiceovers() {
-        const res: Character["voiceovers"] = [];
+        const res: ExportDocument<'character'>["voiceovers"] = [];
 
         for (let voiceover of voiceovers_data.friendLines) {
             res.push({
@@ -226,8 +225,8 @@ export function get_character(name: string, lang: Lang): WithInfoMessages<Charac
     };
 }
 
-export function get_character_list(lang: Lang): CharacterPages {
-    const res: CharacterPages = [];
+export function get_character_list(lang: Lang): ExportPages<'character'> {
+    const res: ExportPages<'character'> = [];
 
     for (const name of [...character_list].reverse()) {
         const character_data = CharacterData.get_character(name, lang);
@@ -247,7 +246,7 @@ export function get_character_list(lang: Lang): CharacterPages {
 }
 
 export function gen_character(lang: Lang, path: string) {
-    export_category(path, get_character_list(lang), character_list.map((id: string) => ({
+    export_category<'character'>(path, get_character_list(lang), character_list.map((id: string) => ({
         id, data: get_character(id, lang),
     })));
 }

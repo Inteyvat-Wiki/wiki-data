@@ -81,12 +81,13 @@ function discoverSource(name, root = ROOT) {
     }
 }
 
-function repositories(options = {}, root = ROOT) {
+function repositories(options = {}, root = ROOT, names = Object.keys(VERSIONS)) {
     // Config paths are relative to the JSON file; CLI paths are relative to cwd.
     const configFile = options.config || process.env.INTEYVAT_PACKAGE_CONFIG;
     const config = configFile ? readJSON(path.resolve(configFile)) : {};
     const configured = config.packaging?.repositories || {};
-    return Object.keys(VERSIONS).map(name => {
+    return names.map(name => {
+        assert(Object.hasOwn(VERSIONS, name), 'Unknown internal package: ' + name);
         const directory = options.sources?.[name]
             || (configured[name] && path.resolve(path.dirname(path.resolve(configFile)), configured[name]))
             || discoverSource(name, root);
@@ -139,10 +140,14 @@ function validateFiles(repository, packed) {
     assert(names.some(file => /^LICENSE(?:\.|$)/.test(file)), `${repository.name}: missing license`);
     assert(names.some(file => file.toLowerCase() === 'readme.md'), `${repository.name}: missing README`);
     const bridge = repository.name === NAMES.tools ? 'dist/bridge/ResourceTools.Bridge.dll' : null;
-    const forbidden = names.filter(file => file !== bridge && (/((^|\/)(?:node_modules|\.git|\.cache|tmp|data|ExcelBinOutput|BinOutput|TextMap)(\/|$))/i.test(file)
+    const bundledImages = new Set(repository.name === NAMES.tools
+        ? repository.metadata.files.filter(file => /^assets\/region-intros\/UI_Activity_[\w-]+\.png$/.test(file)) : []);
+    const forbidden = names.filter(file => file !== bridge && !bundledImages.has(file) && (/((^|\/)(?:node_modules|\.git|\.cache|tmp|data|ExcelBinOutput|BinOutput|TextMap)(\/|$))/i.test(file)
         || /\.(?:exe|dll|blk|luac|png|map|tgz|ps1)$/i.test(file)));
     assert.deepEqual(forbidden, [], `${repository.name}: raw data or foreign build outputs in tarball`);
     if (bridge) {
+        assert(bundledImages.has('assets/region-intros/UI_Activity_Fontaine_Panorama.png'), 'Missing bundled Fontaine panorama');
+        for (const file of bundledImages) assert(names.includes(file), 'Missing bundled image: ' + file);
         assert(names.includes(bridge), 'Missing prebuilt project-owned bridge');
         assert(names.includes('dist/bridge/build-info.json'), 'Missing bridge provenance');
     }
@@ -150,9 +155,8 @@ function validateFiles(repository, packed) {
         for (const file of ['dist/cjs/index.js', 'dist/esm/index.js', 'dist/cjs/index.d.ts', 'dist/esm/index.d.ts']) assert(names.includes(file), `Missing prebuilt ${file}`);
     }
     if (repository.name === NAMES.provider) {
-        for (const file of fs.readdirSync(path.join(repository.directory, 'resources')).filter(file => file.endsWith('.js') && !file.endsWith('.test.js'))) {
-            assert(names.includes(`resources/${file}`), `Missing resource runtime: ${file}`);
-        }
+        assert(!repository.metadata.dependencies?.[NAMES.tools], 'The base table provider must not depend on resource-tools');
+        assert(!names.some(file => file.startsWith('resources/')), 'Do not ship resource assembly with the table provider');
         assert(!names.includes('config.json'), 'Do not ship maintainer source paths');
     }
 }
@@ -273,10 +277,10 @@ function lockedLocalName(key) {
     return Object.keys(VERSIONS).find(name => key === `node_modules/${name}` || key.endsWith(`/node_modules/${name}`));
 }
 
-function assertArchiveLock(lock, packages) {
+function assertArchiveLock(lock, packages, names = Object.keys(VERSIONS)) {
     for (const [key, entry] of Object.entries(lock.packages)) {
         const name = lockedLocalName(key);
-        if (!name) continue;
+        if (!names.includes(name)) continue;
         const item = packages.find(item => item.name === name);
         assert(item, `Missing archive for ${name}`);
         assert.equal(entry.version, item.metadata.version, `Lock version mismatch for ${name}`);
@@ -307,11 +311,11 @@ function payload(directory, installed) {
     return entries.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
 }
 
-async function installIncremental(consumer, packages, work) {
+async function installIncremental(consumer, packages, work, names = Object.keys(VERSIONS)) {
     consumer = fs.realpathSync(consumer);
     assertManifest(readJSON(path.join(consumer, 'package.json')));
     const lock = portableLock(readJSON(path.join(consumer, 'package-lock.json')), PUBLIC_REGISTRY);
-    assertArchiveLock(lock, packages);
+    assertArchiveLock(lock, packages, names);
     // Use npm's own tarball extractor and the verified local tgz; no registry,
     // lifecycle scripts, dependency resolution, pruning, or live npm install.
     const pacote = createRequire(npmCLI())('pacote');
@@ -321,7 +325,7 @@ async function installIncremental(consumer, packages, work) {
     let cleanup = true;
     try {
         const targets = [];
-        for (const key of Object.keys(lock.packages).filter(lockedLocalName)) {
+        for (const key of Object.keys(lock.packages).filter(key => names.includes(lockedLocalName(key)))) {
             const name = lockedLocalName(key), item = packages.find(p => p.name === name);
             assert(/^(?:node_modules\/(?:@[\w.-]+\/)?[\w.-]+\/)*node_modules\/(?:@[\w.-]+\/)?[\w.-]+$/.test(key)
                 && !key.split('/').some(p => p === '.' || p === '..'), `Invalid internal package path: ${key}`);

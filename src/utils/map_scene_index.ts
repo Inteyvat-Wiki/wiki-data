@@ -1,4 +1,4 @@
-import { isExportMapSceneIndex, type ExportMapScene, type ExportMapSceneIndex } from './map_export_view';
+import { isExportMapSceneIndex, type ExportMapScene, type ExportMapSceneIndex } from '@inteyvat-wiki/wiki-contracts/export';
 
 export function build_map_scene_index(scenes: ExportMapScene[]): ExportMapSceneIndex {
     const index: ExportMapSceneIndex = { schema: 1, scenes: scenes.map(scene => ({

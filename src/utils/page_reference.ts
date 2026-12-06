@@ -1,8 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { CharacterData, MaterialData, NpcData } from '~/utils/data';
+import { BookData, CharacterData, MaterialData, NpcData } from '~/utils/data';
 import { typed_entries } from '~/utils/page';
 import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
+import type { ContentCategory, ExportPage } from '@inteyvat-wiki/wiki-contracts/export';
 import character_list from '~/data/characters';
 import material_list from '~/data/materials';
 import npc_list from '~/data/npcs';
@@ -10,7 +11,7 @@ import task_list from '~/data/tasks';
 import quest_item_list from '~/data/quest_items';
 import book_list from '~/data/books';
 import outfit_list from '~/data/outfits';
-import { parse_source_alias, type SourceAliasKind } from './source_alias';
+import { parse_source_alias, task_reference_ids, type SourceAliasKind } from './source_alias';
 
 const source_pages = new Map<string, Map<number, string[]>>();
 
@@ -32,9 +33,15 @@ export function source_page_ids(category: string): Map<number, string[]> {
             } else walk(alias, kind);
         }
     };
-    if (category === 'task') walk(task_list, 'Quest');
+    if (category === 'task') {
+        const entries = Object.values(task_list).flatMap(group => Object.entries(group).map(([id, source]) => ({id, source})));
+        for (const [source, id] of task_reference_ids(entries)) add(source, id);
+    }
     else if (category === 'quest_item') walk(quest_item_list, 'QuestItem');
-    else if (category === 'book') walk(book_list, 'Book');
+    else if (category === 'book') {
+        // The maintained values are volume filenames. Book <n> denotes the codex ID, not the material ID.
+        for (const id of book_list) add(BookData.get_book(id, 'en').codexId, id);
+    }
     else if (category === 'outfit') {
         // External outfit references use AvatarCostume IDs, not the independent
         // weapon-skin or glider ID namespaces sharing this Wiki category.
@@ -58,17 +65,19 @@ export function source_page_ids(category: string): Map<number, string[]> {
     return result;
 }
 
+type IndexedPage = Pick<ExportPage<ContentCategory>, 'id' | 'name'>;
+
 /** Publication context belongs to the output being generated, not another data tree. */
 export class PageReferences {
-    private pages = new Map<string, Map<string, { id: string; name: string }>>();
+    private pages = new Map<string, Map<string, IndexedPage>>();
     constructor(private output: string) {}
 
     private index(category: string, lang: Lang) {
-        if (!/^[a-z][a-z_]*$/.test(category)) return new Map<string, { id: string; name: string }>();
+        if (!/^[a-z][a-z_]*$/.test(category)) return new Map<string, IndexedPage>();
         const key = `${lang}:${category}`;
         if (!this.pages.has(key)) {
             const file = path.join(this.output, lang, category, 'pages.json');
-            const pages: { id: string; name: string }[] = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : [];
+            const pages: IndexedPage[] = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : [];
             this.pages.set(key, new Map(pages.map(page => [page.id, page])));
         }
         return this.pages.get(key)!;
@@ -80,7 +89,10 @@ export class PageReferences {
         const pages = this.index(category, lang);
         for (const id of source_page_ids(category).get(source_id) || []) {
             const page = pages.get(id);
-            if (page) return { category, id, name: page.name };
+            if (!page) continue;
+            // Cross-category relation names are source text, unlike chapter-group headings.
+            if (typeof page.name !== 'string') throw new Error(`Expected source name for relation: ${category}/${id}`);
+            return { category, id, name: page.name };
         }
         return null;
     }

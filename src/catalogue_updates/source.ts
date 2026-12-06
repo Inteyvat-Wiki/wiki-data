@@ -1,5 +1,9 @@
 import { Language, type QueryFunction } from '@inteyvat-wiki/genshin-db';
 import type { BilingualRecord, CatalogueIssue, EntryProposal, SourceFolder, SourceRecord } from './types';
+import type { MapLanguage } from '../utils/map_source';
+import type { AssembledMapRecord } from '../assembly/maps';
+import { mapCatalogueIssues, requireMapReferenceCaches } from './map_inputs';
+import { catalogue_filename } from '../utils/source_alias';
 
 // Only catalogue metadata is retained, not dialogue bodies or image binaries.
 const metadata = ['name', 'id', 'alias', 'dupealias', 'type', 'category', 'categoryType', 'typeText', 'order',
@@ -54,40 +58,58 @@ export function pairRecords(folder: SourceFolder, english: ReadonlyMap<string, S
 const nameQueryFolders = new Set<SourceFolder>(['characters', 'weapons', 'artifacts', 'materials', 'foods',
     'enemies', 'animals', 'geographies', 'dungeons', 'books', 'chapters']);
 
-/** Match the existing readers, but reject a fuzzy hit on a different source file. */
+/** pairRecords already verified both localized files. Match the exporter's exact key. */
 export function validateNameQuery(query: QueryFunction<unknown>, folder: SourceFolder, entry: EntryProposal): string | undefined {
     const value = folder === 'chapters' && Array.isArray(entry.value) ? entry.value[0] : entry.value;
     if (typeof value !== 'string') return '名称查询目录的值不是字符串，未追加';
-    const key = folder === 'books' ? value : value.replace(/-(\d+)$/, '$1').replace(/_/g, '');
     const filename = entry.identity.slice(folder.length + 1);
+    if (folder !== 'books') return catalogue_filename(folder, value) === filename
+        ? undefined : '目录 ID 与预期源条目文件名不一致，未追加';
     for (const language of [Language.English, Language.ChineseSimplified]) {
-        const hit = query(key, {dumpResult: true, matchAliases: true, matchIds: false, matchCategories: false,
+        const hit = query(value, {dumpResult: true, matchAliases: true, matchIds: false, matchCategories: false,
             queryLanguages: [Language.English], resultLanguage: language,
-            matchNames: folder !== 'books', matchAltNames: folder !== 'books'});
+            matchNames: false, matchAltNames: false});
         if (hit.filename !== filename || hit.matchfolder !== folder || !hit.result || Array.isArray(hit.result))
             return `${language} 查询未唯一命中预期源条目，未追加`;
-        if (folder === 'books') {
-            const aliases = record(hit.result).alias;
-            if (!(Array.isArray(aliases) ? aliases.includes(value) : aliases === value))
-                return `${language} 书籍查询别名不匹配，未追加`;
-        }
+        const aliases = record(hit.result).alias;
+        if (!(Array.isArray(aliases) ? aliases.includes(value) : aliases === value))
+            return `${language} 书籍查询别名不匹配，未追加`;
     }
     return undefined;
 }
 
-export async function loadSource(folders: readonly SourceFolder[]) {
+export async function loadSource(folders: readonly SourceFolder[], { mapReference = false } = {}) {
     // Initialization is intentionally lazy: importing planners/tests cannot prepare source data.
     const {default: db, initialize_genshin, genshin_source_info} = require('../utils/genshin') as typeof import('../utils/genshin');
     await initialize_genshin({folders: [...folders]});
     const records = new Map<SourceFolder, BilingualRecord[]>();
     const issues = new Map<SourceFolder, CatalogueIssue[]>();
+    const currentMaps = new Map<MapLanguage, AssembledMapRecord[]>();
     for (const folder of folders) {
         const query = db[folder] as QueryFunction<unknown>;
         const review: CatalogueIssue[] = [];
-        records.set(folder, pairRecords(folder, readLanguage(query, 'English'), readLanguage(query, 'ChineseSimplified'), issue => review.push(issue)));
+        // Map labels, masks and native boundaries are no longer provider files.
+        // The directory planner must see the same identities as the scene exporter.
+        let read = (language: 'English' | 'ChineseSimplified') => readLanguage(query, language);
+        if (folder === 'maps') {
+            const {assemble_snapshot_maps} = require('../utils/map_source') as typeof import('../utils/map_source');
+            const {pipeline_config} = require('../utils/config') as typeof import('../utils/config');
+            const caches = pipeline_config.resources.caches;
+            if (mapReference) requireMapReferenceCaches(caches);
+            review.push(...mapCatalogueIssues(caches));
+            read = language => {
+                const lang = language === 'English' ? 'en' : 'zh_hans';
+                const rows = assemble_snapshot_maps(lang, db, caches);
+                if (mapReference) currentMaps.set(lang, rows);
+                const projected = new Map(rows.map(row => [row.id, record(row)]));
+                if (projected.size !== rows.length) throw new Error(`Duplicate upstream map ID: ${lang}`);
+                return projected;
+            };
+        }
+        records.set(folder, pairRecords(folder, read('English'), read('ChineseSimplified'), issue => review.push(issue)));
         issues.set(folder, review);
     }
-    return {info: genshin_source_info(), issues: (folders: readonly SourceFolder[]) => folders.flatMap(folder => issues.get(folder) || []),
+    return {info: genshin_source_info(), currentMaps, issues: (folders: readonly SourceFolder[]) => folders.flatMap(folder => issues.get(folder) || []),
         validate: (entry: EntryProposal): string | undefined => {
             const folder = folders.find(folder => entry.identity.startsWith(folder + '/'));
             if (!folder) throw new Error(`Unknown proposal identity: ${entry.identity}`);

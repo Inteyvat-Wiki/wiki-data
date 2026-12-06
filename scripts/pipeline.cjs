@@ -10,19 +10,21 @@ const help = `Wiki data pipeline (no extraction during npm install)
   node scripts/pipeline.cjs config [--config FILE]
   node scripts/pipeline.cjs init [--config NEW_FILE]
   node scripts/pipeline.cjs doctor [--config FILE]
-  node scripts/pipeline.cjs export [all|characters|weapons|geographies|outfits|npcs|tasks|archives|misc|maps] [--config FILE]
+  node scripts/pipeline.cjs export [all|characters|weapons|geographies|outfits|npcs|tasks|archives|misc|maps] [--prepared-only] [--config FILE]
+  node scripts/pipeline.cjs prepare-maps [--apply] [--config FILE]
   node scripts/pipeline.cjs images [--manifest FILE] [--apply] [--config FILE]
   node scripts/pipeline.cjs lua --plan FILE [--apply] [--config FILE]
   node scripts/pipeline.cjs resources --kind KIND --plan FILE [--apply] [--config FILE]
   node scripts/pipeline.cjs upload [--apply] [--config FILE]
 JSON config: --config > WIKI_DATA_CONFIG > ./wiki-data.config.json.
 Existing environment overrides remain supported. Paths in JSON are config-relative.
-images/lua/resources/upload are previews unless --apply is present. npm packages are never published.
+prepare-maps/images/lua/resources/upload are previews unless --apply is present. npm packages are never published.
 `;
 function parse(args) {
     const [command = 'help', ...rest] = args, options = {command};
     for (let i = 0; i < rest.length; i++) {
         if (rest[i] === '--apply') { options.apply = true; continue; }
+        if (rest[i] === '--prepared-only') { options.preparedOnly = true; continue; }
         if (['--config', '--manifest', '--plan', '--kind'].includes(rest[i])) {
             const flag = rest[i];
             if (!rest[i + 1] || rest[i + 1].startsWith('--')) throw new Error(`Missing value: ${flag}`);
@@ -31,7 +33,7 @@ function parse(args) {
         if (command === 'export' && !options.target && !rest[i].startsWith('--')) { options.target = rest[i]; continue; }
         throw new Error(`Unknown argument: ${rest[i]}`);
     }
-    const allowed = {init: ['config'], config: ['config'], doctor: ['config'], export: ['config', 'target'], upload: ['config', 'apply'], images: ['config', 'manifest', 'apply'],
+    const allowed = {init: ['config'], config: ['config'], doctor: ['config'], export: ['config', 'target', 'preparedOnly'], 'prepare-maps': ['config', 'apply'], upload: ['config', 'apply'], images: ['config', 'manifest', 'apply'],
         lua: ['config', 'plan', 'apply'], resources: ['config', 'kind', 'plan', 'apply'], help: [], '--help': [], '-h': []};
     if (!allowed[command]) throw new Error(`Unknown command: ${command}`);
     for (const key of Object.keys(options)) if (key !== 'command' && !allowed[command].includes(key)) throw new Error(`Invalid ${command} option: ${key}`);
@@ -112,13 +114,13 @@ function doctor(config) {
         luaRoot: config.resources.luaRoot, caches: config.cache, output: config.output.data,
         note: 'Read-only path/package checks; use export to validate source identity and cache contents.'};
 }
-function exportData(config, target = 'all') {
-    const entries = {all: 'index.ts', characters: 'scripts/generate_characters.ts', weapons: 'scripts/generate_weapons.ts',
-        geographies: 'scripts/generate_geographies.ts',
-        outfits: 'scripts/generate_outfits.ts', npcs: 'scripts/generate_npcs.ts', tasks: 'scripts/generate_tasks.ts',
-        archives: 'scripts/generate_archives.ts', misc: 'scripts/generate_misc.ts', maps: 'scripts/generate_maps.ts'};
+function exportData(config, target = 'all', {repairImages = false, onValidated} = {}) {
+    const entries = {all: 'index.ts', characters: 'scripts/export/generate_characters.ts', weapons: 'scripts/export/generate_weapons.ts',
+        geographies: 'scripts/export/generate_geographies.ts',
+        outfits: 'scripts/export/generate_outfits.ts', npcs: 'scripts/export/generate_npcs.ts', tasks: 'scripts/export/generate_tasks.ts',
+        archives: 'scripts/export/generate_archives.ts', misc: 'scripts/export/generate_misc.ts', maps: 'scripts/export/generate_maps.ts'};
     if (!Object.hasOwn(entries, target)) throw new Error(`Unknown export target: ${target}`);
-    const bootstrap = ['npcs', 'tasks', 'archives', 'misc'].includes(target) ? ['--import', './scripts/data_bootstrap.mts'] : [];
+    const bootstrap = ['npcs', 'tasks', 'archives', 'misc'].includes(target) ? ['--import', './scripts/export/data_bootstrap.mts'] : [];
     const produce = output => {
         const stagedConfig = {...config, output: {...config.output, data: output}};
         const result = spawnSync(process.execPath, ['--import', 'tsx', ...bootstrap, entries[target], output], {
@@ -130,16 +132,27 @@ function exportData(config, target = 'all') {
         if (result.status !== 0) throw new Error(`Export failed (${result.status ?? result.signal})`);
     };
     if (target === 'all') {
-        const {replaceExport} = require('./export_transaction.cjs');
-        return {exported: target, ...replaceExport(config.output.data, produce,
-            output => require('./upload_data.cjs').validateDataset(output), {protectedPaths: [
+        const {replaceExport} = require('./export/export_transaction.cjs');
+        let imageRepair;
+        const result = replaceExport(config.output.data, produce, output => {
+            if (imageRepair) require('./export/image_retry.cjs').checkRepairedStage(output, imageRepair);
+            require('./deployment/upload_data.cjs').validateDataset(output);
+            onValidated?.();
+        }, {retryAfterFirst: repairImages ? stage => {
+                imageRepair = require('./export/image_retry.cjs').repairMissingImages(config, stage, images);
+                console.error('Image repair: ' + imageRepair.matched + ' newly available; ' +
+                    (imageRepair.matched ? 'regenerating once in a clean stage.' : 'no second export needed.'));
+                return imageRepair.matched > 0;
+            } : undefined, protectedPaths: [
                 config.source.root, config.resources.root, config.resources.studio, config.resources.luaRoot,
-                config.output.assets, config.cache.exports, config.cache.indexes, config.cache.resources,
-            ], preserveParentsOf: [root]})};
+                ...config.resources.imageRoots, config.output.assets, config.cache.exports, config.cache.indexes, config.cache.resources,
+            ], preserveParentsOf: [root]});
+        return {exported: target, ...result, ...(imageRepair && {imageRepair})};
     }
     // Partial exports intentionally update the selected categories only. Validate
     // a complete dataset before upload; use export all for isolated replacement.
     produce(config.output.data);
+    onValidated?.();
     return {exported: target, output: config.output.data};
 }
 function images(config, options, api = require('@inteyvat-wiki/resource-tools')) {
@@ -196,11 +209,13 @@ function lua(config, options, api = require('@inteyvat-wiki/resource-tools')) {
         exportInput: config.resources.luaRoot, activated: false, coverage: 'unverified',
         note: 'Only supplied plan entries were validated. Verify full Lua coverage, then explicitly set resources.luaRoot to the verified batch/input directory. No active input was changed.'};
 }
-function resources(config, options, api = require('@inteyvat-wiki/genshin-db').resources) {
+function resourcePlan(config, options, api) {
     const kind = required(options.kind, '--kind');
     if (!api.supportedKinds.includes(kind)) throw new Error(`Unsupported resource kind: ${kind}; supported: ${api.supportedKinds.join(', ')}`);
     const planFile = path.resolve(required(options.plan, '--plan')), plan = json(planFile);
     if (!plan || typeof plan !== 'object' || Array.isArray(plan)) throw new Error('Resource plan must be an object');
+    for (const key of ['client', 'snapshotId', 'sourceTree', 'folderDigest'])
+        if (Object.hasOwn(plan, key)) throw new Error('Snapshot context cannot be overridden by plan.' + key);
     const base = path.dirname(planFile);
     // These are public preparer option names, never game field names or IDs.
     const pathOptions = ['index', 'mapFile', 'cacheFile', 'rawReportFile', 'indexReportFile', 'artIndexReportFile', 'sourceRoot', 'source', 'data', 'studio', 'dotnet',
@@ -209,7 +224,7 @@ function resources(config, options, api = require('@inteyvat-wiki/genshin-db').r
         if (typeof plan[name] !== 'string' || !plan[name]) throw new Error(`Invalid plan.${name}`);
         plan[name] = path.resolve(base, plan[name]);
     }
-    for (const name of ['sources', 'prefabPaths', 'blockRoots']) if (plan[name] !== undefined) {
+    for (const name of ['sources', 'prefabPaths', 'blockRoots', 'directories']) if (plan[name] !== undefined) {
         if (!Array.isArray(plan[name]) || plan[name].some(value => typeof value !== 'string' || !value.trim() || value.includes('\0')))
             throw new Error(`Invalid plan.${name}`);
         // Prefab paths are Unity resource identifiers, not filesystem paths.
@@ -221,39 +236,98 @@ function resources(config, options, api = require('@inteyvat-wiki/genshin-db').r
         ...(kind === 'mapAtlas' ? {assetMap: config.resources.assetMap, mapAreaConfigs: config.resources.caches.mapAreaConfigs, extractImages: true} : {}),
         ...(kind === 'mapFog' ? {baseCacheFile: config.resources.caches.mapBase} : {}), ...plan};
     preparedOptions.sourceRoot = plan.sourceRoot || plan.source || plan.data || config.source.root;
-    if (!options.apply) return {kind, planned: true, extracted: false, options: preparedOptions, destination: config.cache.resources};
     if (plan.output !== undefined || plan.destination !== undefined) throw new Error('Omit plan.output/destination; the pipeline allocates a new resource-cache directory');
+    return {kind, planFile, preparedOptions};
+}
+function resources(config, options, api = require('../src/assembly/resources'), context, parsed = resourcePlan(config, options, api)) {
+    const {kind, planFile, preparedOptions} = parsed;
+    if (!options.apply) return {kind, planned: true, extracted: false, options: preparedOptions, destination: config.cache.resources};
     const imageRoot = kind === 'images' ? path.join(config.cache.resources, 'images') : undefined;
     const work = newRun(imageRoot || config.cache.resources, `${kind}-`);
     const fileOutput = ['miliastra', 'profileFrames', 'tcgPortraits', 'graeaeImages', 'levelTags', 'mapEffects'].includes(kind);
     preparedOptions.output = path.join(work, fileOutput ? 'cache.json' : 'output');
-    save(path.join(work, 'request.json'), {kind, planFile, options: preparedOptions});
-    const result = api.prepare(kind, preparedOptions);
-    const cacheKey = {miliastra: 'miliastra', profileFrames: 'profileFrames', worldAreas: 'worldAreas', mapAreaConfigs: 'mapAreaConfigs',
+    save(path.join(work, 'request.json'), {kind, planFile, snapshotId: context?.snapshotId, options: preparedOptions});
+    // A source path in a legacy plan is an assertion about provenance only. Never give
+    // resource assemblers a raw checkout; their only table input is the scoped client.
+    const {sourceRoot, source, data, ...resourceOptions} = preparedOptions;
+    const result = api.prepare(kind, {...resourceOptions, ...context,
+        ...(['regionIntroImages', 'imagePaths'].includes(kind) && {resourceRoot: config.resources.root})});
+    const cacheKey = {miliastra: 'miliastra', profileFrames: 'profileFrames', regionIntroImages: 'regionIntroImages', worldAreas: 'worldAreas', mapAreaConfigs: 'mapAreaConfigs',
         mapIcons: 'mapIcons', mapAtlas: 'maps', maps: 'maps', mapBase: 'mapBase', mapFog: 'mapFog', mapEffects: 'mapEffects', mapLimitOutlines: 'mapLimitOutlines', levelTags: 'levelTags', mapCrossScenes: 'mapCrossScenes'}[kind];
-    if (cacheKey) {
-        if (!result.cachePath || !fs.statSync(result.cachePath).isFile()) throw new Error('Resource preparer did not produce its cache');
-        const bindings = path.join(config.cache.resources, 'prepared.json');
-        const lock = path.join(config.cache.resources, 'prepared.lock');
-        try { fs.mkdirSync(lock); }
-        catch (error) {
-            if (error.code === 'EEXIST') throw new Error(`Resource registration is busy: ${lock}. Prepared cache retained at ${result.cachePath}`);
-            throw error;
-        }
-        try {
-            const previous = fs.existsSync(bindings) ? json(bindings) : {};
-            const caches = previous.sourceRoot === config.source.root && previous.assetMap === config.resources.assetMap ? previous.caches : {};
-            const temporary = bindings + '.' + randomUUID() + '.tmp';
-            save(temporary, {schema: 1, sourceRoot: config.source.root, assetMap: config.resources.assetMap, caches: {...caches, [cacheKey]: result.cachePath}});
-            fs.renameSync(temporary, bindings);
-        } finally { fs.rmdirSync(lock); }
-    }
+    if (cacheKey) registerCaches(config, {[cacheKey]: result.cachePath});
     const details = result.result && typeof result.result === 'object' ? result.result : {};
     const summary = {kind, work, cachePath: result.cachePath, registered: Boolean(cacheKey), ...(imageRoot ? {imageRoot} : {}),
         diagnostics: Array.isArray(details.diagnostics) ? details.diagnostics.length : details.diagnostics,
         missingRoots: Array.isArray(details.missingRootNames) ? details.missingRootNames.length : undefined};
     save(path.join(work, 'result.json'), summary);
     return summary;
+}
+function registerCaches(config, additions) {
+    for (const file of Object.values(additions))
+        if (!file || !fs.statSync(file).isFile()) throw new Error('Resource preparer did not produce its cache');
+    const bindings = path.join(config.cache.resources, 'prepared.json'), lock = path.join(config.cache.resources, 'prepared.lock');
+    try { fs.mkdirSync(lock); }
+    catch (error) {
+        if (error.code === 'EEXIST') throw new Error('Resource registration is busy: ' + lock);
+        throw error;
+    }
+    try {
+        const previous = fs.existsSync(bindings) ? json(bindings) : {};
+        const caches = previous.sourceRoot === config.source.root && previous.assetMap === config.resources.assetMap ? (previous.caches ?? {}) : {};
+        if (Object.entries(additions).every(([key, value]) => caches[key] === value)) return;
+        const temporary = bindings + '.' + randomUUID() + '.tmp';
+        save(temporary, {schema: 1, sourceRoot: config.source.root, assetMap: config.resources.assetMap, caches: {...caches, ...additions}});
+        fs.renameSync(temporary, bindings);
+    } finally { fs.rmdirSync(lock); }
+}
+async function automatedExport(config, options) {
+    const target = options.target || 'all', prepareOnly = options.command === 'prepare-maps';
+    const planning = require('./export/map_pipeline.cjs');
+    const pins = loadConfig({file: config.configFile, usePreparedResources: false}).resources.caches;
+    if (prepareOnly && !options.apply) return {planned: true, steps: planning.planMaps(pins)};
+    const {studio, assetMap, root: gameRoot} = config.resources;
+    const automation = !options.preparedOnly && config.query.backend === 'snapshot' && studio && assetMap && gameRoot;
+    if (!automation) {
+        if (prepareOnly) throw new Error('Map preparation needs the snapshot backend and resources.root, .studio and .assetMap');
+        if (!options.preparedOnly && target === 'all') console.error('Native preparation disabled: using pre-prepared inputs (need snapshot + resources.root/studio/assetMap).');
+        return exportData(config, target);
+    }
+    if (!prepareOnly && !['all', 'maps'].includes(target)) return exportData(config, target);
+    // Pin once: both native planning and every export attempt must see precisely
+    // the same source, even if a checkout changes while AnimeStudio is running.
+    const {openBaseSnapshot, wikiSourceFolders} = require('../src/utils/base_snapshot.cjs');
+    const snapshot = await openBaseSnapshot(config, wikiSourceFolders);
+    const {caches, status} = planning.prepareMaps(config, snapshot, pins);
+    const pinned = {...config, resources: {...config.resources, caches: {...config.resources.caches, ...caches}},
+        query: {...config.query, snapshot: snapshot.snapshotId, prepare: false}};
+    const onValidated = () => registerCaches(config, caches);
+    if (prepareOnly) {
+        const check = spawnSync(process.execPath, ['--import', 'tsx', 'scripts/export/generate_maps.ts', '--preflight'],
+            {cwd: root, stdio: 'inherit', windowsHide: true, env: {...process.env, ...configEnvironment(pinned)}});
+        if (check.error) throw check.error;
+        if (check.status !== 0) throw new Error('Bilingual map preflight failed; previous resource bindings unchanged');
+        onValidated();
+        return {snapshot: snapshot.snapshotId, status, caches};
+    }
+    return {...exportData(pinned, target, {repairImages: target === 'all', onValidated}), snapshot: snapshot.snapshotId, maps: status};
+}
+const sourceFolder = Object.freeze({
+    miliastra: 'miliastra', profileFrames: 'misc', graeaeImages: 'misc', tcgPortraits: 'tcg', regionIntroImages: 'regionintros',
+    worldAreas: 'maps', mapIcons: 'maps', mapAtlas: 'maps', mapEntries: 'maps', mapBase: 'maps',
+    mapCrossScenes: 'maps', mapLimitOutlines: 'maps',
+});
+async function prepareResources(config, options, api = require('../src/assembly/resources')) {
+    const parsed = resourcePlan(config, options, api);
+    if (!options.apply) return resources(config, options, api, undefined, parsed);
+    const folder = options.kind === 'images' ? api.images.requiredFolder(required(parsed.preparedOptions.cacheFile, 'plan.cacheFile'))
+        : sourceFolder[options.kind];
+    if (!folder || (options.kind === 'mapBase' && parsed.preparedOptions.entryCacheFile))
+        return resources(config, options, api, undefined, parsed);
+    // Never replace the user's full-export current.json with a planning-only subset.
+    const cacheRoot = path.join(config.cache.resources, 'source-snapshots', folder);
+    const snapshot = await require('../src/utils/base_snapshot.cjs').openBaseSnapshot(config, [folder], {cacheRoot, englishOnly: true});
+    const client = require('@inteyvat-wiki/genshin-db').createClient(snapshot, {cacheRoot: config.cache.indexes});
+    return resources(config, options, api, {client, snapshotId: snapshot.snapshotId}, parsed);
 }
 async function main(args = process.argv.slice(2)) {
     const options = parse(args);
@@ -264,15 +338,24 @@ async function main(args = process.argv.slice(2)) {
         console.log(`Created ${file}; set external input paths before exporting.`); return;
     }
     const config = loadConfig({file: options.config});
+    const heap = require('./export/map_heap.cjs').mapHeap(config, options);
+    if (heap) {
+        console.error('Preparing maps with a Node heap limit of ' + heap + ' MiB.');
+        const child = spawnSync(process.execPath, [...process.execArgv, '--max-old-space-size=' + heap, __filename, ...args],
+            {stdio: 'inherit', windowsHide: true});
+        if (child.error) throw child.error;
+        if (child.status !== 0) throw new Error('Map/export process failed (' + (child.status ?? child.signal) + ')');
+        return;
+    }
     let result;
     if (options.command === 'config') result = config;
     else if (options.command === 'doctor') { result = doctor(config); if (!result.ok) process.exitCode = 1; }
-    else if (options.command === 'export') result = exportData(config, options.target);
+    else if (options.command === 'export' || options.command === 'prepare-maps') result = await automatedExport(config, options);
     else if (options.command === 'images') { result = images(config, options); if (result.missing?.length) process.exitCode = 2; }
     else if (options.command === 'lua') result = lua(config, options);
-    else if (options.command === 'resources') result = resources(config, options);
-    else if (options.command === 'upload') result = await require('./upload_data.cjs').publish(config, options.apply);
+    else if (options.command === 'resources') result = await prepareResources(config, options);
+    else if (options.command === 'upload') result = await require('./deployment/upload_data.cjs').publish(config, options.apply);
     console.log(JSON.stringify(result, null, 2));
 }
-module.exports = {parse, doctor, exportData, images, lua, resources, checkSourceBoundary};
-if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1; });
+module.exports = {main, parse, doctor, exportData, images, lua, resources, prepareResources, checkSourceBoundary};
+if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });

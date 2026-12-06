@@ -4,27 +4,15 @@ import { create_page, export_category } from '~/utils/page';
 import { NpcData } from '~/utils/data';
 import { npc_birth_location } from '~/utils/map_page_locations';
 import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
-import { get_key_map, get_source_dialog, get_talk_dialogs, map_ids } from '~/utils/dialogue';
-import { get_task_conditions } from '~/utils/task_condition';
+import { get_key_map, get_source_dialog, get_talk_dialogs, map_ids, talk_begin_way } from '~/utils/dialogue';
+import { get_source_conditions, get_task_conditions } from '~/utils/task_condition';
 import { get_task_id_map, get_task_step_references } from '~/task';
-import type { Npc, NpcPages } from '@inteyvat-wiki/wiki-contracts/npc';
-import type { SourceTaskConditions } from '~/types/task';
-import type { WithWireTalks } from '~/types/task_export';
-
-function get_conditions(source: SourceNpc['talks'][number]['beginConditions']): SourceTaskConditions {
-    return {
-        logic: source.logic,
-        conditions: source.conditions.map(condition => ({
-            type: condition.type,
-            params: condition.rawParams,
-            ...('stepId' in condition ? { step_id: condition.stepId, state: condition.stateName } : {}),
-        })),
-    };
-}
+import type { ContentExport, ExportDocument } from '@inteyvat-wiki/wiki-contracts/export';
+import { opaque_id } from '~/utils/opaque_id';
 
 const reference_cache = new Map<Lang, ReturnType<typeof get_task_step_references>>();
 
-export function get_npc(source: SourceNpc, lang: Lang): WithWireTalks<Npc> {
+export function get_npc(source: SourceNpc, lang: Lang): ExportDocument<'npc'> {
     if (!reference_cache.has(lang)) reference_cache.set(lang, get_task_step_references(lang));
     const references = reference_cache.get(lang)!;
     const tasks = get_task_id_map();
@@ -33,24 +21,11 @@ export function get_npc(source: SourceNpc, lang: Lang): WithWireTalks<Npc> {
     return {
         name: source.name,
         title: source.title || null,
-        npc_id: source.id,
-        birth_points: source.birthPoints.map(point => ({
-            ...npc_birth_location(point),
-            scene_id: point.sceneId,
-            id: point.id,
-            position: point.position,
-            ...(point.roomId !== undefined ? { room_id: point.roomId } : {}),
-            ...(point.groupId !== undefined ? { group_id: point.groupId } : {}),
-            ...(point.suiteIds ? { suite_ids: point.suiteIds } : {}),
-            ...(point.priority !== undefined ? { priority: point.priority } : {}),
-            ...(point.platform ? { platform: {
-                group_id: point.platform.groupId,
-                config_id: point.platform.configId,
-            } } : {}),
-            source: point.source,
-        })),
+        birth_points: [...new Set(source.birthPoints.flatMap(point => {
+            const { map_link } = npc_birth_location(point);
+            return map_link ? [map_link] : [];
+        }))].map(map_link => ({ map_link })),
         entry_talks: map_ids(source.entryTalks, keys) as number[],
-        diagnostics: source.diagnostics,
         talks: Object.fromEntries(source.talks.map((talk, index) => {
             const dialogs = talk.dialogs.map(get_source_dialog);
             const initial = dialogs.find(dialog => dialog.id === talk.initDialog);
@@ -62,26 +37,21 @@ export function get_npc(source: SourceNpc, lang: Lang): WithWireTalks<Npc> {
             }, references, new Map(), lang);
             return [String(index + 1), {
                 ...dialogue,
-                source_id: talk.id,
                 title: initial?.content || source.name,
                 task: talk.questId ? tasks.get(talk.questId) || null : null,
-                ...(talk.questId ? { quest_id: talk.questId } : {}),
-                active_mode: talk.activeMode,
-                source: talk.source,
                 priority: talk.priority,
-                begin_way: talk.beginWay === 'TALK_BEGIN_MANUAL' ? 'manual'
-                    : talk.beginWay === 'TALK_BEGIN_AUTO' ? 'auto' : null,
+                begin_way: talk_begin_way(talk.beginWay, talk.id),
                 next_talks: map_ids(talk.nextTalks, keys) as number[],
-                trigger_ids: talk.trigger.objectIds.map(id => `npc:${id}`),
-                conditions: get_task_conditions(get_conditions(talk.beginConditions), references, new Map(), lang),
-                objects: talk.trigger.objectNames,
+                trigger_ids: talk.trigger.objectIds.map(id => opaque_id('trigger', ['npc', id])),
+                conditions: get_task_conditions(get_source_conditions(talk.beginConditions), references, new Map(), lang, talk.id),
+                objects: [...talk.trigger.objectNames],
                 trigger_points: [],
             }];
         })),
     };
 }
 
-export function get_npc_export(lang: Lang): { files: { id: string, data: WithWireTalks<Npc> }[], list: NpcPages } {
+export function get_npc_export(lang: Lang): ContentExport<'npc'> {
     const files = Object.entries(npc_index).map(([id, name]) => ({
         id, data: get_npc(NpcData.get_npc(name, lang), lang),
     }));
@@ -95,5 +65,5 @@ export function get_npc_export(lang: Lang): { files: { id: string, data: WithWir
 
 export function gen_npc(lang: Lang, path: string) {
     const { files, list } = get_npc_export(lang);
-    export_category(path, list, files);
+    export_category<'npc'>(path, list, files);
 }

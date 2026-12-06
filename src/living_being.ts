@@ -4,8 +4,7 @@ import type { Animal, Enemy } from '@inteyvat-wiki/genshin-db';
 import { LivingBeingData } from "~/utils/data";
 import { ConvertRaw } from "~/utils/convert_raw";
 import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
-import { message, type WithInfoMessages } from "~/utils/export_message";
-import { LivingBeing, LivingBeingPages } from "@inteyvat-wiki/wiki-contracts/living_being";
+import { message, type ExportDocument, type ExportPages } from '@inteyvat-wiki/wiki-contracts/export';
 import living_being_list from "~/data/living_beings";
 import { compare_source_positions } from "~/utils/archive_order";
 import { living_being_category, living_being_source_position } from "~/utils/living_being_order";
@@ -16,17 +15,17 @@ function get_living_being_source(name: string, lang: Lang, kind: string): Animal
     throw new Error(`Unknown living-being kind: ${kind}`);
 }
 
-export function get_living_being(name: string, lang: Lang, kind: string): WithInfoMessages<LivingBeing> {
+export function get_living_being(name: string, lang: Lang, kind: string): ExportDocument<'living_being'> {
     return convert_living_being(name, lang, kind, get_living_being_source(name, lang, kind));
 }
 
-function convert_living_being(name: string, lang: Lang, kind: string, living_being_data: Animal | Enemy): WithInfoMessages<LivingBeing> {
+function convert_living_being(name: string, lang: Lang, kind: string, living_being_data: Animal | Enemy): ExportDocument<'living_being'> {
     const type = living_being_category(kind, living_being_data.categoryType);
     if (!type) {
         throw new Error(`Missing or unsupported source category for living being ${name}: ${living_being_data.categoryType}`);
     }
 
-    const res: WithInfoMessages<LivingBeing> = {
+    const res: ExportDocument<'living_being'> = {
         name: living_being_data.name,
         icon: ConvertRaw.get_images_url(living_being_data.images.filename_icon, `living_being/${name}/${name}_icon`),
         star: null,
@@ -60,7 +59,7 @@ function convert_living_being(name: string, lang: Lang, kind: string, living_bei
 const page_entries = typed_entries(living_being_list);
 const object_entries = page_entries.filter(entry => entry.items.length === 1 && entry.id === entry.items[0]);
 
-export function get_living_being_list(lang: Lang): LivingBeingPages {
+export function get_living_being_list(lang: Lang): ExportPages<'living_being'> {
     const selected = page_entries.map(entry => {
         const id = entry.items.at(-1)!;
         const source = get_living_being_source(id, lang, entry.type!);
@@ -79,7 +78,7 @@ export function get_living_being_list(lang: Lang): LivingBeingPages {
 }
 
 export function gen_living_being(lang: Lang, path: string) {
-    export_category(path, get_living_being_list(lang), object_entries.map(entry => {
+    export_category<'living_being'>(path, get_living_being_list(lang), object_entries.map(entry => {
         const data = get_living_being(entry.id, lang, entry.type!);
         return { id: entry.id, data };
     }));

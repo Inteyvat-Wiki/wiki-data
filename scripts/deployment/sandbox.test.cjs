@@ -483,6 +483,12 @@ test('launcher failure or missing exit code cannot be hidden by a passed guest r
     }
 });
 
+function hostPowerShell() {
+    const windows = process.env.SystemRoot;
+    assert(windows && path.isAbsolute(windows), 'Windows SystemRoot is required to test the host PowerShell');
+    return path.join(windows, 'System32/WindowsPowerShell/v1.0/powershell.exe');
+}
+
 test('Windows PowerShell 5.1 preserves real Node exit codes after waiting', {skip: process.platform !== 'win32'}, t => {
     const directory = temporary(t), quote = value => "'" + value.replaceAll("'", "''") + "'";
     fs.mkdirSync(path.join(directory, 'logs'));
@@ -491,7 +497,7 @@ test('Windows PowerShell 5.1 preserves real Node exit codes after waiting', {ski
     for (const expected of [0, 7]) {
         fs.writeFileSync(path.join(directory, 'sandbox-guest.cjs'), `setTimeout(() => process.exit(${expected}), 200);`);
         const code = `$ErrorActionPreference = 'Stop'\n$inputRoot = ${quote(directory)}\n$outputRoot = ${quote(directory)}\n$workRoot = ${quote(directory)}\n$nodeExe = ${quote(process.execPath)}\n${launch}\nif ($null -eq $process.ExitCode -or $process.ExitCode -ne ${expected}) { throw 'Node exit code was lost' }\nWrite-Output 'Exit verified'`;
-        const result = execFileSync('C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', code],
+        const result = execFileSync(hostPowerShell(), ['-NoProfile', '-NonInteractive', '-Command', code],
             {encoding: 'utf8', windowsHide: true, timeout: 10000});
         assert.match(result, /Exit verified/);
     }
@@ -537,7 +543,7 @@ foreach ($entry in $badEntries) {
 }
 Write-Output 'Safe ZIP and rejection tests passed'
 `;
-    const output = execFileSync('C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', code],
+    const output = execFileSync(hostPowerShell(), ['-NoProfile', '-NonInteractive', '-Command', code],
         {encoding: 'utf8', windowsHide: true, timeout: 30000});
     assert(output.includes('Safe ZIP and rejection tests passed'));
 });

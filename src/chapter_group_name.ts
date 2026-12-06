@@ -1,6 +1,6 @@
 import type { LanguageCode } from '@inteyvat-wiki/wiki-contracts/language';
-import type { ChapterGroupType } from '~/types/chapter_group';
-import { message, type ExportText } from '~/utils/export_message';
+import type { ChapterGroupType } from '@inteyvat-wiki/wiki-contracts/chapter_group';
+import { message, type ExportText } from '@inteyvat-wiki/wiki-contracts/export';
 import { chapter_group_name_patterns } from './chapter_group_name_patterns';
 
 // Authored display names, not upstream chapter names. Only emit a reference

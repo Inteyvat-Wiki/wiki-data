@@ -3,9 +3,8 @@ import type { PageDataTrait } from '@inteyvat-wiki/wiki-contracts/common';
 import hall_groups from '~/data/miliastra_hall_groups';
 
 type GroupItem = { type: string; name: string; description: string;
-    relations: { category: string; id: string; role: string }[];
-    images: { name: string; kind?: string }[] };
-type GroupPage = PageDataTrait & { description: string; source_id?: string };
+    relations: { category: string; id: string; role: string }[] };
+type GroupPage = PageDataTrait & { description: string };
 type PageGroup = { items: string[]; mode: 'stages' | 'variants'; name?: string };
 
 export function apply_page_groups<T extends GroupItem, P extends GroupPage>(result: { files: { id: string; data: T }[]; list: P[] }, groups: PageGroup[]) {
@@ -32,16 +31,18 @@ export function apply_page_groups<T extends GroupItem, P extends GroupPage>(resu
     }) };
 }
 
-export function hall_page_groups<T extends GroupItem, P extends GroupPage>(result: { files: { id: string; data: T }[]; list: P[] }, source?: { id: string; images: { name: string; kind?: string }[] }[]): PageGroup[] {
-    const sources = new Map(result.list.map(page => [page.source_id, page.id]));
+export function hall_page_groups<T extends GroupItem, P extends GroupPage>(result: { files: { id: string; data: T }[]; list: P[] },
+    source: { id: string; images: { name: string; kind?: string }[] }[], sources: ReadonlyMap<string, string>): PageGroup[] {
     const items = new Map(result.files.map(file => [file.id, file.data]));
+    const pages = new Set(result.list.map(page => page.id));
+    const raw_images = new Map(source.map(record => [record.id, record.images]));
     return hall_groups.flatMap(pair => {
         const ids = pair.map(source => sources.get(source));
-        if (!ids.every((id): id is string => !!id && items.has(id))) return [];
+        if (!ids.every((id): id is string => !!id && items.has(id) && pages.has(id))) return [];
         const values = ids.map(id => items.get(id)!);
-        const images = source ? pair.map(id => source.find(record => record.id === id)!.images) : values.map(item => item.images);
-        const theme = images[0]!.find(image => image.kind === 'theme')?.name;
-        if (!theme || images[1]!.find(image => image.kind === 'theme')?.name !== `${theme}_Public`) {
+        const images = pair.map(id => raw_images.get(id));
+        const theme = images[0]?.find(image => image.kind === 'theme')?.name;
+        if (!theme || images[1]?.find(image => image.kind === 'theme')?.name !== `${theme}_Public`) {
             throw new Error(`Miliastra hall pair assets changed: ${pair.join('/')}`);
         }
         const titles = values.map(item => item.name.split(/[·:]/)[0]!.trim());

@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const {createHash} = require('node:crypto');
-const {writeUploadFixture} = require('../testing/upload_fixture.cjs');
+const {writeUploadFixture} = require('../tests/fixtures/upload_fixture.cjs');
 const {main: bundleExport} = require('./bundle-export.cjs');
 
 test('deployment bundle uses the existing framed protocol and refuses overwrites', async () => {
@@ -181,7 +181,7 @@ test('test-only sample adapter preserves verified bytes, rejects failed/tampered
             character: null, weapon_type: null, is_default: false, show: true, items: [id], related_items: []}]);
     }
     write(`output/data${icon}`, PNG.sync.write(new PNG({width: 1, height: 1})));
-    const files = require('../upload_data.cjs').inventory(data);
+    const files = require('./upload_data.cjs').inventory(data);
     const outputs = files.map(file => ({path: file.path, bytes: file.stat.size,
         sha256: createHash('sha256').update(fs.readFileSync(file.file)).digest('hex')}));
     write('output/provenance/outputs.json', outputs);

@@ -1,4 +1,4 @@
-export type ResourceCacheKey = 'miliastra' | 'profileFrames' | 'maps' | 'mapIcons' | 'worldAreas' | 'mapAreaConfigs' | 'mapBase' | 'mapFog' | 'mapEffects' | 'mapLimitOutlines' | 'levelTags';
+export type ResourceCacheKey = 'miliastra' | 'profileFrames' | 'maps' | 'mapIcons' | 'worldAreas' | 'mapAreaConfigs' | 'mapBase' | 'mapFog' | 'mapEffects' | 'mapLimitOutlines' | 'levelTags' | 'mapCrossScenes' | 'regionIntroImages';
 export interface PipelineConfig {
     configFile?: string;
     source: {root?: string; historyRefs: string[]; versions: boolean; versionOverrides: Record<string, string>};
@@ -9,6 +9,6 @@ export interface PipelineConfig {
     query: {snapshot?: string; prepare: boolean; backend: 'snapshot' | 'legacy'};
     upload: {url?: string; tokenEnv: string; timeoutMs: number};
 }
-export function loadConfig(options?: {file?: string; cwd?: string; env?: NodeJS.ProcessEnv}): PipelineConfig;
+export function loadConfig(options?: {file?: string; cwd?: string; env?: NodeJS.ProcessEnv; usePreparedResources?: boolean}): PipelineConfig;
 export function configEnvironment(config: PipelineConfig): NodeJS.ProcessEnv;
 export const resourceKeys: ResourceCacheKey[];

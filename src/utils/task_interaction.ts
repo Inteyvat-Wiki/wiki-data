@@ -1,10 +1,8 @@
-import type {
-    SourceTaskCondition,
-    SourceTaskConditions,
-    TaskConditionToken,
-    TaskOperation,
-} from '~/types/task_export';
+import type { TaskWire } from '@inteyvat-wiki/wiki-contracts/export';
+import type { TaskConditionToken, TaskOperation } from '@inteyvat-wiki/wiki-contracts/task';
+import type { SourceTaskCondition, SourceTaskConditions } from '~/types/task';
 import { InteractionData } from '~/utils/data';
+import { condition_operand_id, opaque_id } from './opaque_id';
 
 type RawAction = Record<string, any>;
 
@@ -52,15 +50,15 @@ type ResolveResult = {
 export type InteractionDialog = {
     next_dialogs: {
         dialog: number,
-        conditions?: TaskConditionToken[],
+        conditions?: TaskWire<TaskConditionToken>[],
         branches?: RawBranch[],
         choice?: boolean,
     }[],
-    operations?: TaskOperation[],
+    operations?: TaskWire<TaskOperation>[],
 };
 
 export type InteractionDialogs = {
-    operations?: TaskOperation[],
+    operations?: TaskWire<TaskOperation>[],
     dialogs: Map<number, InteractionDialog>,
     initial_dialogs: InteractionDialog['next_dialogs'],
 };
@@ -132,9 +130,18 @@ function get_select(action: RawAction, dialog_ids: Set<number>, group_ids: Set<n
     return { dialogs, groups };
 }
 
-function get_source_condition(condition: any): SourceTaskCondition {
-    const type = String(condition?._type || '');
-    const params = Array.isArray(condition?._param) ? condition._param : [];
+function get_source_condition(condition: unknown, location: NonNullable<SourceTaskCondition['untyped_jump']>): SourceTaskCondition {
+    if (!is_object(condition) || (condition._type !== undefined && typeof condition._type !== 'string')
+        || (condition._param !== undefined && !Array.isArray(condition._param))) {
+        throw new Error('Invalid interaction condition: ' + JSON.stringify(condition));
+    }
+    const type = condition._type ?? '';
+    const params = condition._param ?? [];
+    if (!type) {
+        if (!params.every((p: unknown) => typeof p === 'string' || typeof p === 'number' || typeof p === 'boolean'))
+            throw new Error('Invalid untyped interaction parameters: ' + JSON.stringify(params));
+        return { type, params, untyped_jump: location };
+    }
     // Match the extractor's explicit quest-step predicates. Open, gadget and
     // event states carry different parameters and are not timeline references.
     const is_step_state = /^QUEST_COND_(?:QUEST_)?STATE_(?:NOT_)?EQUAL$/.test(type);
@@ -144,7 +151,7 @@ function get_source_condition(condition: any): SourceTaskCondition {
         typeof value === 'number' || typeof value === 'string' && /^\d+$/.test(value.trim()))
         || params.length < 2 || !Number.isSafeInteger(step_id) || step_id <= 0
         || !Object.hasOwn(quest_state_names, state))) {
-        throw new Error(`Invalid interaction quest-state condition: ${type}`);
+        throw new Error(`Invalid interaction quest-state condition: ${type} ${JSON.stringify(params)}`);
     }
 
     return {
@@ -157,22 +164,29 @@ function get_source_condition(condition: any): SourceTaskCondition {
     };
 }
 
-function get_jump_conditions(action: RawAction): {
+function get_jump_conditions(action: RawAction, dialog: number, group: number): {
     index: number,
     conditions: SourceTaskConditions,
 }[] {
     const rules = Object.values(action).find((value): value is any[] =>
         Array.isArray(value) && value.some(rule =>
-            is_object(rule) && Array.isArray(rule._jumpCond) && Number.isInteger(rule._jumpIndex)));
+            is_object(rule) && Array.isArray(rule._jumpCond)));
     if (!rules) return [];
 
-    return rules.map(rule => ({
-        index: rule._jumpIndex,
-        conditions: {
-            logic: rule._condComb || 'LOGIC_AND',
-            conditions: rule._jumpCond.map(get_source_condition),
-        },
-    }));
+    return rules.map((rule, ordinal) => {
+        if (!is_object(rule) || !Array.isArray(rule._jumpCond) ||
+            (rule._jumpIndex !== undefined && (!Number.isSafeInteger(rule._jumpIndex) || rule._jumpIndex < 0)))
+            throw new Error('Invalid interaction jump rule: ' + JSON.stringify(rule));
+        // Like group index, zero is omitted in serialized game configurations.
+        return {
+            index: rule._jumpIndex ?? 0,
+            conditions: {
+                logic: rule._condComb || 'LOGIC_AND',
+                conditions: rule._jumpCond.map((c: unknown, i: number) =>
+                    get_source_condition(c, [dialog, group, ordinal, i])),
+            },
+        };
+    });
 }
 
 function get_operations(actions: RawAction[], conditions: ConditionPath = []): RawOperation[] {
@@ -187,7 +201,7 @@ function get_operations(actions: RawAction[], conditions: ConditionPath = []): R
             && Number.isInteger(action._index)) {
             operations.push({
                 type: 'set',
-                id: JSON.stringify(['task_variable', [String(action._subQuestId), String(action._index)]]),
+                id: condition_operand_id('task_variable', [String(action._subQuestId), String(action._index)]),
                 value: Number(action._value) || 0,
                 conditions,
                 branches: [],
@@ -199,7 +213,7 @@ function get_operations(actions: RawAction[], conditions: ConditionPath = []): R
             && String(action._param || '')) {
             operations.push({
                 type: 'input',
-                id: JSON.stringify(['quest_check', [String(action._param)]]),
+                id: condition_operand_id('quest_check', [String(action._param)]),
                 conditions,
                 branches: [],
             });
@@ -210,8 +224,8 @@ function get_operations(actions: RawAction[], conditions: ConditionPath = []): R
 
 function combine_conditions(
     path: ConditionPath,
-    convert: (conditions: SourceTaskConditions) => TaskConditionToken[],
-): TaskConditionToken[] {
+    convert: (conditions: SourceTaskConditions) => TaskWire<TaskConditionToken>[],
+): TaskWire<TaskConditionToken>[] {
     const groups = path.map(convert).filter(group => group.length > 0);
     return groups.flatMap((group, index) => index === 0 ? group : [...group, 'and' as const]);
 }
@@ -310,7 +324,7 @@ function get_raw_interaction_dialogs(
         group.config._nextGrpIdList.forEach((target, option) => {
             if (!target) return;
             const resolved = prepend_branch(resolve(target), {
-                id: `${type}:${group.id}`,
+                id: opaque_id('branch', [type, group.id]),
                 type,
                 option,
             });
@@ -331,7 +345,7 @@ function get_raw_interaction_dialogs(
         const jump = group.actions.find(action => action._type === 'CONDITION_JUMP_GROUP');
         if (jump) {
             const result: ResolveResult = { next: [], operations };
-            for (const route of get_jump_conditions(jump)) {
+            for (const route of get_jump_conditions(jump, source_dialog_ids[0] ?? 0, group.id)) {
                 const target = group.config._nextGrpIdList?.[route.index];
                 if (!target) continue;
                 const resolved = prepend_conditions(resolve(target), [route.conditions]);
@@ -424,7 +438,7 @@ function get_raw_interaction_dialogs(
 export function get_interaction_dialogs(
     load_data: any | (() => any),
     source_dialog_ids: number[],
-    convert: (conditions: SourceTaskConditions) => TaskConditionToken[],
+    convert: (conditions: SourceTaskConditions) => TaskWire<TaskConditionToken>[],
     cache_name?: string,
 ): InteractionDialogs {
     const cache_key = source_dialog_ids.join(',');
@@ -446,7 +460,7 @@ export function get_interaction_dialogs(
         });
     }
 
-    function convert_operations(raw_operations: RawOperation[]): TaskOperation[] {
+    function convert_operations(raw_operations: RawOperation[]): TaskWire<TaskOperation>[] {
         return raw_operations.map(operation => {
             const conditions = combine_conditions(operation.conditions, convert);
             const common = {
@@ -456,8 +470,15 @@ export function get_interaction_dialogs(
             if (operation.type === 'give') {
                 const giving_id = Number(operation.id);
                 const giving = giving_id > 0 ? InteractionData.get_giving(giving_id) : undefined;
-                return { type: 'item', action: 'give', items: [],
-                    ...(giving_id > 0 ? { giving_id } : {}), ...giving, ...common };
+                return {
+                    type: 'item', action: 'give',
+                    items: giving?.items.map(({ id, count }) => ({ id, count })) ?? [],
+                    ...(giving_id > 0 && !giving?.items.length && !giving?.choices?.length ? { giving_id } : {}),
+                    ...(giving?.choices !== undefined ? { choices: giving.choices.map(({ id }) => ({ id })) } : {}),
+                    ...(giving?.count !== undefined ? { count: giving.count } : {}),
+                    ...(giving?.remove !== undefined ? { remove: giving.remove } : {}),
+                    ...common,
+                };
             }
             if (operation.type === 'set') return {
                 type: 'variable', action: 'set',

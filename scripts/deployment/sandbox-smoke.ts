@@ -33,7 +33,7 @@ for (const [language, resultLanguage] of languages) {
     const converted = convert_outfit_records(records, selected, {output, character: () => null});
     assert.equal(converted.files.length, chosen.size);
     if (lock.job.requireImages) assert(converted.files.every(file => file.data.images.length > 0), 'Each sample must include at least one real extracted image');
-    export_category(path.join(output, language, 'outfit'), converted.list, converted.files, {assets: converted.assets});
+    export_category<'outfit'>(path.join(output, language, 'outfit'), converted.list, converted.files, {assets: converted.assets});
 }
 write_image_requests();
 writeJSON(process.argv[3], {schema: 1, kind: 'real-windglider-sample', completeDataset: false, uploadAllowed: false,

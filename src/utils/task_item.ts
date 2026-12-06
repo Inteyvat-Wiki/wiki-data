@@ -1,11 +1,12 @@
 import { QuestItemData, MaterialData } from '~/utils/data';
 import { ConvertRaw } from '~/utils/convert_raw';
 import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
-import type { TaskItemOperation, TaskOperation } from '~/types/task_export';
+import type { TaskWire } from '@inteyvat-wiki/wiki-contracts/export';
+import type { TaskItemOperation, TaskOperation } from '@inteyvat-wiki/wiki-contracts/task';
 import { source_page_ids } from '~/utils/page_reference';
 import { get_output_root } from '~/utils/output';
 
-type ItemInfo = Pick<TaskItemOperation['items'][number], 'name' | 'icon' | 'page'>;
+type ItemInfo = Pick<TaskWire<TaskItemOperation>['items'][number], 'name' | 'icon' | 'page'>;
 const item_cache = new Map<string, Map<number, ItemInfo>>();
 
 function get_item_info(id: number, lang: Lang): ItemInfo {
@@ -29,16 +30,27 @@ function get_item_info(id: number, lang: Lang): ItemInfo {
     return info;
 }
 
-export function get_task_item_operation(operation: TaskItemOperation, lang: Lang): TaskItemOperation {
+export function get_task_item_operation(operation: TaskWire<TaskItemOperation>, lang: Lang): TaskWire<TaskItemOperation> {
+    const item_info = ({ id, name, icon, page }: ItemInfo & { id: number }) => ({
+        id,
+        ...(name !== undefined ? { name } : {}),
+        ...(icon !== undefined ? { icon } : {}),
+        ...(page !== undefined ? { page: { category: page.category, id: page.id } } : {}),
+        ...get_item_info(id, lang),
+    });
+    const { action, items, choices, count, giving_id, remove, conditions, branches } = operation;
     return {
-        ...operation,
-        items: operation.items.map(item => ({ ...item, ...get_item_info(item.id, lang) })),
-        ...(operation.choices?.length ? {
-            choices: operation.choices.map(item => ({ ...item, ...get_item_info(item.id, lang) })),
-        } : {}),
+        type: 'item', action,
+        items: items.map(item => ({ ...item_info(item), count: item.count })),
+        ...(choices !== undefined ? { choices: choices.map(item_info) } : {}),
+        ...(count !== undefined ? { count } : {}),
+        ...(giving_id !== undefined && !items.length && !choices?.length ? { giving_id } : {}),
+        ...(remove !== undefined ? { remove } : {}),
+        ...(conditions !== undefined ? { conditions } : {}),
+        ...(branches !== undefined ? { branches } : {}),
     };
 }
 
-export function get_task_operations(operations: TaskOperation[] = [], lang: Lang): TaskOperation[] {
+export function get_task_operations(operations: TaskWire<TaskOperation>[] = [], lang: Lang): TaskWire<TaskOperation>[] {
     return operations.map(operation => operation.type === 'item' ? get_task_item_operation(operation, lang) : operation);
 }

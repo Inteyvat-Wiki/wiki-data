@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const {CONTENT_CATEGORIES} = require('@inteyvat-wiki/wiki-contracts/registry');
+const {CONTENT_CATEGORIES} = require('@inteyvat-wiki/wiki-contracts/export');
 const {isWikiId} = require('@inteyvat-wiki/wiki-contracts/ids');
 
 function requests(root) {

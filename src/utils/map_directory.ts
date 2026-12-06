@@ -1,5 +1,5 @@
 import type { MapRecord } from '@inteyvat-wiki/genshin-db';
-import type { ExportMapScene as MapScene } from './map_export_view';
+import type { ExportMapScene as MapScene } from '@inteyvat-wiki/wiki-contracts/export';
 
 export interface MapDirectoryEntry {
     id: string; source: string; sceneId: number; title?: { zh_hans: string; en: string }; boundary?: string; boundaryParts?: number;
@@ -7,6 +7,14 @@ export interface MapDirectoryEntry {
     renameGroups?: Record<string, string[]>;
 }
 export type MapSelection = Map<number, MapDirectoryEntry>;
+// Single ownership rule for explicit scene lists, shared with the update planner.
+export function map_directory_list(kind: string): 'places' | 'labels' | 'areas' | undefined {
+    switch (kind) {
+        case 'point': case 'viewpoint': case 'npc_instance': case 'cross_scene_entry': return 'places';
+        case 'map_place': return 'labels';
+        case 'world_area': return 'areas';
+    }
+}
 function object(value: unknown, allowed: string[], context: string): Record<string, unknown> {
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`Invalid map directory ${context}`);
     for (const key of Object.keys(value)) if (!allowed.includes(key)) throw new Error(`Unknown map directory field ${context}.${key}`);
@@ -91,8 +99,7 @@ export function inspect_map_directory(records: MapRecord[], value: unknown) {
         }
         for (const [key, sources] of [['places', entry.places], ['labels', entry.labels], ['areas', entry.areas]] as const) for (const id of sources) {
             const record = byId.get(id);
-            const kinds: string[] = key === 'places' ? ['point','viewpoint','npc_instance','cross_scene_entry'] : key === 'labels' ? ['map_place'] : ['world_area'];
-            if (!record || !kinds.includes(record.kind) || record.data.scene_id !== entry.sceneId) {
+            if (!record || map_directory_list(record.kind) !== key || record.data.scene_id !== entry.sceneId) {
                 issues.push(`Missing or mismatched map directory source: ${entry.id}/${key}/${id}`);
                 continue;
             }

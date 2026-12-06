@@ -4,9 +4,9 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..');
-const resourceKeys = ['miliastra', 'profileFrames', 'maps', 'mapIcons', 'worldAreas', 'mapAreaConfigs', 'mapBase', 'mapFog', 'mapEffects', 'mapLimitOutlines', 'levelTags', 'mapCrossScenes'];
+const resourceKeys = ['miliastra', 'profileFrames', 'maps', 'mapIcons', 'worldAreas', 'mapAreaConfigs', 'mapBase', 'mapFog', 'mapEffects', 'mapLimitOutlines', 'levelTags', 'mapCrossScenes', 'regionIntroImages'];
 const resourceEnv = ['MILIASTRA_RESOURCE_CACHE', 'PROFILE_FRAME_RESOURCE_CACHE', 'MAP_RESOURCE_CACHE', 'MAP_ICON_RESOURCE_CACHE',
-    'MAP_WORLD_AREA_RESOURCE_CACHE', 'MAP_AREA_CONFIG_RESOURCE_CACHE', 'MAP_BASE_RESOURCE_CACHE', 'MAP_FOG_RESOURCE_CACHE', 'MAP_EFFECT_RESOURCE_CACHE', 'MAP_LIMIT_OUTLINE_RESOURCE_CACHE', 'MAP_LEVEL_TAG_RESOURCE_CACHE', 'MAP_CROSS_SCENE_RESOURCE_CACHE'];
+    'MAP_WORLD_AREA_RESOURCE_CACHE', 'MAP_AREA_CONFIG_RESOURCE_CACHE', 'MAP_BASE_RESOURCE_CACHE', 'MAP_FOG_RESOURCE_CACHE', 'MAP_EFFECT_RESOURCE_CACHE', 'MAP_LIMIT_OUTLINE_RESOURCE_CACHE', 'MAP_LEVEL_TAG_RESOURCE_CACHE', 'MAP_CROSS_SCENE_RESOURCE_CACHE', 'WIKI_REGION_INTRO_BACKGROUND_CACHE'];
 
 function object(value, keys, label) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`${label} must be an object`);
@@ -39,7 +39,7 @@ function validateOutputs(config) {
     }
     return config;
 }
-function loadConfig({file, cwd = process.cwd(), env = process.env} = {}) {
+function loadConfig({file, cwd = process.cwd(), env = process.env, usePreparedResources = true} = {}) {
     const explicit = file || env.WIKI_DATA_CONFIG;
     const configFile = path.resolve(cwd, explicit || 'wiki-data.config.json');
     if (explicit && !fs.existsSync(configFile)) throw new Error(`Configuration not found: ${configFile}`);
@@ -114,7 +114,7 @@ function loadConfig({file, cwd = process.cwd(), env = process.env} = {}) {
         upload: {url: uploadUrl, tokenEnv, timeoutMs},
     });
     const preparedFile = path.join(resourceRoot, 'prepared.json');
-    if (fs.existsSync(preparedFile)) {
+    if (usePreparedResources && fs.existsSync(preparedFile)) {
         const prepared = JSON.parse(fs.readFileSync(preparedFile, 'utf8'));
         if (prepared.schema !== 1 || !prepared.caches || typeof prepared.caches !== 'object') throw new Error(`Invalid prepared resource references: ${preparedFile}`);
         // References are scoped to one external installation; source-content hashes

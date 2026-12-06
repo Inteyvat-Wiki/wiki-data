@@ -2237,7 +2237,6 @@ const data = {
         "crabby_chaos-v4.0-1": "Quest 74664",                                              // 重甲蟹引起的混乱
 
         "another_horizon_of_adventure-v4.0-0": "Quest 74667",                              // 冒险就要朝着远方
-        "another_horizon_of_adventure-v4.0-1": "Quest 74667",                              // 冒险就要朝着远方
 
         "truly_mouthwatering": "Quest 74121",                                              // 真是让人垂涎欲滴！
         "still_mouthwatering": "Quest 74043",                                              // 依旧让人垂涎欲滴！
@@ -3708,7 +3707,6 @@ const data = {
         "tales_of_winter": "Quest 20600",                                                  // 来自冬天的故事
         "reliable_helper": "Quest 20700",                                                  // 说到做到！
         "a_returning_customer": "Quest 20701",                                             // 回头客
-        "question_and_answer-v1.x-2": "Quest 70801",                                       // 骑士团手册问答
         "leaves_on_the_wind": "Quest 20703",                                               // 落叶归风
         "meteorites_and_adventure": "Quest 41125",                                         // 陨石与冒险
         "pirate_invasion_in_liyue_harbor-v1.x-0": "Quest 22000",                           // 璃月港，有海盗！

@@ -1,6 +1,6 @@
 import path from 'node:path';
-import type { ContentExport } from '@inteyvat-wiki/wiki-contracts/registry';
-import type { OutfitItem, OutfitImage, OutfitCharacter } from '@inteyvat-wiki/wiki-contracts/outfit';
+import type { ContentExport, ExportDocument } from '@inteyvat-wiki/wiki-contracts/export';
+import type { OutfitImage, OutfitCharacter } from '@inteyvat-wiki/wiki-contracts/outfit';
 import { isWikiId } from '@inteyvat-wiki/wiki-contracts/ids';
 import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
 import { OutfitData, type OutfitSourceRecord } from './utils/data';
@@ -95,7 +95,7 @@ export function convert_outfit_records(records: OutfitSourceRecord[], directory:
             const character = record.folder === 'outfits'
                 ? options.character(record.data.characterId) || { id: null, name: record.data.characterName } : null;
             const story = record.folder === 'weaponskins' ? null : record.data.story || null;
-            const data: OutfitItem = {
+            const data: ExportDocument<'outfit'> = {
                 name: source.name, type: ConvertRaw.get_outfit_type(record.folder),
                 description: source.descriptionRaw, story, sources: [...(source.source || [])], character,
                 weapon_type: record.folder === 'weaponskins' ? ConvertRaw.get_outfit_weapon_type(record.data.weaponType) : null,
@@ -129,5 +129,5 @@ export function gen_outfit(lang: Lang, directory: string) {
             return page ? { id: page.id, name: page.name } : null;
         },
     });
-    export_category(directory, result.list, result.files, { assets: result.assets });
+    export_category<'outfit'>(directory, result.list, result.files, { assets: result.assets });
 }

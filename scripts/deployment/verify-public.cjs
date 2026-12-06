@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {createHash} = require('node:crypto');
-const {CONTENT_CATEGORIES} = require('@inteyvat-wiki/wiki-contracts/registry');
+const {CONTENT_CATEGORIES} = require('@inteyvat-wiki/wiki-contracts/export');
 const {isUploadPath} = require('@inteyvat-wiki/wiki-contracts/upload');
 
 const ROUTES = Object.freeze({character: 'characters', weapon: 'weapons', artifact: 'artifacts', book: 'books',

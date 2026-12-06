@@ -1,9 +1,9 @@
 import type { MapRecord } from '@inteyvat-wiki/genshin-db';
 import type { MapMaskConditions, MapMaskRule, MapOverlay } from '@inteyvat-wiki/wiki-contracts/map';
-import type { TaskCondition, TaskStepReference } from '../types/task';
-import type { MapExport, ExportMapScene as MapScene, MapText } from './map_export_view';
-import { message } from './export_message';
-import { map_condition_text, unique_map_text } from './map_display_text';
+import type { TaskStepReference } from '../types/task';
+import { message, type MapExport, type ExportMapScene as MapScene, type MapText } from '@inteyvat-wiki/wiki-contracts/export';
+import { map_condition_text, unique_map_text, visible_map_text } from './map_display_text';
+import { map_step_condition } from './map_step_choice';
 import { map_id } from './map_catalogue';
 import { map_initial_state, map_state_write, map_level_state, map_level_write } from './map_state_replay';
 import { map_mask_controllers } from './map_atlas_layouts';
@@ -14,14 +14,7 @@ type Locale = 'zh_hans' | 'en';
 function original_name(record?: MapRecord): string {
     const names = [...new Set(record?.texts.filter(entry => entry.role === 'name' && entry.hash
         && record.source.hashes.includes(entry.hash) && entry.text).map(entry => entry.text) || [])];
-    return names.length === 1 ? display_text(names[0]!) : '';
-}
-function display_text(value: string): string;
-function display_text(value: MapText): MapText;
-function display_text(value: MapText): MapText {
-    if (typeof value !== 'string') return value;
-    // Explicit internal-text markers are not player-facing names, even in TextMap.
-    return /\$HIDDEN|^\s*[（(\[]test[）)\]]/i.test(value) ? '' : value;
+    return names.length === 1 ? visible_map_text(names[0]!) : '';
 }
 /** Pure conversion of already-associated upstream records. Manual plot descriptions are not inputs. */
 export function add_map_mask_conditions(scene: MapScene, records: MapRecord[], sources: ReadonlyMap<string, MapRecord>, _lang: Locale,
@@ -34,11 +27,6 @@ export function add_map_mask_conditions(scene: MapScene, records: MapRecord[], s
     // Combine only native names or source IDs. Message refs are never list items or parameters.
     const areaNameOrId = (area: MapRecord) => original_name(area) || integer(area.data.area_id, 'mask area id');
     const tagNameOrId = (tag: MapRecord) => original_name(tag) || integer(tag.data.tag_id, 'mask level state id');
-    const stepCondition = (id: number, state: 'finished' | 'failed'): MapExport<TaskCondition> => {
-        const ref = references.get(id);
-        return { id: `map-task-step-${id}`, type: 'step', task: ref?.task || null, step: ref?.step ?? id, state,
-            title: map_condition_text(display_text(ref?.title || '') || message('map.condition.quest_step', { id })), subtitle: map_condition_text(display_text(ref?.subtitle || '')) };
-    };
     const groups = new Map<string, { group: MapExport<MapMaskConditions>; entries: Array<{ overlay: MapExport<MapOverlay>; source?: MapRecord }>; controller?: string }>();
     for (const overlay of scene.overlays) {
         const source = sources.get(overlay.id), controllers = map_mask_controllers(source);
@@ -111,9 +99,7 @@ export function add_map_mask_conditions(scene: MapScene, records: MapRecord[], s
             for (const link of links) {
                 const tagName = tagNameOrId(tag);
                 if (link.index === undefined) {
-                    group.issues.push(typeof tagName === 'string'
-                        ? message('map.issues.no_image_index', { name: tagName })
-                        : message('map.issues.no_level_image_index', { id: tagName }));
+                    group.issues.push(message('map.issues.no_image_index'));
                     continue;
                 }
                 const index=integer(link.index,'level-tag mask index');
@@ -148,14 +134,14 @@ export function add_map_mask_conditions(scene: MapScene, records: MapRecord[], s
                         ? message('map.effect.change_level', { levels: names.join(' / ') })
                         : message('map.effect.change_levels', { levels: names.join(' / ') });
             } else throw new Error(`Unmapped mask state-changing action: ${data.action}`);
-            const condition = stepCondition(step,phase==='finish'?'finished':'failed');
+            const condition = map_step_condition(step,phase==='finish'?'finished':'failed',references);
             const tagWrite = map_level_write(event);
             const write = levelReplay ? tagWrite && tagWrite.series === level.series && tagWrite.group === level.group && level.members.includes(tagWrite.tag)
                 ? {visible:level.visibleTags.includes(tagWrite.tag),order:tagWrite.order} : undefined
                 : data.action === 'QUEST_EXEC_CHANGE_MAP_AREA_STATE' ? map_state_write(event) : undefined;
             // Missing exported task identity or normalized execution semantics is
             // not an empty history: the group cannot safely fall back to its initial state.
-            if (group.replay && (!write || condition.type !== 'step' || !condition.task)) {
+            if (group.replay && (!write || !condition.task)) {
                 delete group.replay;
                 group.issues.push(message('map.issues.unbound_mask_write'));
             }
@@ -179,12 +165,12 @@ export function add_map_mask_conditions(scene: MapScene, records: MapRecord[], s
             for(const index of [...variants.keys()].sort((a,b)=>a-b)) options.push({id:`index-${index}`,label:message('map.mask.image_group', { index })});
             for(const {overlay} of entries) {
                 const index=[...variants].find(([,ids])=>ids.includes(overlay.id))![0];
-                overlay.condition={op:'selected',key:group.previewKey,values:[`index-${index}`]};
+                overlay.condition=[{type:'selected',key:group.previewKey,values:[`index-${index}`]}];
                 overlay.conditionEvidence='unresolved';
             }
         } else {
             options.push({id:'visible',label:message('map.state.visible')});
-            for(const {overlay} of entries) {overlay.condition={op:'selected',key:group.previewKey,values:['visible']};overlay.conditionEvidence='unresolved';}
+            for(const {overlay} of entries) {overlay.condition=[{type:'selected',key:group.previewKey,values:['visible']}];overlay.conditionEvidence='unresolved';}
         }
         scene.states.push({id:group.previewKey,label:group.label,evidence:'preview',default:'hidden',options});
     }

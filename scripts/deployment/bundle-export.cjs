@@ -5,7 +5,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const {Readable} = require('node:stream');
 const {pipeline} = require('node:stream/promises');
-const {validateDataset, buildManifest, bundle} = require('../upload_data.cjs');
+const {validateDataset, buildManifest, bundle} = require('./upload_data.cjs');
 
 async function main(args = process.argv.slice(2)) {
     const allowMissingImages = args.length === 3 && args[2] === '--allow-missing-images';

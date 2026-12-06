@@ -1,8 +1,7 @@
 import type { MapRecord } from '@inteyvat-wiki/genshin-db';
 import type { MapMaskConditions } from '@inteyvat-wiki/wiki-contracts/map';
 import type { TaskStepCondition, TaskStepReference } from '../types/task';
-import type { MapExport, ExportMapScene as MapScene } from './map_export_view';
-import { message } from './export_message';
+import { message, type MapExport, type ExportMapScene as MapScene } from '@inteyvat-wiki/wiki-contracts/export';
 import { completed_step_choice, map_step_condition } from './map_step_choice';
 import { map_id } from './map_catalogue';
 import { map_layer_write } from './map_state_replay';
@@ -16,10 +15,10 @@ export function add_map_layer_conditions(scene: MapScene, records: MapRecord[], 
         const source = byId.get(floor.id), change = source?.data.name_condition as { type?: string; parameters?: number[] } | undefined;
         if (!source?.data.alternate_name || source.data.alternate_name === source.name
             || change?.type !== 'MAP_FLOOR_NAME_CHANGE_QUEST' || change.parameters?.length !== 1) continue;
-        const condition = map_step_condition(change.parameters[0]!, 'finished', references);
-        if (!condition.task) continue; // Keep the original name until an exported task step is known.
-        const key = completed_step_choice(scene, condition);
-        floor.labelVariants = [{ label: String(source.data.alternate_name), condition: { op: 'selected', key, values: ['fulfilled'] } }];
+        const choice = completed_step_choice(scene, change.parameters[0]!, references);
+        if (!choice) continue; // Keep the original name until an exported task step is known.
+        const { key, condition } = choice;
+        floor.labelVariants = [{ label: String(source.data.alternate_name), condition: [{ type: 'selected', key, values: ['fulfilled'] }] }];
         names.set(floor.id, condition);
     }
     const writes = new Map<string, MapRecord[]>();
@@ -66,7 +65,7 @@ export function add_map_layer_conditions(scene: MapScene, records: MapRecord[], 
                 { id: 'hidden', label: message('map.state.hidden') }, { id: 'visible', label: message('map.state.visible') }] });
         }
         group.overlayIds.push(overlay.id);
-        if (group.replay) overlay.condition = { op: 'selected', key: group.previewKey, values: ['visible'] };
+        if (group.replay) overlay.condition = [{ type: 'selected', key: group.previewKey, values: ['visible'] }];
     }
     if (groups.size) scene.maskConditions = [...scene.maskConditions || [], ...groups.values()];
 }

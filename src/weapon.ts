@@ -3,10 +3,10 @@ import { create_page, export_category } from '~/utils/page';
 import { MaterialData, WeaponData } from "~/utils/data";
 import { ConvertRaw } from "~/utils/convert_raw";
 import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
-import { Weapon, WeaponPages } from "~/types/weapon";
+import type { ExportDocument, ExportPages } from '@inteyvat-wiki/wiki-contracts/export';
 import weapon_list from "~/data/weapons";
 
-const weapon_max_acsension = {
+const weapon_max_ascension = {
     1: 4,
     2: 4,
     3: 6,
@@ -23,14 +23,19 @@ const weapon_ascension_list: { min: number; max: number; step: number }[] = [
     { min: 80, max: 90, step: 1 },
 ];
 
-export function get_weapon(name: string, lang: Lang): Weapon {
+export function get_weapon(name: string, lang: Lang): ExportDocument<'weapon'> {
     const weapon_data = WeaponData.get_weapon(name, lang);
+    const max = weapon_max_ascension[weapon_data.rarity];
+    if (!Number.isInteger(weapon_data.rarity) || max === undefined)
+        throw new Error(`Unsupported weapon rarity: ${weapon_data.rarity} (${name})`);
 
     function get_weapon_stats() {
         const base: Record<number, string>[] = [];
         const sub_stat: Record<number, string>[] = [];
+        // Low-rarity weapons legitimately have no secondary stat.
+        const percent = weapon_data.mainStatType !== undefined && ConvertRaw.stat_unit(weapon_data.mainStatType) === 'percent';
 
-        for (let ascension = 0; ascension <= weapon_max_acsension[weapon_data.rarity]; ascension++) {
+        for (let ascension = 0; ascension <= max; ascension++) {
             const { min, max, step } = weapon_ascension_list[ascension];
             base[ascension] = {};
             sub_stat[ascension] = {};
@@ -38,8 +43,7 @@ export function get_weapon(name: string, lang: Lang): Weapon {
                 const stat = weapon_data.stats(level, ascension);
                 base[ascension][level] = stat.attack!.toString();
                 sub_stat[ascension][level] = (stat.specialized!
-                    * (ConvertRaw.is_precent_stat_type(weapon_data.mainStatType!) ? 100 : 1)).toString()
-                    + (ConvertRaw.is_precent_stat_type(weapon_data.mainStatType!) ? '%' : '')
+                    * (percent ? 100 : 1)).toString() + (percent ? '%' : '')
             }
         }
         return {
@@ -56,11 +60,9 @@ export function get_weapon(name: string, lang: Lang): Weapon {
 
         const values: string[][] = [];
 
-        for (let key of ['r1', 'r2', 'r3', 'r4', 'r5']) {
-            if (!(weapon_data as any)[key]) {
-                continue;
-            }
-            values.push((weapon_data as any)[key].values);
+        for (const key of ['r1', 'r2', 'r3', 'r4', 'r5'] as const) {
+            const refinement = weapon_data[key];
+            if (refinement) values.push(refinement.values);
         }
 
         return {
@@ -85,7 +87,7 @@ export function get_weapon(name: string, lang: Lang): Weapon {
         };
     }
 
-    const res: Weapon = {
+    const res: ExportDocument<'weapon'> = {
         name: weapon_data.name,
         icon: ConvertRaw.get_images_url(weapon_data.images.filename_icon, `weapon/${name}/${name}_icon`),
         awaken_icon: ConvertRaw.get_images_url(weapon_data.images.filename_awakenIcon, `weapon/${name}/${name}_awaken_icon`),
@@ -100,8 +102,8 @@ export function get_weapon(name: string, lang: Lang): Weapon {
     return res;
 }
 
-export function get_weapon_list(lang: Lang): WeaponPages {
-    const res: WeaponPages = [];
+export function get_weapon_list(lang: Lang): ExportPages<'weapon'> {
+    const res: ExportPages<'weapon'> = [];
 
     for (const name of [...weapon_list].reverse()) {
         const weapon_data = WeaponData.get_weapon(name, lang);
@@ -120,7 +122,7 @@ export function get_weapon_list(lang: Lang): WeaponPages {
 }
 
 export function gen_weapon(lang: Lang, path: string) {
-    export_category(path, get_weapon_list(lang), weapon_list.map((id: string) => ({
+    export_category<'weapon'>(path, get_weapon_list(lang), weapon_list.map((id: string) => ({
         id, data: get_weapon(id, lang),
     })));
 }

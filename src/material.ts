@@ -3,8 +3,8 @@ import { create_page, export_category, typed_entries } from '~/utils/page';
 import { MaterialData } from "~/utils/data";
 import { ConvertRaw } from "~/utils/convert_raw";
 import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
-import { message, type WithInfoMessages } from "~/utils/export_message";
-import { Material, MaterialPages } from "@inteyvat-wiki/wiki-contracts/material";
+import { message, type ExportDocument, type ExportPages } from '@inteyvat-wiki/wiki-contracts/export';
+import { isMaterialType } from '@inteyvat-wiki/wiki-contracts/common';
 import material_list from "~/data/materials";
 import { sort_material_entries } from '~/utils/material_order';
 
@@ -13,16 +13,16 @@ function get_full_description_types(): string[] {
     if (full_description_types) return full_description_types;
     let res: string[] = [];
 
-    for (let type in material_list) {
+    for (const [type, entries] of Object.entries(material_list)) {
         if (type == 'food') continue;
-        for (let nameraw of material_list[type]) {
+        for (const nameraw of entries) {
             if (typeof nameraw == "string") {
                 const material_data = MaterialData.get_material(nameraw, 'zh_hans');
                 if (material_data && material_data.fullDescription && !res.includes(type)) {
                     res.push(type);
                 }
             } else {
-                for (let name of nameraw) {
+                for (const name of nameraw.items) {
                     const material_data = MaterialData.get_material(name, 'zh_hans');
                     if (material_data && material_data.fullDescription && !res.includes(type)) {
                         res.push(type);
@@ -35,7 +35,8 @@ function get_full_description_types(): string[] {
     return full_description_types = res;
 }
 
-export function get_material(name: string, lang: Lang, type: string): WithInfoMessages<Material> | null {
+export function get_material(name: string, lang: Lang, type: string): ExportDocument<'material'> | null {
+    if (!isMaterialType(type)) throw new Error(`Unknown material catalogue type: ${type} (${name})`);
     if (type == 'food') {
         const food_data = MaterialData.get_food(name, lang);
 
@@ -44,15 +45,15 @@ export function get_material(name: string, lang: Lang, type: string): WithInfoMe
             return null;
         }
 
-        const res: WithInfoMessages<Material> = {
+        const res: ExportDocument<'material'> = {
             name: food_data.name,
             icon: ConvertRaw.get_images_url(food_data.images.filename_icon, `material/${name}/${name}_icon`),
             star: food_data.rarity,
-            type: type as Material['type'],
+            type,
             info: [],
         };
 
-        if (food_data.foodtype == 'NORMAL') {
+        if (ConvertRaw.food_kind(food_data.foodtype) === 'normal') {
             for (let key of ['suspicious', 'normal', 'delicious'] as const) {
                 if (!food_data || !food_data[key]) continue;
                 res.info.push(
@@ -112,11 +113,11 @@ export function get_material(name: string, lang: Lang, type: string): WithInfoMe
             return null;
         }
 
-        const res: WithInfoMessages<Material> = {
+        const res: ExportDocument<'material'> = {
             name: material_data.name,
             icon: ConvertRaw.get_images_url(material_data.images.filename_icon, `material/${name}/${name}_icon`),
             star: material_data.rarity || null,
-            type: type as Material['type'],
+            type,
             info: [
                 ...(material_data.typeText ? [{
                     title: message(`material.type`),
@@ -143,7 +144,7 @@ export function get_material(name: string, lang: Lang, type: string): WithInfoMe
 const page_entries = typed_entries(material_list);
 const object_entries = page_entries.filter(entry => entry.items.length === 1 && entry.id === entry.items[0]);
 
-export function get_material_list(lang: Lang): MaterialPages {
+export function get_material_list(lang: Lang): ExportPages<'material'> {
     const orders = new Map<string, number | undefined>();
     const foods = new Map<string, ReturnType<typeof MaterialData.get_food>>();
     const food = (id: string) => {
@@ -156,7 +157,7 @@ export function get_material_list(lang: Lang): MaterialPages {
         if (type === 'food') return food(id).sortRank;
         if (!orders.has(id)) orders.set(id, MaterialData.get_material(id, lang).sortOrder);
         return orders.get(id);
-    }, (type, id) => type === 'food' && food(id).foodtype === 'SPECIALTY' ? 1 : 0);
+    }, (type, id) => type === 'food' && ConvertRaw.food_kind(food(id).foodtype) === 'specialty' ? 1 : 0);
     return entries.map(entry => {
         const id = entry.items.at(-1)!;
         const data = get_material(id, lang, entry.type!);
@@ -168,7 +169,7 @@ export function get_material_list(lang: Lang): MaterialPages {
 }
 
 export function gen_material(lang: Lang, path: string) {
-    export_category(path, get_material_list(lang), object_entries.map(entry => {
+    export_category<'material'>(path, get_material_list(lang), object_entries.map(entry => {
         const data = get_material(entry.id, lang, entry.type!);
         if (!data) throw new Error(`Material not found: ${entry.id}`);
         return { id: entry.id, data };

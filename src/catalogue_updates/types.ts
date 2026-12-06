@@ -28,6 +28,8 @@ export interface EntryProposal {
     comment: string;
     version?: string;
     identity: string;
+    /** When the exported page ID differs from the value written into the directory. */
+    pageId?: string;
     /** Existing keys/source values/aliases that suppress re-addition, including commented entries. */
     matches: (string | number)[];
     /** Known test/unused records remain commented out rather than silently enabled. */

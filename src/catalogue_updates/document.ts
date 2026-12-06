@@ -3,6 +3,7 @@ import type { CatalogueOrder, DirectoryValue, EntryProposal } from './types';
 import { compareOrder } from './ordering';
 
 type Container = ts.ArrayLiteralExpression | ts.ObjectLiteralExpression;
+export class CatalogueDestinationError extends Error {}
 interface Edit { start: number; end: number; text: string; }
 const propertyName = (node: ts.PropertyName): string => {
     if (ts.isIdentifier(node) || ts.isStringLiteral(node) || ts.isNumericLiteral(node)) return node.text;
@@ -81,12 +82,12 @@ export class CatalogueDocument {
     container(path: readonly string[]): Container {
         let node: ts.Expression = this.root;
         for (const key of path) {
-            if (!ts.isObjectLiteralExpression(node)) throw new Error(`Not an object at ${path.join('.')}`);
+            if (!ts.isObjectLiteralExpression(node)) throw new CatalogueDestinationError(`Not an object at ${path.join('.')}`);
             const property = node.properties.find(property => ts.isPropertyAssignment(property) && propertyName(property.name) === key);
-            if (!property || !ts.isPropertyAssignment(property)) throw new Error(`Missing destination ${path.join('.')}`);
+            if (!property || !ts.isPropertyAssignment(property)) throw new CatalogueDestinationError(`Missing destination ${path.join('.')}`);
             node = property.initializer;
         }
-        if (!ts.isObjectLiteralExpression(node) && !ts.isArrayLiteralExpression(node)) throw new Error(`Not a container: ${path.join('.')}`);
+        if (!ts.isObjectLiteralExpression(node) && !ts.isArrayLiteralExpression(node)) throw new CatalogueDestinationError(`Not a container: ${path.join('.')}`);
         return node;
     }
 

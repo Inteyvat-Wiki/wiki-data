@@ -9,7 +9,11 @@ type Locale = 'zh_hans' | 'en';
 
 /** Original text is escaped once; the Wiki only renders the converted document. */
 export function escape_map_text(value: string) {
-    return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+        // Keep only the paired game marker with a validated hex argument. The
+        // server processes it into presentation markup; its body stays escaped.
+        .replace(/&lt;color=(#[A-Fa-f0-9]{6}(?:[A-Fa-f0-9]{2})?)&gt;([\s\S]*?)&lt;\/color&gt;/g,
+            (_match, color, body) => '<color=' + color + '>' + body + '</color>');
 }
 export function map_id(value: string): string { return ConvertRaw.get_map_id(value); }
 

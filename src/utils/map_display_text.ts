@@ -1,6 +1,13 @@
 import { isDeepStrictEqual } from 'node:util';
 import { escape_map_text } from './map_catalogue';
-import type { MapText } from './map_export_view';
+import type { MapText } from '@inteyvat-wiki/wiki-contracts/export';
+
+export function visible_map_text(value: string): string;
+export function visible_map_text(value: MapText): MapText;
+export function visible_map_text(value: MapText): MapText {
+    // Explicit source markers are not player-facing text, even in TextMap.
+    return typeof value === 'string' && /\$HIDDEN|^\s*[（(\[]test[）)\]]/i.test(value) ? '' : value;
+}
 
 /** Task-condition captions use escaped HTML; scene/group labels are plain text. */
 export function map_condition_text(text: MapText): MapText {

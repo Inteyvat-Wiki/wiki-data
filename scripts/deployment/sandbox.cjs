@@ -19,7 +19,7 @@ const HELP = `Windows Sandbox export deployment (no upload, publish, or implicit
 start creates ONE new sandbox and shares only its input/output directories; it does not run the guest.
 exec explicitly runs the guest and waits. Read output/logs and output/result.json for progress/result.
 Always stop your own run afterwards. No cleanup/delete command; all reports are retained.
-plan never starts a sandbox or downloads files. See docs/sandbox-deployment.md for the input lock.
+plan never starts a sandbox or downloads files. See scripts/deployment/sandbox-lock.example.json and README.md.
 `;
 function parse(args) {
     const [command = 'help', ...rest] = args, result = {command};

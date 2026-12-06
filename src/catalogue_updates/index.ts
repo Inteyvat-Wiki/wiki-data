@@ -22,7 +22,7 @@ export const adapters: readonly CatalogueAdapter[] = [characters, weapons, artif
     geographies, books, readables, quest_items, npcs, tasks, chapters, serenitea, tcg, miliastra, misc, outfits, maps];
 
 // These files describe relationships/groups, not independent upstream item lists.
-export const manuallyReviewedFiles = ['archive_id_aliases.js',
+export const manuallyReviewedFiles = ['archive_id_aliases.js', 'book_set_ids.js', 'character_illustrations.js',
     'miliastra_hall_groups.js', 'map_task_dependencies.js'];
 
 export { planCatalogue } from './planner';

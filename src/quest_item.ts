@@ -4,12 +4,11 @@ import { catalogue_periods, newest_period_first } from '~/utils/catalogue_period
 import { QuestItemData } from "~/utils/data";
 import { ConvertRaw } from "~/utils/convert_raw";
 import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
-import { message, type WithInfoMessages } from "~/utils/export_message";
-import { QuestItem, QuestItemPages } from "@inteyvat-wiki/wiki-contracts/quest_item";
+import { message, type ExportDocument, type ExportPages } from '@inteyvat-wiki/wiki-contracts/export';
 import quest_item_list from "~/data/quest_items";
 import { get_quest_item_tasks } from "~/task";
 
-export function get_quest_item(id: string, name: string, lang: Lang): WithInfoMessages<QuestItem> | null {
+export function get_quest_item(id: string, name: string, lang: Lang): ExportDocument<'quest_item'> | null {
     const quest_item_data = QuestItemData.get_quest_item(name, lang);
 
     if (!quest_item_data) {
@@ -25,7 +24,7 @@ export function get_quest_item(id: string, name: string, lang: Lang): WithInfoMe
         ));
 
     const related_tasks = get_quest_item_tasks(quest_item_data.id, lang);
-    const res: WithInfoMessages<QuestItem> = {
+    const res: ExportDocument<'quest_item'> = {
         name: quest_item_data.name,
         icon: ConvertRaw.get_images_url(quest_item_data.images.filename_icon, `quest_item/${id}/${id}_icon`),
         star: quest_item_data.rarity || null,
@@ -56,7 +55,7 @@ const source_index: Record<string, string | Record<string, string>> = quest_item
 const source_names: Record<string, string> = Object.fromEntries(Object.entries(source_index).flatMap(([id, value]) =>
     typeof value === 'string' ? [[id, value]] : Object.entries(value)));
 
-export function get_quest_item_list(lang: Lang): QuestItemPages {
+export function get_quest_item_list(lang: Lang): ExportPages<'quest_item'> {
     const periods = catalogue_periods('quest_items');
     const page_entries = named_entries(Object.fromEntries(newest_period_first(Object.entries(source_index), ([id]) => periods.get(id))));
     return page_entries.map(entry => {
@@ -73,7 +72,7 @@ export function get_quest_item_list(lang: Lang): QuestItemPages {
 }
 
 export function gen_quest_item(lang: Lang, path: string) {
-    export_category(path, get_quest_item_list(lang), Object.entries(source_names).map(([id, name]) => {
+    export_category<'quest_item'>(path, get_quest_item_list(lang), Object.entries(source_names).map(([id, name]) => {
         const data = get_quest_item(id, name, lang);
         if (!data) throw new Error(`Quest item not found: ${id}`);
         return { id, data };

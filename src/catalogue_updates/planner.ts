@@ -1,4 +1,4 @@
-import { CatalogueDocument } from './document';
+import { CatalogueDestinationError, CatalogueDocument } from './document';
 import { compareVersions, versionParts } from './version';
 import type { AdapterContext, CatalogueAdapter, CatalogueIssue, EntryProposal } from './types';
 import { orderAdditions } from './ordering';
@@ -29,13 +29,16 @@ export function planCatalogue(adapter: CatalogueAdapter, source: string, baselin
     for (const entry of collected.entries) {
         // Source identity wins over a manually renamed key. A new source sharing
         // somebody else's key is a collision, never an "already exported" match.
-        let scoped = document;
+        let scoped: CatalogueDocument | undefined = document;
         if (typeof entry.value === 'number') {
             try { scoped = document.scope(entry.path); }
-            catch { /* Missing targets are reported below for newer entries. */ }
+            catch (error) {
+                if (!(error instanceof CatalogueDestinationError)) throw error;
+                scoped = undefined; // A match in a different branch is not a match here.
+            }
         }
         const known = entry.key !== undefined && (typeof entry.value === 'string' || typeof entry.value === 'number')
-            ? scoped.values.has(entry.value)
+            ? scoped?.values.has(entry.value)
             : entry.matches.some(value => document.literals.has(value));
         if (known) { plan.existing++; continue; }
         if (!versionParts(entry.version, true)) {
@@ -50,12 +53,15 @@ export function planCatalogue(adapter: CatalogueAdapter, source: string, baselin
             plan.review.push({source: entry.identity, version: entry.version, reason: `目录 ID 冲突：${entry.key}`}); continue;
         }
         try { document.container(entry.path); }
-        catch { plan.review.push({source: entry.identity, version: entry.version, reason: `未维护目标分类：${entry.path.join('.')}`}); continue; }
+        catch (error) {
+            if (!(error instanceof CatalogueDestinationError)) throw error;
+            plan.review.push({source: entry.identity, version: entry.version, reason: `未维护目标分类：${entry.path.join('.')}`}); continue;
+        }
         candidates.push(entry);
     }
     const keys = new Map<string, EntryProposal[]>();
     for (const entry of candidates) {
-        const key = entry.key ?? JSON.stringify(entry.value);
+        const key = entry.key ?? JSON.stringify(entry.pageId ?? entry.value);
         const same = keys.get(key) || []; same.push(entry); keys.set(key, same);
     }
     for (const [key, same] of keys) {

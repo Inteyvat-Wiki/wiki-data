@@ -8,8 +8,7 @@ import { ConvertRaw } from './convert_raw';
 
 function is_map_image_file(file: unknown) {
     if (typeof file !== 'string') return false;
-    try { return statSync(file, {throwIfNoEntry: false})?.isFile() === true; }
-    catch { return false; }
+    return statSync(file, { throwIfNoEntry: false })?.isFile() === true;
 }
 
 function inspect_map_masks(records: MapRecord[], selection: MapSelection) {

@@ -1,7 +1,7 @@
 import type { MapRecord } from '@inteyvat-wiki/genshin-db';
-import type { ExportMapScene } from './map_export_view';
+import type { ExportMapScene } from '@inteyvat-wiki/wiki-contracts/export';
 import type { TaskStepReference } from '../types/task';
-import { completed_step_choice, map_step_condition } from './map_step_choice';
+import { completed_step_choice } from './map_step_choice';
 import { map_text_lines } from './map_text';
 
 /** Follow each target's own rule; equal translations never establish a quest relation. */
@@ -41,11 +41,12 @@ export function add_map_place_name_conditions(scene: ExportMapScene, records: Re
     const targetsByRule = new Map<string, string[]>();
     for (const target of [...scene.markers.filter(m => m.kind === 'label'), ...(scene.areas || [])]) {
         const source = records.get(target.id), rule = source && nameRule(source, records);
-        if (!rule || !references.has(rule.stepId)) continue;
-        const step = map_step_condition(rule.stepId, 'finished', references);
-        const key = completed_step_choice(scene, step);
+        if (!rule) continue;
+        const choice = completed_step_choice(scene, rule.stepId, references);
+        if (!choice) continue;
+        const { key } = choice;
         // Only the transition on completion is inferred; both names and the step identity are sourced.
-        target.labelVariants = [{ label:rule.replacement, completionEvidence:'inferred', condition:{ op:'selected', key, values:['fulfilled'] } }];
+        target.labelVariants = [{ label:rule.replacement, completionEvidence:'inferred', condition:[{ type:'selected', key, values:['fulfilled'] }] }];
         const ids = targetsByRule.get(rule.id) || [];
         ids.push(target.id); targetsByRule.set(rule.id, ids);
     }

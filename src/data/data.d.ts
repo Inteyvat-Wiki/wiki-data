@@ -1,5 +1,6 @@
 import type { ArchiveType } from '@inteyvat-wiki/wiki-contracts/archive';
 import type { ChapterGroupType } from '@inteyvat-wiki/wiki-contracts/chapter_group';
+import type { MaterialType } from '@inteyvat-wiki/wiki-contracts/common';
 import type { GeographyPlaceType } from '@inteyvat-wiki/wiki-contracts/geography';
 import type { MiscType } from '@inteyvat-wiki/wiki-contracts/category';
 import type { OutfitType } from '@inteyvat-wiki/wiki-contracts/outfit';
@@ -13,7 +14,8 @@ export type CharacterIllustrationDirectory = Record<string, Array<
     | `https://www.hoyolab.com/article/${number}`
 >>;
 export type NamedDirectory<T extends string | number> = Record<string, T | Record<string, T>>;
-export type MaterialDirectory = Record<string, Array<string | string[]>>;
+export type MaterialGroup = { id: string; items: string[] };
+export type MaterialDirectory = Record<MaterialType, Array<string | MaterialGroup>>;
 export type GeographyDirectory = Record<GeographyPlaceType | 'region_intro', string[]>;
 export type LivingBeingDirectory = Record<'enemy' | 'animal', string[]>;
 export type ChapterDirectory = Record<ChapterGroupType, Record<string, string[]>>;

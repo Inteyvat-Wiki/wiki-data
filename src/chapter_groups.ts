@@ -7,11 +7,8 @@ import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/languag
 import { chapter_group_name } from './chapter_group_name';
 import { get_task_id_map, get_task_period } from "~/task";
 import chapter_group_index from "~/data/chapters";
-import type {
-    ExportChapterGroup,
-    ExportChapterGroupPage,
-    ChapterGroupType,
-} from "~/types/chapter_group";
+import type { ChapterGroupType } from '@inteyvat-wiki/wiki-contracts/chapter_group';
+import type { ExportDocument, ExportPages } from '@inteyvat-wiki/wiki-contracts/export';
 
 type ChapterGroupEntry = {
     id: string,
@@ -31,7 +28,7 @@ function get_chapter_group(entry: ChapterGroupEntry, lang: Lang) {
     const chapters = entry.chapters.map(id => ChapterData.get_chapter(id, lang));
     const task_ids = get_task_id_map();
 
-    const data: ExportChapterGroup = {
+    const data: ExportDocument<'chapter_group'> = {
         id: entry.id,
         type: entry.type,
         name: chapter_group_name(entry, chapters, lang),
@@ -59,7 +56,7 @@ function get_chapter_group(entry: ChapterGroupEntry, lang: Lang) {
     return { id: entry.id, data, version };
 }
 
-function group_page(group: ExportChapterGroup) {
+function group_page(group: ExportDocument<'chapter_group'>) {
     return create_page({
         id: group.id,
         name: group.name,
@@ -74,15 +71,15 @@ function chapter_groups_for_export(lang: Lang) {
     return entries_by_type.map(entries => entries.map(entry => get_chapter_group(entry, lang)));
 }
 
-function chapter_group_pages(groups: ReturnType<typeof chapter_groups_for_export>): ExportChapterGroupPage[] {
+function chapter_group_pages(groups: ReturnType<typeof chapter_groups_for_export>): ExportPages<'chapter_group'> {
     return groups.flatMap(group => newest_period_first(group, entry => entry.version).map(entry => group_page(entry.data)));
 }
 
-export function get_chapter_groups(lang: Lang): ExportChapterGroupPage[] {
+export function get_chapter_groups(lang: Lang): ExportPages<'chapter_group'> {
     return chapter_group_pages(chapter_groups_for_export(lang));
 }
 
 export function gen_chapter_group(lang: Lang, path: string) {
     const groups = chapter_groups_for_export(lang);
-    export_category(path, chapter_group_pages(groups), groups.flat());
+    export_category<'chapter_group'>(path, chapter_group_pages(groups), groups.flat());
 }

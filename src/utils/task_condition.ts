@@ -1,16 +1,11 @@
 import { find_data_name_by_id, type NamedDataFolder } from '~/utils/data';
 import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
-import { message, type ExportText } from '~/utils/export_message';
-import type {
-    SourceTaskCondition,
-    SourceTaskConditions,
-    TaskBooleanCondition,
-    TaskComparison,
-    TaskConditionToken,
-    TaskNumberCondition,
-    TaskState,
-    TaskStepReference,
-} from '~/types/task_export';
+import { message, type ExportText, type TaskWire } from '@inteyvat-wiki/wiki-contracts/export';
+import { joinConditions, type ConditionExpression } from '@inteyvat-wiki/wiki-contracts/condition';
+import type { TaskBooleanCondition, TaskComparison, TaskConditionToken, TaskNumberCondition, TaskState } from '@inteyvat-wiki/wiki-contracts/task';
+import type { SourceTaskCondition, SourceTaskConditions, TaskStepReference } from '~/types/task';
+import { task_runtime_keys } from './task_runtime_keys';
+import { condition_operand_id, opaque_id } from './opaque_id';
 
 type ConditionObject = 'activity' | 'avatar' | 'city' | 'event' | 'item' | 'player'
     | 'scene' | 'step' | 'task' | 'task_variable' | 'variable' | 'vehicle' | 'weapon';
@@ -23,7 +18,7 @@ type ConditionSchemaBase = {
     object: ConditionObject,
     object_indexes: number[],
     id_indexes: number[],
-    description?: string,
+    description: string,
 };
 
 type NumberConditionSchema = ConditionSchemaBase & {
@@ -39,8 +34,20 @@ type BooleanConditionSchema = ConditionSchemaBase & {
 };
 
 type ConditionSchema = NumberConditionSchema | BooleanConditionSchema;
-type ConditionGroup = TaskConditionToken[];
-type ConditionOperator = Extract<TaskConditionToken, string>;
+type ConditionGroup = ConditionExpression<TaskWire<Exclude<TaskConditionToken, string>>>;
+type ConditionOperator = 'and' | 'or';
+
+type RawCondition = { type: string; rawParams: SourceTaskCondition['params']; stepId?: number; stateName?: string; talkId?: number };
+export function source_task_condition(condition: RawCondition): SourceTaskCondition {
+    if (!Array.isArray(condition.rawParams)) throw new Error(`Missing parameter tuple: ${condition.type}`);
+    return { type: condition.type, params: condition.rawParams,
+        ...(condition.stepId === undefined ? {} : { step_id: condition.stepId }),
+        ...(condition.talkId === undefined ? {} : { talk_id: condition.talkId }),
+        ...(condition.stateName ? { state: condition.stateName } : {}) };
+}
+export function get_source_conditions(group?: { logic?: string; conditions: RawCondition[] }): SourceTaskConditions {
+    return { logic: group?.logic || '', conditions: (group?.conditions || []).map(source_task_condition) };
+}
 
 const condition_schemas = new Map<string, ConditionSchema>();
 
@@ -163,14 +170,23 @@ add_boolean_conditions(['QUEST_COND_GCG_WORLD_CHALLENGE_RESULT'], 'gcg_result', 
 add_boolean_conditions(['QUEST_COND_STORYBOARD_RUNNING'], 'storyboard_running', 'event', [0], [0], 'storyboard_running');
 add_boolean_conditions(['QUEST_COND_LUA_NOTIFY'], 'lua_notify', 'event', [0], [0], 'lua_notify');
 
-// 未注册的条件类型按布尔条件兜底处理，保留原始 type 名作为标题
+function runtime_key(type: string) {
+    if (!Object.hasOwn(task_runtime_keys, type)) throw new Error(`Unmapped task condition: ${type}`);
+    return task_runtime_keys[type as keyof typeof task_runtime_keys];
+}
+
 function get_condition_schema(condition: SourceTaskCondition): ConditionSchema {
-    return condition_schemas.get(condition.type) || {
+    const schema = condition_schemas.get(condition.type);
+    if (schema) return schema;
+    const key = runtime_key(condition.type);
+    const positions = condition.params.map((_, index) => index);
+    return {
         type: 'boolean',
-        family: condition.type,
+        family: `runtime:${key}`,
+        description: `runtime.${key}`,
         object: 'event',
-        object_indexes: condition.params.map((_, index) => index),
-        id_indexes: condition.params.map((_, index) => index),
+        object_indexes: positions,
+        id_indexes: positions,
         value: true,
     };
 }
@@ -232,13 +248,13 @@ function get_value_condition(
     condition: SourceTaskCondition,
     references: Map<number, TaskStepReference>,
     lang: Lang,
-): TaskNumberCondition | TaskBooleanCondition {
+): TaskWire<TaskNumberCondition> | TaskWire<TaskBooleanCondition> {
     const schema = get_condition_schema(condition);
     const base = {
         // id 用于前端按条件分组：同族 + 相同对象 id 视为同一条件的多个取值
-        id: JSON.stringify([schema.family, schema.id_indexes.map(index => String(condition.params[index] ?? ''))]),
+        id: condition_operand_id(schema.family, schema.id_indexes.map(index => String(condition.params[index] ?? ''))),
         title: get_condition_title(schema, condition.params, references, lang),
-        subtitle: schema.description ? message(`task_condition.${schema.description}`) : condition.type,
+        subtitle: message(`task_condition.${schema.description}`),
     };
 
     if (schema.type === 'number') return {
@@ -256,6 +272,8 @@ function get_value_condition(
     };
 }
 
+const quest_state_names = ['QUEST_STATE_NONE', 'QUEST_STATE_UNSTARTED', 'QUEST_STATE_UNFINISHED', 'QUEST_STATE_FINISHED', 'QUEST_STATE_FAILED'];
+
 function get_task_state(state: string): TaskState {
     if (state === 'QUEST_STATE_UNFINISHED') return 'ongoing';
     if (state === 'QUEST_STATE_FINISHED') return 'finished';
@@ -264,13 +282,45 @@ function get_task_state(state: string): TaskState {
     throw new Error(`Unhandled task state: ${state}`);
 }
 
-// ---- 条件组表达式：后缀表达式（与前端 evaluate_task_conditions 一致）----
+// These are state comparisons, not one-shot events. Only verified aliases share
+// state with an ordinary predicate; new enum spellings must be reviewed first.
+const end_state_aliases = new Map(Object.entries({
+    QUEST_CONTENT_QUEST_VAR_EQUAL: 'QUEST_COND_QUEST_VAR_EQUAL',
+    QUEST_CONTENT_QUEST_VAR_NOT_EQUAL: 'QUEST_COND_QUEST_VAR_NOT_EQUAL',
+    QUEST_CONTENT_QUEST_VAR_GREATER: 'QUEST_COND_QUEST_VAR_GREATER',
+    QUEST_CONTENT_QUEST_VAR_LESS: 'QUEST_COND_QUEST_VAR_LESS',
+    QUEST_CONTENT_QUEST_GLOBAL_VAR_EQUAL: 'QUEST_COND_QUEST_GLOBAL_VAR_EQUAL',
+    QUEST_CONTENT_QUEST_GLOBAL_VAR_NOT_EQUAL: 'QUEST_COND_QUEST_GLOBAL_VAR_NOT_EQUAL',
+    QUEST_CONTENT_QUEST_GLOBAL_VAR_GREATER: 'QUEST_COND_QUEST_GLOBAL_VAR_GREATER',
+    QUEST_CONTENT_QUEST_GLOBAL_VAR_LESS: 'QUEST_COND_QUEST_GLOBAL_VAR_LESS',
+    QUEST_CONTENT_QUEST_STATE_EQUAL: 'QUEST_COND_QUEST_STATE_EQUAL',
+    QUEST_CONTENT_QUEST_STATE_NOT_EQUAL: 'QUEST_COND_QUEST_STATE_NOT_EQUAL',
+}));
 
-function join_conditions(groups: ConditionGroup[], operator: ConditionOperator): ConditionGroup {
-    const [first, ...rest] = groups;
-    if (!first) return [];
-    return [...first, ...rest.flatMap(group => [...group, operator])];
+export function task_condition_kind(type: string, position: 'predicate' | 'event') {
+    if (position === 'event' ? end_state_aliases.has(type) : condition_schemas.has(type)) return 'modeled';
+    return Object.hasOwn(task_runtime_keys, type) ? 'runtime' : 'unmapped';
 }
+
+export function get_step_event_conditions(condition: SourceTaskCondition, event: 'finish' | 'fail', step: number,
+    references: Map<number, TaskStepReference>, own: Map<number, TaskStepReference>, lang: Lang): ConditionGroup {
+    const alias = end_state_aliases.get(condition.type);
+    if (!alias) {
+        const key = runtime_key(condition.type);
+        const token = get_value_condition(condition, references, lang);
+        return [{ ...token, id: opaque_id('condition', [event, step, key, condition.params]) }];
+    }
+    let normalized = { ...condition, type: alias };
+    if (alias === 'QUEST_COND_QUEST_STATE_EQUAL' || alias === 'QUEST_COND_QUEST_STATE_NOT_EQUAL') {
+        const step_id = condition_number(condition, 0);
+        const state = quest_state_names[condition_number(condition, 1)];
+        if (!Number.isSafeInteger(step_id) || step_id <= 0 || !state) throw new Error(`Invalid quest state event: ${condition.type} ${condition.params}`);
+        normalized = { ...normalized, step_id, state };
+    }
+    return get_task_conditions({ logic: '', conditions: [normalized] }, references, own, lang);
+}
+
+// ---- 条件组表达式：后缀表达式（与前端 evaluate_task_conditions 一致）----
 
 function combine_conditions(left: ConditionGroup, right: ConditionGroup, operator: ConditionOperator): ConditionGroup {
     return [...left, ...right, operator];
@@ -284,7 +334,7 @@ function join_stacked_conditions(groups: ConditionGroup[], operator: ConditionOp
 }
 
 // 原始 logic（LOGIC_*）语义与后缀表达式不同，需要按组合方式重新拼接
-function build_expression(logic: string, groups: ConditionGroup[]): TaskConditionToken[] {
+function build_expression(logic: string, groups: ConditionGroup[]): TaskWire<TaskConditionToken>[] {
     // The source omits its default AND value. Every nonempty enum must be
     // explicitly supported; a new value must not silently change meaning.
     if (!['', 'LOGIC_AND', 'LOGIC_OR', 'LOGIC_NOT', 'LOGIC_A_OR_ETCAND', 'LOGIC_A_AND_ETCOR',
@@ -300,12 +350,12 @@ function build_expression(logic: string, groups: ConditionGroup[]): TaskConditio
     const first = groups[0]!;
     const second = groups[1]!;
     const rest = groups.slice(2);
-    if (logic === 'LOGIC_OR') return join_conditions(groups, 'or');
+    if (logic === 'LOGIC_OR') return joinConditions(groups, 'or');
     if (logic === 'LOGIC_A_OR_ETCAND') {
-        return combine_conditions(first, join_conditions([second, ...rest], 'and'), 'or');
+        return combine_conditions(first, joinConditions([second, ...rest], 'and'), 'or');
     }
     if (logic === 'LOGIC_A_AND_ETCOR') {
-        return combine_conditions(first, join_conditions([second, ...rest], 'or'), 'and');
+        return combine_conditions(first, joinConditions([second, ...rest], 'or'), 'and');
     }
 
     const first_pair = combine_conditions(first, second, logic === 'LOGIC_A_OR_B_OR_ETCAND' ? 'or' : 'and');
@@ -316,7 +366,7 @@ function build_expression(logic: string, groups: ConditionGroup[]): TaskConditio
     if (logic === 'LOGIC_A_AND_B_OR_ETCAND' || logic === 'LOGIC_A_OR_B_OR_ETCAND') {
         return combine_conditions(first_pair, join_stacked_conditions(rest, 'and'), 'or');
     }
-    return join_conditions(groups, 'and');
+    return joinConditions(groups, 'and');
 }
 
 export function get_task_conditions(
@@ -324,10 +374,40 @@ export function get_task_conditions(
     references: Map<number, TaskStepReference>,
     own_references: Map<number, TaskStepReference>,
     lang: Lang,
-): TaskConditionToken[] {
+    talk_scope?: number,
+): TaskWire<TaskConditionToken>[] {
     const groups: ConditionGroup[] = [];
 
-    for (const condition of source.conditions) {
+    for (const [index, condition] of source.conditions.entries()) {
+        if (!condition.type && condition.untyped_jump) {
+            groups.push([{type: 'boolean', value: true,
+                id: opaque_id('condition', ['untyped_jump', condition.untyped_jump, condition.params]),
+                title: message('task_condition.untyped_jump'), subtitle: condition.params.join(' / ')}]);
+            continue;
+        }
+        const schema = condition_schemas.get(condition.type);
+        const step_id = condition.step_id;
+        let expected = condition.state;
+        if (schema?.type === 'number' && schema.family === 'step_state' && condition.params.length >= 2) {
+            const raw = quest_state_names[condition_number(condition, 1)];
+            if (!raw || (expected !== undefined && expected !== raw))
+                throw new Error(`Unhandled task state: ${expected ?? condition.params[1]} (raw: ${condition.params[1]})`);
+            expected = raw;
+        }
+        if (schema?.type === 'number' && schema.family === 'step_state' && condition.params.length < 2 &&
+            !(step_id !== undefined && (own_references.has(step_id) || references.has(step_id)))) {
+            // Some shipped talks have an empty STATE_EQUAL operand. It is not
+            // step 0, nor grounds for dropping one side of the source expression.
+            // No target means two talks cannot infer a shared condition.
+            if (!condition.params.length && talk_scope === undefined) throw new Error('Missing talk scope for unidentified quest-step condition');
+            const target = condition.params.length ? condition_number(condition, 0) : undefined;
+            groups.push([{ type: 'boolean', value: true,
+                id: opaque_id('condition', ['incomplete_step', schema.comparison,
+                    ...(target === undefined ? ['talk', talk_scope, index] : ['step', target])]),
+                title: target === undefined ? message('task_condition.task') : String(target),
+                subtitle: message('task_condition.incomplete_step') }]);
+            continue;
+        }
         if (condition.step_id === undefined) {
             // Open, gadget and event states are independent conditions, not
             // unresolved quest steps. They must not disappear from a group.
@@ -337,15 +417,11 @@ export function get_task_conditions(
 
         // A stale/misclassified upstream object must not turn an arbitrary
         // STATE predicate into a quest timeline relation.
-        const step_comparisons: Record<string, TaskComparison> = {
-            QUEST_COND_STATE_EQUAL: 'equal', QUEST_COND_QUEST_STATE_EQUAL: 'equal',
-            QUEST_COND_STATE_NOT_EQUAL: 'not_equal', QUEST_COND_QUEST_STATE_NOT_EQUAL: 'not_equal',
-        };
-        if (!Object.hasOwn(step_comparisons, condition.type)) {
+        if (schema?.type !== 'number' || schema.family !== 'step_state') {
             throw new Error(`Unhandled task step condition: ${condition.type}; rebuild the upstream task snapshot`);
         }
-        const comparison = step_comparisons[condition.type]!;
-        const state = condition.state === undefined ? undefined : get_task_state(condition.state);
+        const comparison = schema.comparison;
+        const state = expected === undefined ? undefined : get_task_state(expected);
 
         // 步骤条件：优先解析为本任务内部步骤，其次外部任务步骤
         const own_reference = own_references.get(condition.step_id);

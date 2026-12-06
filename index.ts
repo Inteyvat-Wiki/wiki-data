@@ -1,5 +1,4 @@
 import fs from 'fs';
-import { cp } from 'fs/promises';
 
 import { ConvertRaw } from "~/utils/convert_raw";
 import { gen_character } from "~/character";
@@ -16,7 +15,6 @@ import { gen_chapter_group } from "~/chapter_groups";
 import { gen_task } from "~/task";
 import { gen_npc } from "~/npc";
 import { gen_quest_item } from "~/quest_item";
-import { get_menu } from '~/menu';
 import { gen_serenitea } from '~/serenitea';
 import { gen_tcg } from '~/tcg';
 import { gen_miliastra } from '~/miliastra';
@@ -24,8 +22,7 @@ import { gen_misc } from '~/misc';
 import { gen_outfit } from '~/outfit';
 import path from 'node:path';
 import { initialize_genshin } from '~/utils/genshin';
-import { set_output_root, get_output_root } from '~/utils/output';
-import { pipeline_config } from '~/utils/config';
+import { set_output_root, get_output_root, copy_project_assets } from '~/utils/output';
 import { write_image_requests } from '~/utils/images';
 import { prepare_map_export } from '~/utils/map_preflight';
 
@@ -65,10 +62,8 @@ async function main() {
         gen_misc(lang, directory('misc'));
     }
 
-    fs.writeFileSync(path.join(output, 'common/menu.json'), JSON.stringify(get_menu(), null, 4), 'utf-8');
-
     console.error('Copying project assets and writing image requests...');
-    await cp(pipeline_config.output.assets, output, { recursive: true, force: true });
+    await copy_project_assets(output);
     write_image_requests();
 
     console.log(ConvertRaw.get_failed_images_list().join('|'));

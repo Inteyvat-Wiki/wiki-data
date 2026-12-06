@@ -7,7 +7,7 @@
     "resources": {
         "studio": "../tools/AnimeStudio",
         "assetMap": "../inputs/game.map",
-        "root": "../inputs/blocks",
+        "root": "../inputs/YuanShen_Data",
         "game": "GI"
     },
     "output": {

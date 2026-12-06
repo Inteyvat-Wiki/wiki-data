@@ -1,16 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { PageDataTrait } from '@inteyvat-wiki/wiki-contracts/common';
-import type { ExportText } from './export_message';
+import type { ContentCategory, ExportDocument, ExportPage } from '@inteyvat-wiki/wiki-contracts/export';
 import { isWikiId } from '@inteyvat-wiki/wiki-contracts/ids';
 
 export type PageEntry = Pick<PageDataTrait, 'id' | 'show' | 'items' | 'related_items'> & {
     type?: string;
 };
-
-export function anonymous_group_id(id: string): string {
-    return `${id.replace(/-\d+$/, '')}-group`;
-}
 
 export function grouped_entries(
     groups: { id: string; items: string[]; type?: string; grouped: boolean }[],
@@ -43,15 +39,15 @@ export function grouped_entries(
     return entries;
 }
 
-export function typed_entries(source: Record<string, (string | string[])[]>): PageEntry[] {
+export function typed_entries(source: Record<string, (string | { id: string; items: string[] })[]>): PageEntry[] {
     return grouped_entries(Object.entries(source).flatMap(([type, values]) =>
         values.map(value => {
-            const items = typeof value === 'string' ? [value] : value;
+            const items = typeof value === 'string' ? [value] : value.items;
             return {
-                id: typeof value === 'string' ? value : anonymous_group_id(items.at(-1)!),
+                id: typeof value === 'string' ? value : value.id,
                 type,
                 items,
-                grouped: Array.isArray(value),
+                grouped: typeof value !== 'string',
             };
         })));
 }
@@ -64,8 +60,9 @@ export function named_entries<T extends string | number>(source: Record<string, 
     })));
 }
 
-type ExportPage = Omit<PageDataTrait, 'name'> & { name: ExportText };
-type PageMetadata = Pick<ExportPage, 'id' | 'name'> & Partial<Omit<ExportPage, 'id' | 'name'>>;
+// Page construction shares only the base fields, including the authored chapter-group name.
+type CommonPage = Pick<ExportPage<ContentCategory>, keyof PageDataTrait>;
+type PageMetadata = Pick<CommonPage, 'id' | 'name'> & Partial<Omit<CommonPage, 'id' | 'name'>>;
 type EntryFields = 'show' | 'items' | 'related_items';
 type Normalized<T, K extends 'icon' | 'star'> = K extends keyof T
     ? Exclude<T[K], undefined> | (undefined extends T[K] ? null : never) : PageDataTrait[K];
@@ -105,11 +102,11 @@ export function create_page(metadata: PageMetadata, entry?: PageEntry) {
     };
 }
 
-// Low-level writer: category binding belongs at the caller's contract boundary.
-export function export_category(
+// Callers bind the category explicitly; the filesystem layout does not infer a document type.
+export function export_category<C extends ContentCategory = never>(
     directory: string,
-    pages: readonly ExportPage[],
-    objects: readonly { id: string; data: object }[],
+    pages: readonly ExportPage<NoInfer<C>>[],
+    objects: readonly { id: string; data: ExportDocument<NoInfer<C>> }[],
     common: Record<string, unknown> = {},
 ): void {
     for (const name of Object.keys(common)) {

@@ -1,6 +1,5 @@
 import type { MapCoordinate } from '@inteyvat-wiki/wiki-contracts/map';
-import type { ExportMapScene as MapScene } from './map_export_view';
-import { message } from './export_message';
+import { message, type ExportMapScene as MapScene } from '@inteyvat-wiki/wiki-contracts/export';
 
 function center(points: MapCoordinate[]): MapCoordinate {
     return { x: points.reduce((sum, p) => sum+p.x, 0)/points.length, y: points.reduce((sum, p) => sum+p.y, 0)/points.length };

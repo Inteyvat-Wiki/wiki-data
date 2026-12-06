@@ -72,7 +72,8 @@ export function materialCatalogueOrder(context: AdapterContext): CatalogueOrder 
         if (path.length !== 1) return undefined;
         const food = path[0] === 'food', field = food ? 'sortRank' : 'sortOrder';
         let first: readonly number[] | undefined;
-        for (const name of strings(value)) {
+        const members = typeof value === 'object' && !Array.isArray(value) ? value.items : value;
+        for (const name of members === undefined ? [] : strings(members)) {
             const record = find[food ? 'foods' : 'materials'](queryKey(name));
             if (!record) continue;
             const rank = record.english[field];
