@@ -1,0 +1,17 @@
+{
+    "character": { "icon": "/images/menu/UI_BtnIcon_AvatarList.png" },
+    "weapon": { "icon": "/images/menu/UI_BagTabIcon_Weapon.png" },
+    "outfit": { "icon": "/images/menu/UI_CharacterTabIcon_Flycloak.png" },
+    "artifact": { "icon": "/images/menu/UI_BagTabIcon_Equip.png" },
+    "material": { "icon": "/images/menu/UI_BagTabIcon_Material.png" },
+    "living-being": { "icon": "/images/menu/UI_BtnIcon_CodexAnimal.png" },
+    "geography": { "icon": "/images/menu/UI_BtnIcon_CodexView.png" },
+    "map": { "icon": "/images/menu/UI_BtnIcon_Map.png" },
+    "travel-log": { "icon": "/images/menu/UI_BtnIcon_Quest.png" },
+    "book": { "icon": "/images/menu/UI_BtnIcon_CodexBooks.png" },
+    "readable": { "icon": "/images/menu/UI_BtnIcon_Read.png" },
+    "serenitea": { "icon": "/images/menu/UI_BtnIcon_Homeworld.png" },
+    "tcg": { "icon": "/images/menu/UI_BtnIcon_GcgCard.png" },
+    "miliastra": { "icon": "/images/menu/UI_Icon_UGC_Beyond.png" },
+    "misc": { "icon": "/images/menu/UI_BagTabIcon_Other.png" }
+}
