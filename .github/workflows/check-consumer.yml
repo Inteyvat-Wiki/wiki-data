@@ -1,0 +1,119 @@
+name: Consumer checks
+
+on:
+  workflow_call:
+    inputs:
+      suite:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Validate suite
+        env:
+          SUITE: ${{ inputs.suite }}
+        run: |
+          case "$SUITE" in
+            wiki-data|genshin-db|wiki|wiki-server) ;;
+            *) echo "Unknown consumer check suite"; exit 1 ;;
+          esac
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        if: inputs.suite == 'wiki-data' || inputs.suite == 'genshin-db'
+        with:
+          persist-credentials: false
+          path: consumer
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        if: inputs.suite == 'wiki'
+        with:
+          persist-credentials: false
+          path: consumer
+          submodules: recursive
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        if: inputs.suite == 'wiki-server'
+        with:
+          persist-credentials: false
+          repository: Inteyvat-Wiki/wiki
+          ref: main
+          path: consumer
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        if: inputs.suite == 'wiki-server'
+        with:
+          persist-credentials: false
+          path: consumer/server
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        if: ${{ !(inputs.suite == 'wiki-data') }}
+        with:
+          persist-credentials: false
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: tooling
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        if: inputs.suite == 'wiki-data' || inputs.suite == 'genshin-db'
+        with:
+          persist-credentials: false
+          repository: Inteyvat-Wiki/GenshinData-scripts
+          ref: main
+          path: sources/genshin-data-scripts
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        if: inputs.suite == 'wiki-data'
+        with:
+          persist-credentials: false
+          repository: Inteyvat-Wiki/genshin-db
+          ref: main
+          path: sources/genshin-db
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        if: ${{ !(inputs.suite == 'genshin-db') }}
+        with:
+          persist-credentials: false
+          repository: Inteyvat-Wiki/wiki-contracts
+          ref: main
+          path: sources/wiki-contracts
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        if: inputs.suite == 'wiki-data'
+        with:
+          persist-credentials: false
+          repository: Inteyvat-Wiki/resource-tools
+          ref: main
+          path: sources/resource-tools
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        if: inputs.suite == 'wiki-data'
+        with:
+          dotnet-version: '8.0.x'
+      - name: Install contracts build dependencies
+        if: ${{ !(inputs.suite == 'genshin-db') }}
+        working-directory: sources/wiki-contracts
+        run: npm ci --no-audit --no-fund
+      - name: Install unpublished packages from organization sources
+        env:
+          TOOLING: ${{ inputs.suite == 'wiki-data' && 'consumer' || 'tooling' }}
+        run: |
+          for checkout in sources/*/; do
+            printf '%s ' "$checkout"
+            git -C "$checkout" rev-parse HEAD
+          done
+          node "$TOOLING/scripts/packages/ci_install.cjs" consumer sources
+      - name: Run repository checks
+        if: ${{ !(inputs.suite == 'genshin-db') }}
+        working-directory: consumer
+        run: npm run check
+      - name: Check query and snapshot indexing
+        if: inputs.suite == 'genshin-db'
+        working-directory: consumer
+        run: npm run test:types && npm run test:unit
+      - name: Check deployment harness without a live Wiki
+        if: inputs.suite == 'wiki'
+        working-directory: consumer
+        run: |
+          npm ci --prefix tests/deployment --ignore-scripts --no-audit --no-fund
+          node --test tests/deployment/harness.test.mjs
+          node node_modules/typescript/bin/tsc --noEmit -p tests/deployment/tsconfig.json
