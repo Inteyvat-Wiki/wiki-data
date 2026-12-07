@@ -108,6 +108,39 @@ jobs:
         with:
           node-version: 24.23.0
           package-manager-cache: false
+      - id: app-scope
+        name: Resolve repository scopes for installation tokens
+        env:
+          GATE_CONFIG: ${{ secrets.WIKI_RELEASE_GATE_CONFIG }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { appendFileSync } from 'node:fs';
+          import { githubAppScopes } from './lib/github-auth.mjs';
+          const { reader, receiptsWriter } = githubAppScopes(JSON.parse(process.env.GATE_CONFIG));
+          appendFileSync(process.env.GITHUB_OUTPUT, 'read=' + reader.repositories.join(',') + '\n');
+          appendFileSync(process.env.GITHUB_OUTPUT, 'receipts=' + receiptsWriter.repositories.join(',') + '\n');
+          NODE
+      - id: reader
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+        with:
+          client-id: ${{ secrets.WIKI_RELEASE_READER_APP_CLIENT_ID }}
+          private-key: ${{ secrets.WIKI_RELEASE_READER_APP_PRIVATE_KEY }}
+          owner: Inteyvat-Wiki
+          repositories: ${{ steps.app-scope.outputs.read }}
+          permission-actions: read
+          permission-attestations: read
+          permission-checks: read
+          permission-contents: read
+          permission-pull-requests: read
+      - id: receipts
+        if: github.event_name == 'push'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+        with:
+          client-id: ${{ secrets.WIKI_RELEASE_RECEIPTS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.WIKI_RELEASE_RECEIPTS_APP_PRIVATE_KEY }}
+          owner: Inteyvat-Wiki
+          repositories: ${{ steps.app-scope.outputs.receipts }}
+          permission-contents: write
       - id: checks
         if: github.event_name == 'workflow_dispatch'
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
@@ -124,13 +157,11 @@ jobs:
           RECEIPT_DIGEST: ${{ inputs.receipt_sha256 }}
           GATE_CONFIG: ${{ secrets.WIKI_RELEASE_GATE_CONFIG }}
           GATE_APP_ID: ${{ vars.WIKI_RELEASE_GATE_APP_ID }}
-          GIT_PUBLIC_KEYS: ${{ secrets.WIKI_RELEASE_GPG_KEYS }}
           EXPORT_PUBLIC_KEY: ${{ secrets.WIKI_RELEASE_EXPORT_PUBLIC_KEY }}
           PREVIEW_PUBLIC_KEY: ${{ secrets.WIKI_RELEASE_PREVIEW_PUBLIC_KEY }}
           PROMOTION_PRIVATE_KEY: ${{ secrets.WIKI_RELEASE_PROMOTION_PRIVATE_KEY }}
-          BUILDS_READ_TOKEN: ${{ secrets.WIKI_RELEASE_BUILDS_READ_TOKEN }}
-          RECEIPTS_READ_TOKEN: ${{ secrets.WIKI_RELEASE_RECEIPTS_READ_TOKEN }}
-          RECEIPTS_WRITE_TOKEN: ${{ secrets.WIKI_RELEASE_RECEIPTS_WRITE_TOKEN }}
+          RELEASE_READER_TOKEN: ${{ steps.reader.outputs.token }}
+          RELEASE_RECEIPTS_TOKEN: ${{ steps.receipts.outputs.token }}
           CHECKS_TOKEN: ${{ steps.checks.outputs.token }}
         run: |
           set -euo pipefail

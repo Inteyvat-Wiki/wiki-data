@@ -4,7 +4,7 @@
 
 ## 准备第一份锁
 
-[示例](lock.example.json)中的仓库值是一组已知提交，仅作起点。更新为本次实际要发布的完整 Git SHA；`server` 必须等于该 `wiki` 提交中的 `server` gitlink。组织内提交必须由发布信任列表中对应的 GPG 密钥签名，且正式晋升前已进入各仓库的受保护主分支。游戏源写实际源数据的 Git SHA。
+[示例](lock.example.json)中的仓库值是一组已知提交，仅作起点。更新为本次实际要发布的完整 Git SHA；`server` 必须等于该 `wiki` 提交中的 `server` gitlink。正式晋升前，锁定的组织内提交必须已进入各仓库的受保护主分支。游戏源写实际源数据的 Git SHA。
 
 准备好用于本次生成的 AnimeStudio 资产表、客户端资源清单和工具归档。客户端清单为 JSON，顶层 `version` 用安装目录下原始 `config.ini` 的 `game_version`，如 `"7.2.0"`；其他字段可记录分发渠道和资源列表。锁工具从归档中的 CLI 和程序集读取 AnimeStudio 的 `ProductVersion`，如 `1.1.0+<构建提交>`，不能用 `latest` 或只填一个与实际构建无关的别名。两者写入锁的 `versions`，SHA-256 另外保存在 `inputs` 做完整性校验。先预览锁内容，再加 `--write` 生成 `lock.json`（首次创建，拒绝覆盖）：
 
@@ -22,4 +22,4 @@ node bin/release-lock.mjs --wiki-data DATA_CHECKOUT \
 
 ## 门禁
 
-[`release-gate.yml`](../.github/workflows/release-gate.yml) 默认关闭。它在受保护的 `main` 上使用管理员配置的 `wiki-release` 精确提交验证回执，不从 PR 锁解析或运行验签工具。普通 PR 只核对变更文件清单，不执行 PR 代码。确认 Actions 环境及 Checks App 已接通后再启用必需检查。配置、验证和正式晋升见 [wiki-release](https://github.com/Inteyvat-Wiki/wiki-release#readme)。
+[`release-gate.yml`](../.github/workflows/release-gate.yml) 默认关闭。它在受保护的 `main` 上使用管理员配置的 `wiki-release` 精确提交验证回执，不从 PR 锁解析或运行验签工具。普通 PR 只核对变更文件清单，不执行 PR 代码。门禁使用分权的 GitHub App 安装令牌，不需要个人 PAT；确认 Actions 环境及所需 App 已接通后再启用必需检查。配置、验证和正式晋升见 [wiki-release](https://github.com/Inteyvat-Wiki/wiki-release#readme)。
