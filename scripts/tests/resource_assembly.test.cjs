@@ -8,7 +8,6 @@ test('wiki-data does not invoke the AnimeStudio CLI or build its XML', () => {
     const root = path.resolve(__dirname, '../..');
     const layoutChecks = new Map([
         ['scripts/pipeline.cjs', /^check\('AnimeStudio CLI', path\.join\(config\.resources\.studio, 'AnimeStudio\.CLI\.exe'\), 'file'\);$/],
-        ['scripts/deployment/sandbox-guest.cjs', /^assert\(fs\.existsSync\(path\.join\(studio, 'AnimeStudio\.CLI\.exe'\)\) && fs\.existsSync\(path\.join\(studio, 'bin\/AnimeStudio\.CLI\.runtimeconfig\.json'\)\), 'Unexpected AnimeStudio layout'\);$/],
     ]);
     for (const directory of ['scripts', 'src']) {
         for (const entry of fs.readdirSync(path.join(root, directory), {recursive: true, withFileTypes: true})) {

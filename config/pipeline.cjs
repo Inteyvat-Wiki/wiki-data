@@ -45,7 +45,7 @@ function loadConfig({file, cwd = process.cwd(), env = process.env, usePreparedRe
     if (explicit && !fs.existsSync(configFile)) throw new Error(`Configuration not found: ${configFile}`);
     const exists = fs.existsSync(configFile);
     const raw = exists ? JSON.parse(fs.readFileSync(configFile, 'utf8').replace(/^\uFEFF/, '')) : {version: 1};
-    object(raw, ['version', 'source', 'resources', 'cache', 'output', 'query', 'upload'], 'config');
+    object(raw, ['version', 'source', 'resources', 'cache', 'output', 'query'], 'config');
     if (raw.version !== 1) throw new Error('Unsupported config.version (expected 1)');
     const base = exists ? path.dirname(configFile) : path.resolve(cwd);
     const resolve = (value, label) => value === undefined ? undefined : path.resolve(base, text(value, label));
@@ -57,18 +57,6 @@ function loadConfig({file, cwd = process.cwd(), env = process.env, usePreparedRe
     const cache = section(raw.cache, ['root', 'exports', 'indexes', 'resources'], 'cache');
     const output = section(raw.output, ['data', 'assets'], 'output');
     const query = section(raw.query, ['snapshot', 'prepare', 'backend'], 'query');
-    const upload = section(raw.upload, ['url', 'tokenEnv', 'timeoutMs'], 'upload');
-    const uploadUrl = env.WIKI_UPLOAD_URL || upload.url;
-    if (uploadUrl !== undefined) {
-        let url;
-        try { url = new URL(text(uploadUrl, 'upload.url')); } catch { throw new Error('upload.url must be an absolute HTTP(S) endpoint'); }
-        if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || url.search || url.hash)
-            throw new Error('upload.url must use HTTP(S) without credentials, query or fragment');
-    }
-    const tokenEnv = upload.tokenEnv === undefined ? 'WIKI_UPLOAD_TOKEN' : upload.tokenEnv;
-    if (typeof tokenEnv !== 'string' || !/^[A-Z][A-Z0-9_]{0,127}$/.test(tokenEnv)) throw new Error('upload.tokenEnv must name an environment variable, not contain the token');
-    const timeoutMs = upload.timeoutMs === undefined ? 1800000 : upload.timeoutMs;
-    if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1000 || timeoutMs > 7200000) throw new Error('upload.timeoutMs must be 1000..7200000');
     const caches = section(resources.caches, resourceKeys, 'resources.caches');
     const root = setting(cache.root, 'WIKI_CACHE_ROOT', 'cache.root') || cacheHome(env);
     const resourceRoot = resolve(cache.resources, 'cache.resources') || path.join(root, 'resources');
@@ -111,7 +99,6 @@ function loadConfig({file, cwd = process.cwd(), env = process.env, usePreparedRe
         output: {data: setting(output.data, 'WIKI_DATA_OUTPUT', 'output.data') || path.join(base, 'data'),
             assets: resolve(output.assets, 'output.assets') || path.join(ROOT, 'assets')},
         query: {snapshot, prepare, backend},
-        upload: {url: uploadUrl, tokenEnv, timeoutMs},
     });
     const preparedFile = path.join(resourceRoot, 'prepared.json');
     if (usePreparedResources && fs.existsSync(preparedFile)) {

@@ -7,7 +7,6 @@ export interface PipelineConfig {
     cache: {root: string; exports: string; indexes: string; resources: string};
     output: {data: string; assets: string};
     query: {snapshot?: string; prepare: boolean; backend: 'snapshot' | 'legacy'};
-    upload: {url?: string; tokenEnv: string; timeoutMs: number};
 }
 export function loadConfig(options?: {file?: string; cwd?: string; env?: NodeJS.ProcessEnv; usePreparedResources?: boolean}): PipelineConfig;
 export function configEnvironment(config: PipelineConfig): NodeJS.ProcessEnv;

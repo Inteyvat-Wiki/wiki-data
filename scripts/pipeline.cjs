@@ -15,10 +15,9 @@ const help = `Wiki data pipeline (no extraction during npm install)
   node scripts/pipeline.cjs images [--manifest FILE] [--apply] [--config FILE]
   node scripts/pipeline.cjs lua --plan FILE [--apply] [--config FILE]
   node scripts/pipeline.cjs resources --kind KIND --plan FILE [--apply] [--config FILE]
-  node scripts/pipeline.cjs upload [--apply] [--config FILE]
 JSON config: --config > WIKI_DATA_CONFIG > ./wiki-data.config.json.
 Existing environment overrides remain supported. Paths in JSON are config-relative.
-prepare-maps/images/lua/resources/upload are previews unless --apply is present. npm packages are never published.
+prepare-maps/images/lua/resources are previews unless --apply is present. npm packages are never published.
 `;
 function parse(args) {
     const [command = 'help', ...rest] = args, options = {command};
@@ -33,7 +32,7 @@ function parse(args) {
         if (command === 'export' && !options.target && !rest[i].startsWith('--')) { options.target = rest[i]; continue; }
         throw new Error(`Unknown argument: ${rest[i]}`);
     }
-    const allowed = {init: ['config'], config: ['config'], doctor: ['config'], export: ['config', 'target', 'preparedOnly'], 'prepare-maps': ['config', 'apply'], upload: ['config', 'apply'], images: ['config', 'manifest', 'apply'],
+    const allowed = {init: ['config'], config: ['config'], doctor: ['config'], export: ['config', 'target', 'preparedOnly'], 'prepare-maps': ['config', 'apply'], images: ['config', 'manifest', 'apply'],
         lua: ['config', 'plan', 'apply'], resources: ['config', 'kind', 'plan', 'apply'], help: [], '--help': [], '-h': []};
     if (!allowed[command]) throw new Error(`Unknown command: ${command}`);
     for (const key of Object.keys(options)) if (key !== 'command' && !allowed[command].includes(key)) throw new Error(`Invalid ${command} option: ${key}`);
@@ -136,7 +135,7 @@ function exportData(config, target = 'all', {repairImages = false, onValidated} 
         let imageRepair;
         const result = replaceExport(config.output.data, produce, output => {
             if (imageRepair) require('./export/image_retry.cjs').checkRepairedStage(output, imageRepair);
-            require('./deployment/upload_data.cjs').validateDataset(output);
+            require('./checks/check_dataset.cjs').validateDataset(output);
             onValidated?.();
         }, {retryAfterFirst: repairImages ? stage => {
                 imageRepair = require('./export/image_retry.cjs').repairMissingImages(config, stage, images);
@@ -354,7 +353,6 @@ async function main(args = process.argv.slice(2)) {
     else if (options.command === 'images') { result = images(config, options); if (result.missing?.length) process.exitCode = 2; }
     else if (options.command === 'lua') result = lua(config, options);
     else if (options.command === 'resources') result = await prepareResources(config, options);
-    else if (options.command === 'upload') result = await require('./deployment/upload_data.cjs').publish(config, options.apply);
     console.log(JSON.stringify(result, null, 2));
 }
 module.exports = {main, parse, doctor, exportData, images, lua, resources, prepareResources, checkSourceBoundary};

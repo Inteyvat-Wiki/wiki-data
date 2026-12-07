@@ -1,6 +1,6 @@
 # Inteyvat-Wiki 数据导出与发布指南
 
-本仓库把游戏资料整理为 Wiki 可发布的中英文 JSON 和 PNG。**更新资料在这里操作；部署网站看 [Wiki 部署指南](https://github.com/Inteyvat-Wiki/wiki#readme)，调用网站看 [HTTP API](https://github.com/Inteyvat-Wiki/wiki/blob/HEAD/docs/api.md)。** 导出、上传数据、部署代码是三件独立的事。以下命令均在 wiki-data 根目录运行，除非另有说明。
+本仓库把游戏资料整理为 Wiki 可发布的中英文 JSON 和 PNG。更新资料和校验导出在这里操作；打包交付、上传、预览验收与正式晋升由 [wiki-release](https://github.com/Inteyvat-Wiki/wiki-release#readme) 编排。站点配置与 HTTP API 说明见 [Wiki](https://github.com/Inteyvat-Wiki/wiki#readme)。以下命令均在 wiki-data 根目录运行，除非另有说明。
 
 脚本按职责组织，见[脚本目录](scripts/README.md)；日常操作仍通过下文的 `npm run` 命令执行。
 
@@ -64,8 +64,7 @@ npm run pipeline -- doctor
     "luaRoot": "../inputs/verified-lua", "imageRoots": ["../inputs/png"]
   },
   "cache": {"root": "../cache/inteyvat"},
-  "output": {"data": "../export/wiki-data"},
-  "upload": {"url": "http://127.0.0.1:4780/api/admin/data"}
+  "output": {"data": "../export/wiki-data"}
 }
 ```
 
@@ -158,22 +157,12 @@ npm run check:task-conditions -- --convert
 
 **本地预览**：在 Wiki 进程设置 `WIKI_DATA_ROOT` 为 `OUTPUT` 的绝对路径，启动 `npm run dev`；不要给该测试目录上传 release 后再期待原地导出可见。检查中英文条目、图片、地图、条件对话。直接读取可变目录时，搜索索引须显式重建，见 [Wiki 部署指南](https://github.com/Inteyvat-Wiki/wiki#readme)。
 
-**发布数据**：在客户端和服务端的私有环境中分别配置同一个 `WIKI_UPLOAD_TOKEN`（32 个随机字节编码为 64 位小写十六进制）。令牌不放进 Git、配置文件、URL 或浏览器。客户端用 HTTPS，或用 SSH 隧道连接回环 HTTP。使用参考 Nginx 配置时，公网 `/api/admin` 被屏蔽；在单独终端建立隧道 `ssh -N -L 14781:127.0.0.1:4780 user@host`，将 `upload.url` 设为 `http://127.0.0.1:14781/api/admin/data`。
+**交付前校验**：运行 `npm run check:dataset -- OUTPUT`。该命令离线检查双语数据和地图，不创建包，也不连接站点。原 `npm run upload` 和配置中的 `upload` 已移除；从旧配置迁移时删除该段。打包、站点凭证、上传、发布后验收和回滚见 [wiki-release 发布指南](https://github.com/Inteyvat-Wiki/wiki-release#readme)。
 
-```sh
-npm run upload
-npm run upload -- --apply
-```
-
-第一条在本地检查完整快照、计算清单和 releaseId，**不联网**。第二条先查询服务端当前版本，再发送整个双语数据包，不是增量上传。服务端验证成功才切换 release；客户端若断线，不要盲目重试，先用鉴权的 `GET /api/admin/data` 对比 releaseId。409 表示基线已变或发布者占锁。要回到旧数据，使用保留的旧完整导出重新预览、发布；不要手改指针。
-
-**发布后验收**：用 `GET /api/menu`、中英各一条详情、响应中实际的 `/images/…`、`/api/map/scenes` 验证；管理侧核对 releaseId，再等 `GET /api/admin/search` 的 `fresh` 为 true，用同一个词验证全站与页内搜索。上传成功与索引完成是两个状态。数据发布不安装网站代码、不重启服务，也不发布 npm 包。
+需要发布新版时，在本仓维护 [`release/lock.json`](release/README.md)；这一文件不迁移到 wiki-release。生成机与站点的环境和凭证不进锁。
 
 地图、任务和 NPC 条件以 `wiki-contracts/condition` 的表达式为准，导出器只负责把原始条件转换成该格式。首次部署统一条件版本时，先升级 Wiki（可读取旧地图快照），再发布新版导出；不要把新版地图快照上传给旧服务端。
 
-### 可选：隔离部署验证与离线交付
-
-- Windows Sandbox：以[输入锁模板](scripts/deployment/sandbox-lock.example.json)为起点，填写真实的固定提交、官方工具版本与可信校验和、同版客户端样本和精确资源项。先运行 `node scripts/deployment/sandbox.cjs plan --lock LOCK`；确认后 `start --lock LOCK --runs RUNS`、`exec --run RUN`，完成后 `stop --run RUN`（各子命令使用同一脚本）。`smoke` 只验证样本；`pipeline` 也只验证指定目标，不自动补齐客户端或替你发布。不要把宿主凭证映射进沙箱。
-- 不能从生成机直接访问管理接口时，运行 `node scripts/deployment/bundle-export.cjs OUTPUT NEW_BUNDLE`，通过可信通道将包和预期 releaseId 交给部署机；在正确配置的部署机运行 `node scripts/deployment/linux-upload-bundle.cjs BUNDLE EXPECTED_RELEASE_SHA256`，仍经同一鉴权接口发布。网站代码的构建和服务配置见 [Wiki](https://github.com/Inteyvat-Wiki/wiki#readme)。
+Windows Sandbox 的宿主命令和离线数据包工具也在 [wiki-release](https://github.com/Inteyvat-Wiki/wiki-release#readme)。本仓只提供沙箱中的真实样本导出检查；样本不是可发布的完整数据。
 
 项目代码与游戏资料的权利不同。见 [LICENSE](LICENSE)、[NOTICES](NOTICES.md) 和[许可溯源记录](docs/license-review.md)。

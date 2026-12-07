@@ -1,0 +1,150 @@
+name: Release gate
+on:
+  workflow_dispatch:
+    inputs:
+      build_run_id: { type: string, required: true }
+      receipt_sha256: { type: string, required: true }
+  push:
+    branches: [main]
+    paths: [release/lock.json]
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions: {}
+jobs:
+  classify:
+    if: vars.WIKI_RELEASE_ENABLED == 'true' && github.repository == 'Inteyvat-Wiki/wiki-data' && github.event_name == 'pull_request_target'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    environment: release-verify
+    steps:
+      # Metadata only. Never check out or run code from the PR in this job.
+      - id: classify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          EVENT_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$NUMBER" =~ ^[1-9][0-9]*$ && "$EVENT_HEAD" =~ ^[a-f0-9]{40}$ ]]
+          PR=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER")
+          [[ $(jq -r '.head.sha' <<< "$PR") == "$EVENT_HEAD" ]]
+          COUNT=$(jq -er '.changed_files' <<< "$PR")
+          [[ "$COUNT" =~ ^[0-9]+$ && "$COUNT" -le 3000 ]]
+          FILES=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls/$NUMBER/files?per_page=100")
+          [[ $(jq 'flatten | length' <<< "$FILES") == "$COUNT" ]]
+          if jq -e 'flatten | any(.filename == "release/lock.json" or .previous_filename == "release/lock.json")' <<< "$FILES" >/dev/null; then
+            echo 'non_release=false' >> "$GITHUB_OUTPUT"
+          else
+            [[ $(gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" --jq '.head.sha') == "$EVENT_HEAD" ]]
+            echo 'non_release=true' >> "$GITHUB_OUTPUT"
+          fi
+      - id: app
+        if: steps.classify.outputs.non_release == 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+        with:
+          client-id: ${{ secrets.WIKI_RELEASE_GATE_CLIENT_ID }}
+          private-key: ${{ secrets.WIKI_RELEASE_GATE_PRIVATE_KEY }}
+          owner: Inteyvat-Wiki
+          repositories: wiki-data
+          permission-checks: write
+      - name: Mark non-release PR through the trusted App
+        if: steps.classify.outputs.non_release == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          gh api -X POST "repos/$GITHUB_REPOSITORY/check-runs" -f name='release/full-verification' \
+            -f head_sha="$HEAD" -f status=completed -f conclusion=success -f external_id='non-release'
+  find-verified-build:
+    if: vars.WIKI_RELEASE_ENABLED == 'true' && github.repository == 'Inteyvat-Wiki/wiki-data' && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      checks: read
+    outputs:
+      run_id: ${{ steps.lookup.outputs.run_id }}
+    steps:
+      - id: lookup
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHECK_APP_ID: ${{ vars.WIKI_RELEASE_GATE_APP_ID }}
+        run: |
+          set -euo pipefail
+          [[ "$CHECK_APP_ID" =~ ^[1-9][0-9]*$ ]]
+          PARENTS=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$GITHUB_SHA" --jq '.parents | length')
+          [[ "$PARENTS" == 2 ]]
+          HEAD=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$GITHUB_SHA" --jq '.parents[1].sha')
+          URL=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD/check-runs?check_name=release%2Ffull-verification&filter=latest" |
+            jq -er --argjson app "$CHECK_APP_ID" '[.check_runs[] | select(.conclusion == "success" and .app.id == $app)] | if length == 1 then .[0].details_url else error("Missing unique full-verification") end')
+          [[ "$URL" =~ ^https://github\.com/Inteyvat-Wiki/wiki-release/actions/runs/([1-9][0-9]*)$ ]]
+          echo "run_id=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+  gate:
+    if: >-
+      !cancelled() && vars.WIKI_RELEASE_ENABLED == 'true' && github.repository == 'Inteyvat-Wiki/wiki-data' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && needs.find-verified-build.result == 'success'))
+    needs: find-verified-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: ${{ github.event_name == 'push' && 'release-promote' || 'release-verify' }}
+    permissions:
+      contents: read
+    steps:
+      - name: Require an explicitly reviewed tooling commit
+        env:
+          TOOLING_SHA: ${{ vars.WIKI_RELEASE_TOOLING_SHA }}
+        run: '[[ "$TOOLING_SHA" =~ ^[0-9a-f]{40}$ ]]'
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: Inteyvat-Wiki/wiki-release
+          ref: ${{ vars.WIKI_RELEASE_TOOLING_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24.23.0
+          package-manager-cache: false
+      - id: checks
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+        with:
+          client-id: ${{ secrets.WIKI_RELEASE_GATE_CLIENT_ID }}
+          private-key: ${{ secrets.WIKI_RELEASE_GATE_PRIVATE_KEY }}
+          owner: Inteyvat-Wiki
+          repositories: wiki-data
+          permission-checks: write
+      - name: Verify receipt or authorize exact merge
+        env:
+          TOOLING_SHA: ${{ vars.WIKI_RELEASE_TOOLING_SHA }}
+          RUN_ID: ${{ github.event_name == 'push' && needs.find-verified-build.outputs.run_id || inputs.build_run_id }}
+          RECEIPT_DIGEST: ${{ inputs.receipt_sha256 }}
+          GATE_CONFIG: ${{ secrets.WIKI_RELEASE_GATE_CONFIG }}
+          GATE_APP_ID: ${{ vars.WIKI_RELEASE_GATE_APP_ID }}
+          GIT_PUBLIC_KEYS: ${{ secrets.WIKI_RELEASE_GPG_KEYS }}
+          EXPORT_PUBLIC_KEY: ${{ secrets.WIKI_RELEASE_EXPORT_PUBLIC_KEY }}
+          PREVIEW_PUBLIC_KEY: ${{ secrets.WIKI_RELEASE_PREVIEW_PUBLIC_KEY }}
+          PROMOTION_PRIVATE_KEY: ${{ secrets.WIKI_RELEASE_PROMOTION_PRIVATE_KEY }}
+          BUILDS_READ_TOKEN: ${{ secrets.WIKI_RELEASE_BUILDS_READ_TOKEN }}
+          RECEIPTS_READ_TOKEN: ${{ secrets.WIKI_RELEASE_RECEIPTS_READ_TOKEN }}
+          RECEIPTS_WRITE_TOKEN: ${{ secrets.WIKI_RELEASE_RECEIPTS_WRITE_TOKEN }}
+          CHECKS_TOKEN: ${{ steps.checks.outputs.token }}
+        run: |
+          set -euo pipefail
+          [[ $(git rev-parse HEAD) == "$TOOLING_SHA" ]]
+          [[ "$RUN_ID" =~ ^[1-9][0-9]{0,14}$ ]]
+          case "$GITHUB_EVENT_NAME" in
+            workflow_dispatch)
+              [[ "$RECEIPT_DIGEST" =~ ^[a-f0-9]{64}$ ]]
+              CONFIG=$(node bin/prepare-gate.mjs verify)
+              node bin/wiki-release.mjs verify --config "$CONFIG" --run "$RUN_ID" --digest "$RECEIPT_DIGEST" --apply
+              ;;
+            push)
+              CONFIG=$(node bin/prepare-gate.mjs authorize)
+              node bin/wiki-release.mjs authorize --config "$CONFIG" --run "$RUN_ID" --apply
+              ;;
+            *) exit 2 ;;
+          esac

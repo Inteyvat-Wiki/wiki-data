@@ -11,12 +11,15 @@ import type { OutfitSourceRecord } from '../../src/utils/data';
 import type { OutfitDirectory } from '../../src/data/data';
 import directory from '../../src/data/outfits.js';
 
-const { validateLock, readJSON, writeJSON } = require('./sandbox-common.cjs');
 async function main() {
-const lock = validateLock(readJSON(process.argv[2]));
-assert.equal(lock.job.mode, 'smoke');
 assert(process.env.INTEYVAT_SANDBOX_RUN, 'Run only as a sandbox deployment sample');
-const chosen = new Set<number>(lock.job.ids);
+// The guest verifies the complete input lock before running this data-only check.
+const {job} = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+assert(job?.mode === 'smoke' && Array.isArray(job.ids) && job.ids.length >= 1 && job.ids.length <= 5
+    && job.ids.every((id: unknown) => typeof id === 'number' && Number.isSafeInteger(id) && id > 0), 'Invalid windglider sample job');
+const ids: number[] = job.ids;
+const chosen = new Set(ids);
+assert.equal(chosen.size, ids.length, 'Duplicate sample ID');
 const entries = Object.entries(directory.glider).filter(([, source]) => typeof source === 'number' && chosen.has(source));
 assert.equal(entries.length, chosen.size, 'Sample IDs must be in the maintained glider export catalogue');
 const selected: OutfitDirectory = {character: {}, weapon: {}, glider: Object.fromEntries(entries)};
@@ -25,20 +28,20 @@ const output = get_output_root();
 assert(!fs.existsSync(output), 'Sample requires a new output directory');
 const languages = [['zh_hans', db.Language.ChineseSimplified], ['en', db.Language.English]] as const;
 for (const [language, resultLanguage] of languages) {
-    const records: OutfitSourceRecord[] = lock.job.ids.map((id: number) => {
+    const records: OutfitSourceRecord[] = ids.map(id => {
         const data = db.windgliders(String(id), {matchIds: true, matchNames: false, matchAltNames: false, resultLanguage});
         assert(data && !Array.isArray(data) && typeof data !== 'string' && data.name, `Missing real windglider ${id}/${language}`);
         return {folder: 'windgliders', data};
     });
     const converted = convert_outfit_records(records, selected, {output, character: () => null});
     assert.equal(converted.files.length, chosen.size);
-    if (lock.job.requireImages) assert(converted.files.every(file => file.data.images.length > 0), 'Each sample must include at least one real extracted image');
+    if (job.requireImages) assert(converted.files.every(file => file.data.images.length > 0), 'Each sample must include at least one real extracted image');
     export_category<'outfit'>(path.join(output, language, 'outfit'), converted.list, converted.files, {assets: converted.assets});
 }
 write_image_requests();
-writeJSON(process.argv[3], {schema: 1, kind: 'real-windglider-sample', completeDataset: false, uploadAllowed: false,
-    versions: lock.job.versions, ids: entries.map(([id, source]) => ({id, source})), languages: languages.map(([language]) => language),
-    source: genshin_source_info()});
+fs.writeFileSync(process.argv[3], JSON.stringify({schema: 1, kind: 'real-windglider-sample', completeDataset: false, uploadAllowed: false,
+    versions: job.versions, ids: entries.map(([id, source]) => ({id, source})), languages: languages.map(([language]) => language),
+    source: genshin_source_info()}, null, 2) + '\n', {flag: 'wx'});
 console.log(`Exported ${chosen.size} real windglider(s) in two languages. This is not a complete production dataset.`);
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

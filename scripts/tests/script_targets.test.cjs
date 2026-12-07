@@ -13,8 +13,8 @@ test('declared script entry points exist before commands are offered to maintain
     }
 });
 
-test('the dispatcher, shared workflow and sandbox reference existing script files', () => {
-    for (const caller of ['scripts/pipeline.cjs', '.github/workflows/check-consumer.yml', 'scripts/deployment/sandbox-guest.cjs']) {
+test('the dispatcher and shared workflow reference existing script files', () => {
+    for (const caller of ['scripts/pipeline.cjs', '.github/workflows/check-consumer.yml']) {
         const text = fs.readFileSync(path.join(root, caller), 'utf8');
         const matches = [...text.matchAll(/\bscripts\/[\w/.-]+\.(?:[cm]?js|[cm]?ts|json)(?=[\s'"`),]|$)/g)];
         assert(matches.length > 0, `${caller} did not reference any script targets`);
