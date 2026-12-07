@@ -23,3 +23,5 @@ node bin/release-lock.mjs --wiki-data DATA_CHECKOUT \
 ## 门禁
 
 [`release-gate.yml`](../.github/workflows/release-gate.yml) 默认关闭。它在受保护的 `main` 上使用管理员配置的 `wiki-release` 精确提交验证回执，不从 PR 锁解析或运行验签工具。普通 PR 只核对变更文件清单，不执行 PR 代码。门禁使用分权的 GitHub App 安装令牌，不需要个人 PAT；确认 Actions 环境及所需 App 已接通后再启用必需检查。配置、验证和正式晋升见 [wiki-release](https://github.com/Inteyvat-Wiki/wiki-release#readme)。
+
+首次启用门禁后，先开一个不改锁文件的 PR，确认 `deploy-checker` 在当前 PR HEAD 上回写 `release/full-verification`。再用含锁文件变更的 HEAD 验证发布分支：旧 HEAD 的普通通过结果不能用于新 HEAD，只有针对新候选的预览回执通过验签后，发布门禁才能变绿。测试期间不要合并 PR 或晋升正式站。
