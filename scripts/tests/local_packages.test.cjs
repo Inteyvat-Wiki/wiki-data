@@ -2,8 +2,37 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const local = require('../local_packages.cjs');
+
+test('npm CLI resolution works for direct Node calls in Linux CI and retains the Windows and npm-script layouts', t => {
+    const parent = fs.realpathSync(os.tmpdir());
+    const root = fs.mkdtempSync(path.join(parent, 'wiki-npm-cli-test-'));
+    t.after(() => {
+        const target = fs.realpathSync(root);
+        assert.equal(path.dirname(target), parent);
+        assert(path.basename(target).startsWith('wiki-npm-cli-test-'));
+        fs.rmSync(target, { recursive: true });
+    });
+    const install = path.join(root, 'hostedtoolcache', 'node', '24', 'x64');
+    const linuxNode = path.join(install, 'bin', 'node');
+    const linuxNpm = path.join(install, 'lib/node_modules/npm/bin/npm-cli.js');
+    const windowsNode = path.join(root, 'win', 'node.exe');
+    const windowsNpm = path.join(root, 'win/node_modules/npm/bin/npm-cli.js');
+    const explicit = path.join(root, 'override', 'npm-cli.js');
+    const fake = path.join(root, 'not-a-file', 'npm-cli.js');
+    for (const file of [linuxNpm, windowsNpm, explicit]) {
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, '');
+    }
+    fs.mkdirSync(fake, { recursive: true });
+    assert.equal(local.npmCLI({ execPath: linuxNode, npmExecPath: '' }), linuxNpm);
+    assert.equal(local.npmCLI({ execPath: windowsNode, npmExecPath: '' }), windowsNpm);
+    assert.equal(local.npmCLI({ execPath: linuxNode, npmExecPath: explicit }), explicit);
+    assert.equal(local.npmCLI({ execPath: linuxNode, npmExecPath: fake }), linuxNpm);
+    assert.throws(() => local.npmCLI({ execPath: path.join(root, 'absent', 'node'), npmExecPath: '' }), /Cannot find npm-cli\.js/);
+});
 
 test('npm pack JSON is read after lifecycle build output', () => {
     const result = [{ filename: 'package.tgz', integrity: 'sha512-example' }];

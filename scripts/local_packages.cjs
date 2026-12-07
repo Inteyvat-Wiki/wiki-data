@@ -106,10 +106,18 @@ function makeWork() {
     return fs.mkdtempSync(path.join(parent, 'package-integration-'));
 }
 
-function npmCLI() {
-    const candidates = [process.env.npm_execpath, path.join(path.dirname(process.execPath), 'node_modules/npm/bin/npm-cli.js')];
-    const cli = candidates.find(file => file && /npm-cli\.js$/.test(file) && fs.existsSync(file));
-    assert(cli, 'Run through npm run packages:local or npm run check:packages');
+function npmCLI({ execPath = process.execPath, npmExecPath = process.env.npm_execpath } = {}) {
+    const bin = path.dirname(execPath);
+    const candidates = [
+        npmExecPath,
+        path.join(bin, 'node_modules/npm/bin/npm-cli.js'),
+        // Node distributions on GitHub's Linux runners put npm under the
+        // installation's lib/ directory. Direct node calls do not set npm_execpath.
+        path.resolve(bin, '../lib/node_modules/npm/bin/npm-cli.js'),
+    ];
+    const cli = candidates.find(file => file && path.basename(file) === 'npm-cli.js'
+        && fs.statSync(file, { throwIfNoEntry: false })?.isFile());
+    assert(cli, 'Cannot find npm-cli.js for the current Node.js installation. Run through npm or set npm_execpath to the npm CLI file.');
     return cli;
 }
 
