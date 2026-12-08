@@ -67,8 +67,8 @@ async function main() {
         if (upstream.info?.backend !== 'snapshot') throw new Error('Map reference migration requires a current snapshot');
         const { pipeline_config } = require('../../src/utils/config') as typeof import('../../src/utils/config');
         const api = require('@inteyvat-wiki/genshin-db') as typeof import('@inteyvat-wiki/genshin-db');
-        const { assemble_snapshot_maps, get_map_records, map_languages } = require('../../src/utils/map_source') as typeof import('../../src/utils/map_source');
-        const { reconcileMapReferences } = require('../../src/catalogue_updates/map_references') as typeof import('../../src/catalogue_updates/map_references');
+        const { assemble_snapshot_maps, get_map_records } = require('../../src/utils/map_source') as typeof import('../../src/utils/map_source');
+        const { reconcileMapReferences, map_reference_languages } = require('../../src/catalogue_updates/map_references') as typeof import('../../src/catalogue_updates/map_references');
         const { exports: cacheRoot, indexes: indexCacheRoot } = pipeline_config.cache;
         const indexes = reference?.indexes ?? indexCacheRoot;
         const snapshot = api.openSnapshot({ cacheRoot: reference?.cacheRoot ?? args.mapCache ?? cacheRoot, indexCacheRoot: indexes, snapshotId: referenceId });
@@ -76,7 +76,7 @@ async function main() {
             throw new Error('A table-only map reference requires --map-reference-config with the historical resource caches');
         const previous = api.createClient(snapshot, { cacheRoot: indexes });
         return reconcileMapReferences(inputs.find(({adapter}) => adapter.category === 'maps')!.source,
-            new Map(map_languages.map(lang => [lang, reference ? assemble_snapshot_maps(lang, previous, reference.caches) : get_map_records(lang, previous.maps)])),
+            new Map(map_reference_languages.map(lang => [lang, reference ? assemble_snapshot_maps(lang, previous, reference.caches) : get_map_records(lang, previous.maps)])),
             upstream.currentMaps);
     })() : undefined;
     const plans = inputs.map(({adapter, source}) => {

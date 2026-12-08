@@ -9,7 +9,7 @@ const { spawnSync } = require('node:child_process');
 const { CONTENT_CATEGORIES } = require('@inteyvat-wiki/wiki-contracts/export');
 const { validateExports, parseArguments } = require('../checks/check_exports.cjs');
 
-const LANGUAGES = ['zh_hans', 'en'];
+const { PUBLISHED_LANGUAGE_CODES: LANGUAGES } = require('@inteyvat-wiki/wiki-contracts/language');
 const script = path.join(__dirname, '../checks/check_exports.cjs');
 function write(root, relative, value) {
     const file = path.join(root, relative);
@@ -149,10 +149,10 @@ test('outfit-only export needs explicit subset mode; default does not silently s
 
 test('missing indexed item and its broken alias/page references are reported', t => {
     const root = fixture(t);
-    fs.unlinkSync(path.join(root, 'en/outfit/items/first.json'));
+    fs.unlinkSync(path.join(root, 'ja/outfit/items/first.json'));
     const report = subset(root);
-    hasError(report, 'missing_item', 'en/outfit/items/first.json');
-    hasError(report, 'bilingual_item_ids');
+    hasError(report, 'missing_item', 'ja/outfit/items/first.json');
+    hasError(report, 'locale_item_ids');
     hasError(report, 'broken_page_reference');
     hasError(report, 'broken_alias');
 });
@@ -212,13 +212,21 @@ test('page member lists reject duplicates', t => {
     hasError(subset(root), 'duplicate_page_reference');
 });
 
-test('bilingual pages compare identity, membership, related items, and group identity', t => {
+test('every published locale is required even in category subset mode', t => {
     const root = fixture(t);
-    write(root, 'en/outfit/pages.json', [{ ...page('first', 'outfit'), items: ['second.v1'], related_items: ['first'], group: { id: 'new_group', mode: 'variants' } }]);
+    fs.renameSync(path.join(root, 'vi'), path.join(root, 'unexpected-locale'));
     const report = subset(root);
-    hasError(report, 'bilingual_page_ids');
-    assert.equal(report.errors.filter(error => error.code === 'bilingual_page_membership').length, 2);
-    hasError(report, 'bilingual_page_group');
+    assert.equal(report.languages.length, 15);
+    hasError(report, 'missing_path', 'vi');
+});
+
+test('localized pages compare identity, membership, related items, and group identity', t => {
+    const root = fixture(t);
+    write(root, 'ko/outfit/pages.json', [{ ...page('first', 'outfit'), items: ['second.v1'], related_items: ['first'], group: { id: 'new_group', mode: 'variants' } }]);
+    const report = subset(root);
+    hasError(report, 'locale_page_ids', 'ko/outfit/pages.json');
+    assert.equal(report.errors.filter(error => error.code === 'locale_page_membership').length, 2);
+    hasError(report, 'locale_page_group', 'ko/outfit/pages.json');
 });
 
 test('localized visibility/text, page/list order, and non-item group page IDs are allowed', t => {
@@ -243,7 +251,7 @@ test('missing required language, category, index, pages, or items directory fail
     }
 });
 
-test('alias indexes must target canonical items published in both languages', t => {
+test('alias indexes must target canonical items published in every locale', t => {
     const root = fixture(t);
     write(root, 'common/outfit/id_aliases.json', { old: 'missing', chain: 'old', unsafe: '../escape', numeric: 12, first: 'second.v1', '../bad': 'first' });
     write(root, 'common/outfit/source_ids.json', { upstream: 'missing' });
@@ -289,7 +297,7 @@ test('nested directories and non-JSON files cannot masquerade as item files', t 
 test('validator imports only contracts/builtins and accesses only the selected export, read-only', t => {
     const root = fixture(t);
     const allowed = new Set(['node:path', '@inteyvat-wiki/wiki-contracts/export', '@inteyvat-wiki/wiki-contracts/ids',
-        '@inteyvat-wiki/wiki-contracts/common', '@inteyvat-wiki/wiki-contracts/outfit',
+        '@inteyvat-wiki/wiki-contracts/common', '@inteyvat-wiki/wiki-contracts/outfit', '@inteyvat-wiki/wiki-contracts/language',
         '@inteyvat-wiki/wiki-contracts/character', '@inteyvat-wiki/wiki-contracts/weapon']);
     const readonlyFs = new Proxy({}, { get(_target, method) {
         assert(['lstatSync', 'readFileSync', 'readdirSync'].includes(method), `Unexpected filesystem access: ${String(method)}`);

@@ -81,7 +81,7 @@ export function validateNameQuery(query: QueryFunction<unknown>, folder: SourceF
 export async function loadSource(folders: readonly SourceFolder[], { mapReference = false } = {}) {
     // Initialization is intentionally lazy: importing planners/tests cannot prepare source data.
     const {default: db, initialize_genshin, genshin_source_info} = require('../utils/genshin') as typeof import('../utils/genshin');
-    await initialize_genshin({folders: [...folders]});
+    await initialize_genshin({folders: [...folders], locales: ['zh_hans', 'en']});
     const records = new Map<SourceFolder, BilingualRecord[]>();
     const issues = new Map<SourceFolder, CatalogueIssue[]>();
     const currentMaps = new Map<MapLanguage, AssembledMapRecord[]>();

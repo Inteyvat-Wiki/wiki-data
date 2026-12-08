@@ -1,3 +1,4 @@
+import { PUBLISHED_LANGUAGE_CODES } from '@inteyvat-wiki/wiki-contracts/language';
 import assert from 'node:assert/strict';
 import { MISC_TYPES, type MiscItem, type MiscPage } from '@inteyvat-wiki/wiki-contracts/misc';
 import type { DisplayResponse } from '@inteyvat-wiki/wiki-contracts/api';
@@ -8,7 +9,7 @@ async function main() {
     const expected = { achievement: 1854, achievement_group: 73, namecard: 293, profile_picture: 187, profile_frame: 12,
         expedition: 48, gallant_path: 13, loading_tip: 995, tutorial: 2213, graeae_message: 24 };
     let identities: string[] | undefined;
-    for (const lang of ['zh_hans', 'en']) {
+    for (const lang of PUBLISHED_LANGUAGE_CODES) {
         const response = await fetch(`${base}/api/misc?lang=${lang}`);
         assert.equal(response.status, 200, `${lang}: misc list`);
         const pages = await response.json() as MiscPage[];

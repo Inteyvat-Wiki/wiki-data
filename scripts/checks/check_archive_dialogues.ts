@@ -1,9 +1,10 @@
+import { PUBLISHED_LANGUAGE_CODES, sourceLanguage } from '../../src/utils/language.cjs';
 import assert from 'node:assert/strict';
 import genshindb from '../../src/utils/genshin';
 import { convert_archive_talk } from '../../src/utils/archive';
 import { get_task_conditions } from '../../src/utils/task_condition';
 
-for (const lang of ['zh_hans', 'en'] as const) {
+for (const lang of PUBLISHED_LANGUAGE_CODES) {
     const convert = (params: string[]) => get_task_conditions({ logic: 'LOGIC_AND', conditions: [
         { type: 'QUEST_COND_HOMEWORLD_NPC_NEW_TALK', params },
     ] }, new Map(), new Map(), lang)[0]!;
@@ -19,7 +20,7 @@ for (const lang of ['zh_hans', 'en'] as const) {
     assert(typeof other_topic !== 'string');
     assert.notEqual(new_topic.id, other_topic.id, 'different topics must remain independent');
 
-    const language = lang === 'en' ? genshindb.Language.English : genshindb.Language.ChineseSimplified;
+    const language = sourceLanguage(lang);
     const source = genshindb.serenitea('companion-9002', { resultLanguage: language, queryLanguages: [language],
         matchIds: true, matchNames: false, matchAltNames: false })!;
     assert(source);
@@ -58,4 +59,4 @@ for (const record of records) for (const talk of Object.values(record.talks)) {
         checked++;
     }
 }
-console.log(`${checked} source topic conditions checked; bilingual menu prompts, mutually exclusive states and dialogue choices passed.`);
+console.log(`${checked} source topic conditions checked; localized menu prompts, mutually exclusive states and dialogue choices passed.`);

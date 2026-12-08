@@ -1,5 +1,6 @@
 'use strict';
-// Deliberately empty bilingual categories: no raw game input or production output.
+// Deliberately empty localized categories: no raw game input or production output.
+const { PUBLISHED_LANGUAGE_CODES } = require('@inteyvat-wiki/wiki-contracts/language');
 const fs = require('node:fs');
 const path = require('node:path');
 const {PNG} = require('pngjs');
@@ -15,12 +16,12 @@ function writeUploadFixture(root) {
     write('common/map/task_dependencies.json', {schema: 1, sameTaskOrder: 'ascending', edges: []});
     for (const category of CONTENT_CATEGORIES) {
         write(`common/${category}/ids.json`, []);
-        for (const lang of ['en', 'zh_hans']) {
+        for (const lang of PUBLISHED_LANGUAGE_CODES) {
             write(`${lang}/${category}/pages.json`, []);
             fs.mkdirSync(path.join(root, lang, category, 'items'));
         }
     }
-    for (const lang of ['en', 'zh_hans']) {
+    for (const lang of PUBLISHED_LANGUAGE_CODES) {
         write(`${lang}/map/catalogue.json`, {schema: 1, items: []});
         write(`${lang}/map/scenes.json`, {schema: 1, scenes: []});
     }

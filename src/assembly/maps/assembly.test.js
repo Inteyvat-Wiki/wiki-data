@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {assembleMaps} = require('./index');
+const {assembleMaps, createMapCacheReader} = require('./index');
 const {project, digestRows, sourceRecords} = require('./inputs');
 const record = (kind, id, data = {}, more = {}) => ({schema: 1, kind, id, data, relations: [], diagnostics: [],
     name: '', description: '', texts: [], source: {file: 'fixture', id, fields: [], hashes: []}, ...more});
@@ -23,7 +23,9 @@ test('resource assembly is detached, bilingual and reproducible across snapshot 
             {level1Area:{id1:7, polygonData:{roadPoints:[{x:1,z:2}]}}}]}}]},
         mapAreaConfigs: {source:{kind:'client-map-area'}, configs: {18:{id:1,prefabPath:'first',hideScenePointList:[4,4]}}},
         mapCrossScenes: {images:{1000:{image:{file:'icon'}},2000:{image:{file:'picture'}}}}};
-    const options = {caches: {worldAreas:'a',mapAreaConfigs:'b',mapCrossScenes:'c'}, read: key => content[key]};
+    const verified = [];
+    const options = {caches: {worldAreas:'a',mapAreaConfigs:'b',mapCrossScenes:'c'},
+        read: createMapCacheReader(key => { verified.push(key); return content[key]; })};
     function byId(rows) { return Object.fromEntries(assembleMaps(rows, options).map(r => [r.id, r])); }
     const out = byId(before);
     assert.deepEqual(out[world.id].data.polygons, [{file:'native',source:{kind:'client-world-area'},points:[{x:1,z:2}]}]);
@@ -37,6 +39,7 @@ test('resource assembly is detached, bilingual and reproducible across snapshot 
     assert.deepEqual(before,original);
     assert.throws(() => byId(before.map(r => r === world ? {...r,data:{...r.data,area_id:8}} : r)), /Map input changed: worldAreas/);
     assert.throws(() => byId(Object.values(out)), /already assembled/);
+    assert.deepEqual(verified, ['worldAreas', 'mapAreaConfigs', 'mapCrossScenes']);
 });
 test('native client multipart geometry retains disconnected pieces and empty named areas', () => {
     const row = (id, level, id2) => record('world_area','world-area-'+id, {scene_id:102,level,area_1_id:900,area_2_id:id2});

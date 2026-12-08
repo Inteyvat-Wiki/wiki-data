@@ -40,9 +40,9 @@ async function main() {
     const preflightOnly = process.argv.includes('--preflight');
     await initialize_genshin({ folders: preflightOnly ? ['maps'] : ['maps', 'dungeons', 'tasks'], snapshotOnly: preflightOnly });
     const catalogueOnly = process.argv.includes('--catalogue-only');
-    const records = prepare_map_export(catalogueOnly);
+    const records = prepare_map_export(catalogueOnly, undefined, undefined, !preflightOnly);
     if (preflightOnly) {
-        console.log('Map export preflight passed (zh_hans, en); no Wiki output written.');
+        console.log(`Map export preflight passed (${map_languages.length} locales); no Wiki output written.`);
         return;
     }
     set_output_root(output);
@@ -51,6 +51,7 @@ async function main() {
         const directory = path.join(output, lang, 'map');
         gen_map_catalogue(lang, directory, records.get(lang));
         if (!catalogueOnly) gen_map_scenes(lang, directory, records.get(lang));
+        records.delete(lang);
     }
     console.log(`Map records exported to ${output}`);
     write_image_requests();

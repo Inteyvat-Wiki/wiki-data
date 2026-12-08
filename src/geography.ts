@@ -52,7 +52,7 @@ export function build_geography_export(lang: Lang): ContentExport<'geography'> {
     ];
     const intros = geography_list.region_intro.map(filename => {
         const record = GeographyData.get_region_intro(filename, lang);
-        return { id: region_intro_page_id(filename), data: convert_region_intro(record) };
+        return { id: region_intro_page_id(filename), data: convert_region_intro(record, lang) };
     });
     intros.sort((a, b) => b.data.version.localeCompare(a.data.version, 'en', { numeric: true }));
     files.push(...intros);

@@ -286,7 +286,7 @@ test('exact image extraction scopes its client to the image plan folder without 
     const snapshot = {snapshotId: client.snapshotId};
     t.mock.method(require('../../src/utils/base_snapshot.cjs'), 'openBaseSnapshot', async (config, folders, options) => {
         assert.deepEqual(folders, ['misc']);
-        assert.equal(options.englishOnly, true);
+        assert.deepEqual(options.locales, ['en']);
         assert.notEqual(options.cacheRoot, config.cache.exports);
         return snapshot;
     });

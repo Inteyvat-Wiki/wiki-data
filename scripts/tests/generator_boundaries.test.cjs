@@ -129,7 +129,7 @@ test('name-based catalogues never fall back to a fuzzy result; numeric selectors
         return ({'1': {id: 1, alias: 'NPC 1'}, '2': {id: 2, alias: 'QuestItem 2'}})[id] ?? {id: 3, alias: 'NPC 1'};
     };
     const {WeaponData, NpcData, QuestItemData} = load('src/utils/data.ts', {
-        './source_alias': load('src/utils/source_alias.ts'), '@inteyvat-wiki/genshin-db': {Language: {}},
+        './source_alias': load('src/utils/source_alias.ts'), './language.cjs': {sourceLanguage: locale => locale},
         './genshin': {getRecord: (folder, file) => folder === 'weapons' && file === 'a_b' ? {id: 4} : undefined,
             npcs: readId, questitems: readId},
     });
@@ -147,7 +147,7 @@ test('task lookups verify both identities even if the provider returns a fuzzy c
     const variant = { id: 351, alias: 'Quest 351, File 16072349837766113727' };
     const { TaskData } = load('src/utils/data.ts', {
         './source_alias': load('src/utils/source_alias.ts'),
-        '@inteyvat-wiki/genshin-db': { Language: {} },
+        './language.cjs': {sourceLanguage: locale => locale},
         './genshin': { tasks: (key, options) => {
             assert.equal(options.matchNames, false);
             return key === variant.alias ? variant : canonical;
@@ -211,7 +211,8 @@ test('task subtitle entry point queries exact table shards and passes the config
     const seen = [], tables = {kind: 'subtitle_tables'};
     const source = load('src/utils/task_subtitles.ts', {
         './config': {pipeline_config: {resources: {luaRoot: '/verified'}}},
-        './genshin': {Language: {English: 'EN', ChineseSimplified: 'CHS'}, tasksubtitles(id, options) {
+        './language.cjs': localRequire('./src/utils/language.cjs'),
+        './genshin': {tasksubtitles(id, options) {
             seen.push([id, options]); return tables;
         }},
         '../assembly/subtitles/tables': {SubtitleTables: class { constructor(query) { this.read = query; } }},
@@ -221,12 +222,13 @@ test('task subtitle entry point queries exact table shards and passes the config
             return inputs.read(7, lang);
         }},
     });
-    for (const lang of ['en', 'zh_hans']) assert.equal(source.get_task_subtitles(123, new Map([[12301, 1]]), lang), tables);
+    for (const lang of ['en', 'zh_hans', 'ja']) assert.equal(source.get_task_subtitles(123, new Map([[12301, 1]]), lang), tables);
     assert.deepEqual(seen.map(([id, opts]) => [id, opts.resultLanguage, opts.queryLanguages, opts.matchIds,
         opts.matchNames, opts.matchAltNames, opts.matchCategories]), [
-        ['7', 'EN', ['EN'], true, false, false, false], ['7', 'CHS', ['CHS'], true, false, false, false],
+        ['7', 'English', ['English'], true, false, false, false],
+        ['7', 'ChineseSimplified', ['ChineseSimplified'], true, false, false, false],
+        ['7', 'Japanese', ['Japanese'], true, false, false, false],
     ]);
-    assert.throws(() => source.get_task_subtitles(123, new Map(), 'de'), /not configured/);
 });
 
 const taskConditions = load('src/utils/task_condition.ts', {'~/utils/data': {find_data_name_by_id: () => null},

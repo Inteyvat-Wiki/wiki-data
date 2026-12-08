@@ -304,7 +304,7 @@ async function automatedExport(config, options) {
         const check = spawnSync(process.execPath, ['--import', 'tsx', 'scripts/export/generate_maps.ts', '--preflight'],
             {cwd: root, stdio: 'inherit', windowsHide: true, env: {...process.env, ...configEnvironment(pinned)}});
         if (check.error) throw check.error;
-        if (check.status !== 0) throw new Error('Bilingual map preflight failed; previous resource bindings unchanged');
+        if (check.status !== 0) throw new Error('Published-locale map preflight failed; previous resource bindings unchanged');
         onValidated();
         return {snapshot: snapshot.snapshotId, status, caches};
     }
@@ -324,7 +324,7 @@ async function prepareResources(config, options, api = require('../src/assembly/
         return resources(config, options, api, undefined, parsed);
     // Never replace the user's full-export current.json with a planning-only subset.
     const cacheRoot = path.join(config.cache.resources, 'source-snapshots', folder);
-    const snapshot = await require('../src/utils/base_snapshot.cjs').openBaseSnapshot(config, [folder], {cacheRoot, englishOnly: true});
+    const snapshot = await require('../src/utils/base_snapshot.cjs').openBaseSnapshot(config, [folder], {cacheRoot, locales: ['en']});
     const client = require('@inteyvat-wiki/genshin-db').createClient(snapshot, {cacheRoot: config.cache.indexes});
     return resources(config, options, api, {client, snapshotId: snapshot.snapshotId}, parsed);
 }

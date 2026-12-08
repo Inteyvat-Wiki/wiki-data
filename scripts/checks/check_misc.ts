@@ -1,3 +1,4 @@
+import { PUBLISHED_LANGUAGE_CODES, sourceLanguage } from '../../src/utils/language.cjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -66,7 +67,8 @@ try {
         name: '', role: 'next_stage' }] }], 'en', {tutorial:{first:'tutorial-1'}}), /Dangling/);
 
     let expected: string[] | undefined;
-    for (const [lang, language] of [['zh_hans', genshindb.Language.ChineseSimplified], ['en', genshindb.Language.English]] as const) {
+    for (const lang of PUBLISHED_LANGUAGE_CODES) {
+        const language = sourceLanguage(lang);
         const records = genshindb.misc('names', { resultLanguage: language, queryLanguages: [language],
             matchCategories: true, verboseCategories: true });
         assert(Array.isArray(records) && records.length > 0);
@@ -74,7 +76,7 @@ try {
         const raw_entries = new Map(records.map(record => [directory_id('misc', record.id), record]));
         const result = get_misc_export(lang);
         const ids = result.files.map(file => file.id).sort();
-        if (expected) assert.deepEqual(ids, expected, 'bilingual source identity parity');
+        if (expected) assert.deepEqual(ids, expected, 'source identity parity across locales');
         expected = ids;
         assert.equal(result.list.length, result.files.length);
         const available = new Set(ids), counts: Record<string, number> = {};

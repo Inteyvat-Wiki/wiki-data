@@ -1,3 +1,4 @@
+import { PUBLISHED_LANGUAGE_CODES, sourceLanguage } from '../../src/utils/language.cjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,11 +11,11 @@ import { get_output_root } from '../../src/utils/output';
 const input = get_output_root();
 
 assert.throws(() => ArchiveData.get_records('unknown' as any, 'en'), /Unknown archive category/);
-assert.throws(() => ArchiveData.get_records('tcg', 'ja'), /language not configured/);
-assert.throws(() => MiscData.get_records('ja'), /language not configured/);
+
+
 
 const output = path.resolve('tmp/data-catalogue-regression');
-for (const lang of ['zh_hans', 'en'] as const) {
+for (const lang of PUBLISHED_LANGUAGE_CODES) {
     // Reproduce publication context without copying full datasets or writing formal exports.
     for (const category of fs.readdirSync(`${input}/${lang}`)) {
         const pages = `${input}/${lang}/${category}/pages.json`;
@@ -24,7 +25,7 @@ for (const lang of ['zh_hans', 'en'] as const) {
     }
     for (const category of ['serenitea', 'tcg', 'miliastra', 'misc'] as const) {
         const records = category === 'misc' ? MiscData.get_records(lang) : ArchiveData.get_records(category, lang);
-        const language = lang === 'en' ? genshindb.Language.English : genshindb.Language.ChineseSimplified;
+        const language = sourceLanguage(lang);
         const direct = (genshindb[category] as Function)('names', { resultLanguage: language, queryLanguages: [language],
             matchCategories: true, verboseCategories: true, matchNames: false, matchAltNames: false });
         assert.deepEqual(records, direct);

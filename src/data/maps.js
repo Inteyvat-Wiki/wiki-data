@@ -15,8 +15,22 @@ const data = {
             "boundary": "resource-boundary-f07fcfab4ffdd23d5834c303",
             // 主世界对应多个国家标签；此处采用已核实的地图界面标题。
             "title": {
-                "zh_hans": "提瓦特",                                                           // UI_MAP_TABBUTTON_TAB_TIVAT
+                // UI_MAP_TABBUTTON_TAB_TIVAT (ManualTextMapConfigData, TextMap hash 3717027896)
+                "zh_hans": "提瓦特",
+                "zh_hant": "提瓦特",
+                "de": "Teyvat",
                 "en": "Teyvat",
+                "es": "Teyvat",
+                "fr": "Teyvat",
+                "id": "Teyvat",
+                "it": "Teyvat",
+                "ja": "テイワット",
+                "ko": "티바트",
+                "pt": "Teyvat",
+                "ru": "Тейват",
+                "th": "Teyvat",
+                "tr": "Teyvat",
+                "vi": "Teyvat",
             },
             // 改名规则按源规则 ID 归入同一片区；只共享查看入口，不共享触发条件。
             "renameGroups": {

@@ -34,12 +34,17 @@ test('region introductions keep source text and release, publish historical back
     // A local namesake must not override the exact packaged historical asset.
     const filename = path.basename(bg[0]!.path);
     fs.writeFileSync(path.join(input, filename), PNG.sync.write(new PNG({width: 1, height: 1})));
-    const converted = convert_region_intro(source, store);
+    const converted = convert_region_intro(source, 'zh_hans', store);
     assert.deepEqual(converted, { type: 'region_intro', version: source.releaseVersion, name: source.name, description: '正文第一行\n第二行',
         backgrounds: ['/images/geography/region-intros/' + filename] });
     assert(isGeography(converted));
     assert(!isGeography({ ...converted, area: 'natlan' }));
-    assert.throws(() => convert_region_intro({ ...source, id: 0 }), /Invalid region introduction identity/);
+    assert.throws(() => convert_region_intro({ ...source, id: 0 }, 'zh_hans'), /Invalid region introduction identity/);
+    const untranslated = { ...source, name: '', description: '' };
+    assert.throws(() => convert_region_intro(untranslated, 'en', store), /Missing original/);
+    const historical = convert_region_intro(untranslated, 'it', store);
+    assert.deepEqual(historical, { ...converted, name: '', description: '' });
+    assert(isGeography(historical));
     assert.equal(store.requests.size, 0);
     assert.equal(fs.readdirSync(path.join(root, 'images/geography/region-intros')).length, 1);
     const native = record(5282, '5.8'), names = regionIntroBackgrounds(native.id).flatMap(x => x.kind === 'client' ? [x.name] : []);
@@ -50,12 +55,12 @@ test('region introductions keep source text and release, publish historical back
         fs.writeFileSync(path.join(input, name + '.png'), PNG.sync.write(new PNG({width: 32, height: 8})));
         fs.writeFileSync(path.join(batch, name + '.png'), PNG.sync.write(new PNG({width: 4, height: 8})));
     }
-    const data = convert_region_intro(native, store, report);
+    const data = convert_region_intro(native, 'zh_hans', store, report);
     assert(isGeography(data));
     assert.deepEqual(data.backgrounds, names.map(name => '/images/geography/region-intros/' + name + '.png'));
     for (const url of data.backgrounds) assert.equal(PNG.sync.read(fs.readFileSync(path.join(root, url))).width, 4);
     fs.unlinkSync(path.join(batch, names[0]! + '.png'));
-    assert.throws(() => convert_region_intro(native, store, report), /Missing prepared/);
+    assert.throws(() => convert_region_intro(native, 'zh_hans', store, report), /Missing prepared/);
 });
 
 test('packaged paths bypass the image cache and never enter the extraction manifest', t => {
@@ -65,7 +70,7 @@ test('packaged paths bypass the image cache and never enter the extraction manif
     const name = 'UI_Activity_Fontaine_Panorama.png';
     fs.mkdirSync(cache);
     fs.writeFileSync(path.join(cache, name), PNG.sync.write(new PNG({width: 1, height: 1})));
-    const result = convert_region_intro(record(5158, '4.0'), store);
+    const result = convert_region_intro(record(5158, '4.0'), 'zh_hans', store);
     assert(isGeography(result));
     assert(!isGeography({...result, backgrounds: ['/images/geography/region-intros/other.png']}));
     const [url] = result.backgrounds;

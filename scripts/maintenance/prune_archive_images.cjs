@@ -1,4 +1,5 @@
 // Recoverable cleanup of generated publication images only. Source images are untouched.
+const { PUBLISHED_LANGUAGE_CODES } = require('@inteyvat-wiki/wiki-contracts/language');
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
@@ -17,7 +18,7 @@ function urls(value) {
     } else if (Array.isArray(value)) value.forEach(urls);
     else if (value && typeof value === 'object') Object.values(value).forEach(urls);
 }
-for (const language of ['zh_hans', 'en']) for (const category of categories) {
+for (const language of PUBLISHED_LANGUAGE_CODES) for (const category of categories) {
     const directory = path.join(root, language, category);
     urls(JSON.parse(fs.readFileSync(path.join(directory, 'pages.json'), 'utf8')));
     for (const entry of fs.readdirSync(path.join(directory, 'items'), { withFileTypes: true })) {

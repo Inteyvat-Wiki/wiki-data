@@ -1,9 +1,12 @@
 import type { MapRecord } from '@inteyvat-wiki/genshin-db';
 import ts from 'typescript';
 import { map_directory_entries } from '../utils/map_directory';
-import { map_languages, type MapLanguage } from '../utils/map_source';
+import type { MapLanguage } from '../utils/map_source';
 import { CatalogueDocument } from './document';
 import type { CatalogueIssue } from './types';
+
+// Historical references and authored directory evidence are bilingual.
+export const map_reference_languages = ['zh_hans', 'en'] as const;
 
 type LocaleRecords = ReadonlyMap<MapLanguage, readonly MapRecord[]>;
 type Kind = 'label' | 'mask';
@@ -65,8 +68,8 @@ function index(records: readonly MapRecord[]) {
 /** Only migrate existing labels/atlas masks; never infer editorial grouping or replace boundaries. */
 export function reconcileMapReferences(source: string, previous: LocaleRecords, current: LocaleRecords) {
     const document = new CatalogueDocument(source, 'maps.js');
-    const old = map_languages.map(lang => index(previous.get(lang) || []));
-    const next = map_languages.map(lang => index(current.get(lang) || []));
+    const old = map_reference_languages.map(lang => index(previous.get(lang) || []));
+    const next = map_reference_languages.map(lang => index(current.get(lang) || []));
     const references: Reference[] = [];
     for (const scene of map_directory_entries(document.value).values()) {
         const path = ['scenes', scene.id];
@@ -104,7 +107,7 @@ export function reconcileMapReferences(source: string, previous: LocaleRecords, 
         for (const matches of candidates) for (const record of matches) reserved.add(record.id);
         const to = candidates[0]?.[0]?.id;
         if (!to || !candidates.every(matches => matches.length === 1 && matches[0]?.id === to)) {
-            const details = candidates.map((matches, i) => `${map_languages[i]}: ${matches.map(record => record.id).join(', ') || '无'}`);
+            const details = candidates.map((matches, i) => `${map_reference_languages[i]}: ${matches.map(record => record.id).join(', ') || '无'}`);
             reviewIssue(`新快照没有同一个唯一匹配（${details.join('；')}），不自动替换`); continue;
         }
         if (!/^[a-z][a-z0-9-]*$/.test(to) || document.literals.has(to)) {

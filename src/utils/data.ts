@@ -1,25 +1,8 @@
-import { Language, type ArchiveRecord, type MiscRecord, type QueryFunction, type RecordVersions, type Outfit, type WeaponSkin, type WindGlider } from '@inteyvat-wiki/genshin-db';
+import type { ArchiveRecord, MiscRecord, QueryFunction, RecordVersions, Outfit, WeaponSkin, WindGlider } from '@inteyvat-wiki/genshin-db';
 import genshindb from './genshin';
 import { catalogue_filename, parse_source_alias, quest_source } from './source_alias';
-import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
-
-const language_map: Record<Lang, Language> = {
-    'zh_hans': Language.ChineseSimplified,
-    'zh_hant': Language.ChineseTraditional,
-    'de': Language.German,
-    'en': Language.English,
-    'es': Language.Spanish,
-    'fr': Language.French,
-    'id': Language.Indonesian,
-    'it': Language.Italian,
-    'ja': Language.Japanese,
-    'ko': Language.Korean,
-    'pt': Language.Portuguese,
-    'ru': Language.Russian,
-    'th': Language.Thai,
-    'tr': Language.Turkish,
-    'vi': Language.Vietnamese,
-}
+import type { LocaleCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
+import { sourceLanguage } from './language.cjs';
 
 type NameFolder = 'characters' | 'talents' | 'constellations' | 'stories' | 'voiceovers' | 'weapons' | 'artifacts'
     | 'materials' | 'foods' | 'enemies' | 'animals' | 'geographies' | 'dungeons' | 'chapters';
@@ -27,13 +10,14 @@ type SourceRow<F extends NameFolder> = (typeof genshindb)[F] extends QueryFuncti
 function catalogue_record<F extends NameFolder>(folder: F, id: string, lang: Lang) {
     const filename = catalogue_filename(folder, id);
     const row = genshindb.getRecord<SourceRow<F> & RecordVersions>(
-        folder, filename, {language: language_map[lang]});
+        folder, filename, {language: sourceLanguage(lang)});
     if (!row) throw new Error(`Missing catalogue record ${folder}/${filename} (${lang}, page ${id})`);
     return row;
 }
 
 const alias_query_options = (lang: Lang) => ({
-    resultLanguage: language_map[lang],
+    queryLanguages: [sourceLanguage('en')],
+    resultLanguage: sourceLanguage(lang),
     matchAliases: true,
 });
 
@@ -43,8 +27,8 @@ const normalize_alias_query = (name: string) =>
     name.replace(/-(\d+)$/, '$1').replace(/_/g, '');
 
 const id_query_options = (lang: Lang) => ({
-    resultLanguage: language_map[lang],
-    queryLanguages: [language_map[lang]],
+    resultLanguage: sourceLanguage(lang),
+    queryLanguages: [sourceLanguage(lang)],
     matchNames: false,
     matchIds: true,
     matchAltNames: false,
@@ -56,11 +40,10 @@ const id_name_cache = new Map<string, string | null>();
 
 type ArchiveFolder = 'serenitea' | 'tcg' | 'miliastra';
 function read_catalogue<T>(category: string, query: QueryFunction<T>, lang: Lang): T[] {
-    if (lang !== 'zh_hans' && lang !== 'en') throw new Error(`Archive language not configured: ${lang}`);
     if (typeof query !== 'function') throw new Error(`Update genshin-db: ${category} query is not available`);
     const records = query('names', {
-        resultLanguage: language_map[lang],
-        queryLanguages: [language_map[lang]],
+        resultLanguage: sourceLanguage(lang),
+        queryLanguages: [sourceLanguage(lang)],
         matchCategories: true, verboseCategories: true,
         matchNames: false, matchAltNames: false, matchAliases: false,
     });
@@ -192,7 +175,7 @@ export const LivingBeingData = {
 export const GeographyData = {
 
     get_region_intro: (filename: string, lang: Lang) => {
-        const record = genshindb.getRecord('regionintros', filename, { language: language_map[lang] });
+        const record = genshindb.getRecord('regionintros', filename, { language: sourceLanguage(lang) });
         if (!record) throw new Error(`Region introduction ${filename} not found in genshindb`);
         return record;
     },

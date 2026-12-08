@@ -2,12 +2,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import genshindb from '@inteyvat-wiki/genshin-db';
+import genshindb, { initialize_genshin } from '../../src/utils/genshin';
+import { PUBLISHED_LANGUAGE_CODES, sourceLanguage } from '../../src/utils/language.cjs';
 import { get_archive_export, get_archive_excluded_ids, set_archive_output } from '../../src/utils/archive';
 import type { ArchiveCategory } from '@inteyvat-wiki/wiki-contracts/archive';
 import { archive_directories, directory_entries } from '../../src/utils/archive_directory';
 
-export function check_archive_category(category: ArchiveCategory, expected: number, expected_source = expected) {
+export async function check_archive_category(category: ArchiveCategory, expected: number, expected_source = expected) {
+    await initialize_genshin({snapshotOnly: true});
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), `archive-query-${category}-`));
     set_archive_output(directory);
     const read = fs.readFileSync;
@@ -19,15 +21,16 @@ export function check_archive_category(category: ArchiveCategory, expected: numb
         return (read as any)(file, ...args);
     }) as typeof fs.readFileSync;
     try {
-        for (const language of [genshindb.Language.ChineseSimplified, genshindb.Language.English]) {
+        for (const locale of PUBLISHED_LANGUAGE_CODES) {
+            const language = sourceLanguage(locale);
             const query = genshindb[category];
             const records = query('names', { resultLanguage: language, queryLanguages: [language], matchCategories: true,
-                verboseCategories: true })!;
+                verboseCategories: true, matchNames: false, matchAltNames: false, matchAliases: false })!;
             assert(Array.isArray(records));
             assert.equal(records.length, expected_source);
             const before = JSON.stringify(records);
             const source_records = new Map(records.map(record => [record.id, record]));
-            const result = get_archive_export(category, language === genshindb.Language.English ? 'en' : 'zh_hans');
+            const result = get_archive_export(category, locale);
             assert.equal(result.files.length, expected);
             assert.equal(result.list.length, expected);
             const ids = new Set(result.files.map(file => file.id));

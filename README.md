@@ -1,6 +1,6 @@
 # Inteyvat-Wiki 数据导出与发布指南
 
-本仓库把游戏资料整理为 Wiki 可发布的中英文 JSON 和 PNG。更新资料和校验导出在这里操作；打包交付、上传、预览验收与正式晋升由 [wiki-release](https://github.com/Inteyvat-Wiki/wiki-release#readme) 编排。站点配置与 HTTP API 说明见 [Wiki](https://github.com/Inteyvat-Wiki/wiki#readme)。以下命令均在 wiki-data 根目录运行，除非另有说明。
+本仓库把游戏资料整理为 Wiki 可发布的 15 种游戏语言的 JSON 和共享 PNG。更新资料和校验导出在这里操作；打包交付、上传、预览验收与正式晋升由 [wiki-release](https://github.com/Inteyvat-Wiki/wiki-release#readme) 编排。站点配置与 HTTP API 说明见 [Wiki](https://github.com/Inteyvat-Wiki/wiki#readme)。以下命令均在 wiki-data 根目录运行，除非另有说明。
 
 脚本按职责组织，见[脚本目录](scripts/README.md)；日常操作仍通过下文的 `npm run` 命令执行。
 
@@ -11,7 +11,7 @@
 | 已提交的反混淆游戏数据 Git 仓库及版本历史 | [GenshinData-scripts](https://github.com/Inteyvat-Wiki/GenshinData-scripts) 生成基础快照，[genshin-db](https://github.com/Inteyvat-Wiki/genshin-db) 为指定快照建索引并提供查询 | 否 |
 | 同版客户端资源块、对应的 AnimeStudio AssetMap、AnimeStudio 与其所需的 .NET 运行时 | [resource-tools](https://github.com/Inteyvat-Wiki/resource-tools) 按清单提取字节；wiki-data 将图片、Lua 字幕和地图与基础记录组装 | 否 |
 | [wiki-contracts](https://github.com/Inteyvat-Wiki/wiki-contracts) | 定义导出结构、上传协议及 API 类型，不带游戏内容 | 网站与生成器各自依赖 npm 包 |
-| 发布结果 | `common/` 放共享目录和清单，`zh_hans/`、`en/` 放各语言内容，`images/` 放实际图片 | 是；通过数据上传接口交付 |
+| 发布结果 | `common/` 放共享目录和清单，各语言目录按 `wiki-contracts/language` 的 `PUBLISHED_LANGUAGE_CODES` 输出，`images/` 放共享图片 | 是；通过数据上传接口交付 |
 
 准备 Node.js（本仓库要求 ≥22.13），运行客户端提取建议使用已验证的 Windows 环境。完整版本推断需要可回溯的源仓库历史；只有最新文件的压缩包不等价。不要把游戏输入、token、缓存、打包产物或导出数据提交到 Git。
 
@@ -106,7 +106,7 @@ npm run catalogues:update -- --category maps --config CURRENT.json --map-referen
 | 资源 | 如何准备／激活 |
 | --- | --- |
 | 任务旁白和气泡 | `npm run pipeline -- lua --plan lua-plan.json`，确认后加 `--apply`。`entries` 给出已核验的 Source、Offset、字符串 PathID、Type、Name。核对提取报告、条目及覆盖率后，将 `resources.luaRoot` 指向**单个已验证批次**的字节码目录。`complete` 只说明本次清单完成，不代表全部任务覆盖；程序不执行 Lua，也不自动切换输入。 |
-| 地图 | 正常随 `export all` / `export maps` 自动准备。要单独预览步骤，用 `npm run pipeline -- prepare-maps`；加 `--apply` 后提取，做双语地图预检，但不写 Wiki 数据。底层的 `resources --kind KIND --plan FILE` 仍可用于研究单项。 |
+| 地图 | 正常随 `export all` / `export maps` 自动准备。要单独预览步骤，用 `npm run pipeline -- prepare-maps`；加 `--apply` 后提取，做全语言地图预检，但不写 Wiki 数据。底层的 `resources --kind KIND --plan FILE` 仍可用于研究单项。 |
 | 精确选图 | `miliastra`、`profileFrames` 使用同版资源索引与图片映射；`tcgPortraits`、`graeaeImages` 生成各自的选图计划。再用 `--kind images`，计划如 `{"cacheFile":"./prepared-selection.json"}`，从选定对象提图。不要用第一个同名对象代替精确匹配。 |
 | 历史大地区背景 | `npm run pipeline -- resources --kind regionIntroImages --plan src/assembly/resources/region-intro-images/import-plan.json --apply`，从配套 AssetMap 提取并核对版本。资源目录没有的六张早期背景及枫丹拼接图由 resource-tools 按精确路径提供；wiki-data 不保留原图。见[图片来源记录](src/assembly/resources/region-intro-images/PROVENANCE.md)。 |
 | 普通图片 | 已有 PNG 目录放进 `resources.imageRoots`。全量导出只为本次确实缺少的按名称选图项补提，不按输出路径猜图，也不替换要求指定版本的历史图片。 |
@@ -153,11 +153,13 @@ npm run check:task-conditions -- --convert
 
 图鉴和杂项发布的图片只保留已生成的 URL 和必要的展示角色；源资源名、哈希与提取位置用于本地准备和溯源。上传和离线发布包均不包含本地补图清单 `common/image-requests.json` 和 `common/<category>/assets.json`；这些清单仍保留在导出目录，供生成与复核使用。
 
-图鉴、杂项的源 ID 只在 `common/<category>/source_ids.json` 保存一份。服务端用它解析旧链接，并为按源编号筛选的列表附加查询值；中英页面 JSON 和详情都不再保存它。NPC 出生点只导出可跳转的位置，字幕和条件回放使用稳定的不透明标识；原始文件路径、文本哈希、调试诊断及 Lua 调用位置留在上游快照或本地组装工具中。
+图鉴、杂项的源 ID 只在 `common/<category>/source_ids.json` 保存一份。服务端用它解析旧链接，并为按源编号筛选的列表附加查询值；各语言的页面 JSON 和详情都不再保存它。NPC 出生点只导出可跳转的位置，字幕和条件回放使用稳定的不透明标识；原始文件路径、文本哈希、调试诊断及 Lua 调用位置留在上游快照或本地组装工具中。
 
-**本地预览**：在 Wiki 进程设置 `WIKI_DATA_ROOT` 为 `OUTPUT` 的绝对路径，启动 `npm run dev`；不要给该测试目录上传 release 后再期待原地导出可见。检查中英文条目、图片、地图、条件对话。直接读取可变目录时，搜索索引须显式重建，见 [Wiki 部署指南](https://github.com/Inteyvat-Wiki/wiki#readme)。
+历史大地区各语言共用页面 ID 和背景图。新增语言在源快照与可核实的历史数据中缺少原文时，标题或描述留空；不复制其他语言的正文。简中、英文仍要求标题与描述齐全。
 
-**交付前校验**：运行 `npm run check:dataset -- OUTPUT`。该命令离线检查双语数据和地图，不创建包，也不连接站点。原 `npm run upload` 和配置中的 `upload` 已移除；从旧配置迁移时删除该段。打包、站点凭证、上传、发布后验收和回滚见 [wiki-release 发布指南](https://github.com/Inteyvat-Wiki/wiki-release#readme)。
+**本地预览**：在 Wiki 进程设置 `WIKI_DATA_ROOT` 为 `OUTPUT` 的绝对路径，启动 `npm run dev`；不要给该测试目录上传 release 后再期待原地导出可见。检查不同语种的条目、图片、地图和条件对话。直接读取可变目录时，搜索索引须显式重建，见 [Wiki 部署指南](https://github.com/Inteyvat-Wiki/wiki#readme)。
+
+**交付前校验**：运行 `npm run check:dataset -- OUTPUT`。该命令离线检查所有发布语言的数据和地图，不创建包，也不连接站点。仅有中英文的旧快照不能用于全量导出；需使用包含 15 种游戏语言的新基础快照。目录维护和历史对照仍使用中英文来源。原 `npm run upload` 和配置中的 `upload` 已移除；从旧配置迁移时删除该段。打包、站点凭证、上传、发布后验收和回滚见 [wiki-release 发布指南](https://github.com/Inteyvat-Wiki/wiki-release#readme)。
 
 需要发布新版时，在本仓维护 [`release/lock.json`](release/README.md)；这一文件不迁移到 wiki-release。生成机与站点的环境和凭证不进锁。
 

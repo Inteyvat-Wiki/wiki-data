@@ -1,3 +1,4 @@
+import { PUBLISHED_LANGUAGE_CODES } from '@inteyvat-wiki/wiki-contracts/language';
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
@@ -9,7 +10,7 @@ const ids: string[] = JSON.parse(fs.readFileSync(path.join(root, 'common/outfit/
 assert(ids.length && ids.length === new Set(ids).size);
 const summaries = [], missing_icons = [], images = new Set<string>();
 let page_ids: string[] | undefined;
-for (const language of ['zh_hans', 'en']) {
+for (const language of PUBLISHED_LANGUAGE_CODES) {
     const pages: unknown = JSON.parse(fs.readFileSync(path.join(root, language, 'outfit/pages.json'), 'utf8'));
     assert(Array.isArray(pages) && pages.every(isOutfitPage));
     const current_page_ids = pages.map(page => page.id);
@@ -30,7 +31,7 @@ for (const language of ['zh_hans', 'en']) {
         if (!data.icon) missing_icons.push(`${language}/${id}`);
         for (const url of [...(data.icon ? [data.icon] : []), ...data.images.map(image => image.url)]) {
             assert(/^\/images\/outfit\/[a-z0-9_-]+\/[a-z0-9_-]+\.png$/.test(url), url);
-            images.add(url); readPngHeader(path.join(root, url.slice(1)));
+            if (!images.has(url)) { readPngHeader(path.join(root, url.slice(1))); images.add(url); }
         }
     }
     for (const page of pages) {

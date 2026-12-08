@@ -1,8 +1,10 @@
 import type { MapRecord } from '@inteyvat-wiki/genshin-db';
 import type { ExportMapScene as MapScene } from '@inteyvat-wiki/wiki-contracts/export';
+import { PUBLISHED_LANGUAGE_CODES } from '@inteyvat-wiki/wiki-contracts/language';
+import type { MapDirectoryScene } from '../data/data';
 
 export interface MapDirectoryEntry {
-    id: string; source: string; sceneId: number; title?: { zh_hans: string; en: string }; boundary?: string; boundaryParts?: number;
+    id: string; source: string; sceneId: number; title?: MapDirectoryScene['title']; boundary?: string; boundaryParts?: number;
     places: Set<string>; labels: Set<string>; areas: Set<string>; maskGroups: Record<string, string[]>;
     renameGroups?: Record<string, string[]>;
 }
@@ -43,9 +45,10 @@ export function map_directory_entries(value: unknown): MapSelection {
         };
         let title: MapDirectoryEntry['title'];
         if (entry.title !== undefined) {
-            const text = object(entry.title, ['zh_hans','en'], `${id}.title`);
-            if (typeof text.zh_hans !== 'string' || !text.zh_hans.trim() || typeof text.en !== 'string' || !text.en.trim()) throw new Error(`Invalid map title ${id}`);
-            title = { zh_hans:text.zh_hans, en:text.en };
+            const text = object(entry.title, [...PUBLISHED_LANGUAGE_CODES], `${id}.title`);
+            if (!Object.hasOwn(text, 'zh_hans') || !Object.hasOwn(text, 'en')
+                || Object.values(text).some(value => typeof value !== 'string' || !value.trim())) throw new Error(`Invalid map title ${id}`);
+            title = Object.fromEntries(Object.entries(text)) as MapDirectoryScene['title'];
         }
         if (!entry.maskGroups || typeof entry.maskGroups !== 'object' || Array.isArray(entry.maskGroups)) throw new Error(`Missing map directory ${id}.maskGroups`);
         const maskGroups: Record<string, string[]> = {}, maskIds = new Set<string>();
