@@ -168,8 +168,8 @@ const data = {
     "joserf": "NPC 1674",                                                     // 乔瑟夫
     "anna-v2.4": "NPC 1700",                                                  // 安娜
     "nachtigal": "NPC 1702",                                                  // 纳赫蒂加尔
-    "test_amber_unreleased": "NPC 1703",                                      // （test）安柏$UNRELEASED
-    "test_jean_unreleased": "NPC 1704",                                       // （test）琴$UNRELEASED
+    // "test_amber_unreleased": "NPC 1703",                                      // （test）安柏$UNRELEASED
+    // "test_jean_unreleased": "NPC 1704",                                       // （test）琴$UNRELEASED
     "atra": "NPC 1707",                                                       // 阿特拉
     "makri": "NPC 1708",                                                      // 马克利
     "belen": "NPC 1709",                                                      // 贝莲
@@ -786,10 +786,10 @@ const data = {
     "adonis": "NPC 3228",                                                     // 阿多尼斯
     "gama": "NPC 3229",                                                       // 贺摩
     "eboshi": "NPC 3230",                                                     // 乌帽子
-    "test_override_adult_male_unreleased": "NPC 3900",                        // （test）Override成男$UNRELEASED
-    "test_override_adult_female_unreleased": "NPC 3901",                      // （test）Override成女$UNRELEASED
-    "test_override_child_unreleased": "NPC 3902",                             // （test）Override小孩$UNRELEASED
-    "test_override_elderly_unreleased": "NPC 3903",                           // （test）Override老人$UNRELEASED
+    // "test_override_adult_male_unreleased": "NPC 3900",                        // （test）Override成男$UNRELEASED
+    // "test_override_adult_female_unreleased": "NPC 3901",                      // （test）Override成女$UNRELEASED
+    // "test_override_child_unreleased": "NPC 3902",                             // （test）Override小孩$UNRELEASED
+    // "test_override_elderly_unreleased": "NPC 3903",                           // （test）Override老人$UNRELEASED
     "enteka": "NPC 4000",                                                     // 恩忒卡
     "nayab": "NPC 4001",                                                      // 乃亚卜
     "iris-v3.0": "NPC 4002",                                                  // 伊丽丝
@@ -1637,7 +1637,7 @@ const data = {
     "harjo": "NPC 6421",                                                      // 哈尔乔
     "semino": "NPC 6422",                                                     // 萨米诺
     "mint_daifuku": "NPC 6467",                                               // 薄荷大福
-    "quest_test_npc": "NPC 93",                                               // (test)任务测试npc$UNRELEASED
+    // "quest_test_npc": "NPC 93",                                               // (test)任务测试npc$UNRELEASED
     "amber-v4.7": "NPC 9301",                                                 // 安柏
     "kaeya-v4.7": "NPC 9302",                                                 // 凯亚
     "lisa-v4.7": "NPC 9303",                                                  // 丽莎
@@ -2224,7 +2224,7 @@ const data = {
     "mwindo": "NPC 6517",                                                     // 穆温达
     "ipacura": "NPC 6518",                                                    // 伊帕库拉
     "hemaki": "NPC 6519",                                                     // 赫马基
-    "test_tu_yile_unreleased": "NPC 6521",                                    // (test)涂一乐$UNRELEASED
+    // "test_tu_yile_unreleased": "NPC 6521",                                    // (test)涂一乐$UNRELEASED
     "sahra": "NPC 6522",                                                      // 莎夏菈
     "muchih": "NPC 6528",                                                     // 「穆奇赫」
     "popocani": "NPC 6530",                                                   // 波波豪
@@ -2641,19 +2641,19 @@ const data = {
     "zmei": "NPC 7698",                                                       // 兹梅伊
     "sofya": "NPC 7700",                                                      // 索菲亚
     "gureva": "NPC 7723",                                                     // 葛列娃
-    "test_lumberyard_strong_man_unreleased": "NPC 7724",                      // （test）伐木场壮汉$UNRELEASED
-    "test_lumberyard_adult_male_unreleased-v7.0-0": "NPC 7726",               // （test）伐木场成男$UNRELEASED
-    "test_lumberyard_adult_male_unreleased-v7.0-1": "NPC 7730",               // （test）伐木场成男$UNRELEASED
-    "test_lumberyard_adult_male_unreleased-v7.0-2": "NPC 7731",               // （test）伐木场成男$UNRELEASED
+    // "test_lumberyard_strong_man_unreleased": "NPC 7724",                      // （test）伐木场壮汉$UNRELEASED
+    // "test_lumberyard_adult_male_unreleased-v7.0-0": "NPC 7726",               // （test）伐木场成男$UNRELEASED
+    // "test_lumberyard_adult_male_unreleased-v7.0-1": "NPC 7730",               // （test）伐木场成男$UNRELEASED
+    // "test_lumberyard_adult_male_unreleased-v7.0-2": "NPC 7731",               // （test）伐木场成男$UNRELEASED
     "mengzhou": "NPC 7733",                                                   // 蒙周
     "parmenides": "NPC 7734",                                                 // 巴曼尼德
     "congshen": "NPC 7735",                                                   // 丛沈
     "vindia": "NPC 7737",                                                     // 薇恩狄娅
     "quiauhquetzal": "NPC 7738",                                              // 葵娅乌赫奎扎尔
-    "test_snowball_challenge_unreleased": "NPC 7742",                         // （test）滚雪球挑战$UNRELEASED
-    "test_displaced_frost_spirit_unreleased": "NPC 7748",                     // （test）灾民霜精$UNRELEASED
-    "test_unused_unreleased": "NPC 7755",                                     // （test）废弃$UNRELEASED
-    "test_lumberyard_young_woman_unreleased": "NPC 7758",                     // （test）伐木场少女$UNRELEASED
+    // "test_snowball_challenge_unreleased": "NPC 7742",                         // （test）滚雪球挑战$UNRELEASED
+    // "test_displaced_frost_spirit_unreleased": "NPC 7748",                     // （test）灾民霜精$UNRELEASED
+    // "test_unused_unreleased": "NPC 7755",                                     // （test）废弃$UNRELEASED
+    // "test_lumberyard_young_woman_unreleased": "NPC 7758",                     // （test）伐木场少女$UNRELEASED
     "taisia": "NPC 7760",                                                     // 塔西娅
     "ksenia": "NPC 7761",                                                     // 克谢尼娅
     "euphrosiniya": "NPC 7762",                                               // 优菲洛西妮娅

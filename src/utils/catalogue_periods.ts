@@ -4,8 +4,8 @@ import ts from 'typescript';
 import { compareVersions, versionParts } from '../catalogue_updates/version';
 
 const version_token = String.raw`(\d+\.(?:\d+|x))`;
-const version_header = new RegExp(String.raw`^//\s*(?:@version\s+${version_token}\s*$|${version_token}\s+(?:时期|早期|前后)(?:\s|$)|#region\s+readables:${version_token}(?:\s|$))`);
-const version_footer = /^\/\/\s*#endregion\s+readables:/;
+const version_header = new RegExp(String.raw`^//\s*#region\s+[a-z0-9_]+:${version_token}(?:\s|$)`);
+const version_footer = new RegExp(String.raw`^//\s*#endregion\s+[a-z0-9_]+:${version_token}(?:\s|$)`);
 
 function period(value: unknown): string | undefined {
     if (typeof value !== 'string') return undefined;
@@ -33,7 +33,7 @@ export function read_catalogue_periods(source: string, scope?: string): Readonly
             if (version_footer.test(comment)) active = undefined;
             else {
                 const match = version_header.exec(comment);
-                if (match) active = period(match[1] ?? match[2] ?? match[3]);
+                if (match) active = period(match[1]);
             }
         }
         const id = key(property);
