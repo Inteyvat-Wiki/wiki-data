@@ -45,7 +45,7 @@ const cases: { adapter: CatalogueAdapter; folder: SourceFolder; types: readonly 
     { adapter: tcg, folder: 'tcg', types: ['card', 'card_back', 'card_table', 'player', 'stage'] },
     { adapter: miliastra, folder: 'miliastra', types: ['costume', 'suit', 'catalog', 'hall'] },
     { adapter: misc, folder: 'misc', types: ['achievement', 'achievement_group', 'namecard', 'profile_picture',
-        'profile_frame', 'expedition', 'gallant_path', 'loading_tip', 'tutorial', 'graeae_message'] },
+        'profile_frame', 'expedition', 'gallant_path', 'loading_tip', 'tutorial', 'graeae_message', 'lunar_arcana'] },
 ];
 
 for (const { adapter, folder, types } of cases) {

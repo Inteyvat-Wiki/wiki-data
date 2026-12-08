@@ -43,7 +43,7 @@ const archive_type_maps = {
     miliastra: { costume: 'costume', suit: 'suit', catalog: 'catalog', hall: 'hall' },
     misc: { achievement: 'achievement', achievement_group: 'achievement_group', expedition: 'expedition',
         gallant_path: 'gallant_path', loading_tip: 'loading_tip', namecard: 'namecard',
-        profile_frame: 'profile_frame', profile_picture: 'profile_picture', tutorial: 'tutorial', graeae_message: 'graeae_message' },
+        profile_frame: 'profile_frame', profile_picture: 'profile_picture', tutorial: 'tutorial', graeae_message: 'graeae_message', lunar_arcana: 'lunar_arcana' },
 } as const satisfies DirectoryTypeMaps;
 
 function map_source_object(value: unknown, allowed: readonly string[], context: string): Record<string, unknown> {

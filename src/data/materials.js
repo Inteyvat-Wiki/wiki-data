@@ -1148,6 +1148,7 @@ const data = {
         "emberglow_bait",                                               // 温火饵
         "berry_bait",                                                   // 槲梭饵
         "refreshing_lakka_bait",                                        // 清白饵
+        "glimmering_bait",                                              // 闪烁饵
 
         "wilderness_rod",                                               // 林野钓竿
         "windtangler",                                                  // 风缠
@@ -1158,7 +1159,6 @@ const data = {
         "wavepiercer",                                                  // 穿浪斗枪
         "flowhorn_flounderfinder",                                      // 长犀圆鸟和扁鱼
         "moongleam_sapling",                                            // 谧晖白枝
-        "glimmering_bait",                                              // 闪烁饵
         "scepter_of_the_snow_angler_king",                              // 「雪鱼王之杖」
     ],
     "food": [
@@ -1289,7 +1289,7 @@ const data = {
         "yummy_yum_cha",                                                // 得闲饮茶
         "chenyu_brew",                                                  // 沉玉茶露
         "cup_o_grainfruit",                                             // 粒果杯
-        "crab_ham_veggie_bake",                                        // 蟹黄火腿焗时蔬
+        "crab_ham_veggie_bake",                                         // 蟹黄火腿焗时蔬
         "nutritious_meal_v593",                                         // 伍玖叁式营养餐
         "golden_shrimp_balls",                                          // 金丝虾球
         "fullmoon_egg",                                                 // 明月蛋
