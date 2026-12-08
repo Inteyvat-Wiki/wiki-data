@@ -665,3 +665,31 @@ test('chapter groups export lists in reverse catalogue order per type while pres
     });
     assert.deepEqual(groups.get_chapter_groups('en').map(entry => entry.id), ['a_second', 'a_first', 'w_second', 'w_first']);
 });
+
+test('normal food exports material.type once across suspicious, normal and delicious variants', () => {
+    const material = load('src/material.ts', {
+        '~/utils/page': page,
+        '~/utils/data': {
+            MaterialData: {
+                get_food: () => ({
+                    name: 'Almond Tofu',
+                    images: { filename_icon: 'UI_ItemIcon_Food' },
+                    rarity: 2,
+                    foodtype: 'NORMAL',
+                    filterText: 'ATK-Boosting Dish',
+                    suspicious: { description: 'Suspicious desc', effect: 'ATK +66' },
+                    normal: { description: 'Normal desc', effect: 'ATK +81' },
+                    delicious: { description: 'Delicious desc', effect: 'ATK +95' },
+                }),
+            },
+        },
+        '~/utils/convert_raw': { ConvertRaw: { get_images_url: () => '/images/food.png', food_kind: () => 'normal' } },
+        '~/utils/material_order': { sort_material_entries: entries => entries },
+        '~/data/materials': { food: ['almond_tofu'] },
+    });
+    const doc = material.get_material('almond_tofu', 'en', 'food');
+    const typeEntries = doc.info.filter(entry => entry.title && entry.title.$t === 'exported.material.type');
+    assert.equal(typeEntries.length, 1);
+    assert.equal(typeEntries[0].description, 'ATK-Boosting Dish');
+    assert.deepEqual(doc.info.map(entry => entry.type), ['description', 'description', 'normal', 'description', 'normal', 'description', 'normal']);
+});
