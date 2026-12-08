@@ -622,7 +622,6 @@ test('chapter group detail and list publish the same authored name without trans
     const id = 'muskets_and_roses', child = 'chapter_one', raw = '$t("not.a.message")';
     const groups = load('src/chapter_groups.ts', {
         '~/utils/page': page,
-        '~/utils/catalogue_periods': { catalogue_periods: () => new Map([[id, '1.0']]), newest_period_first: items => items },
         '~/utils/data': { ChapterData: { get_chapter: () => ({ name: raw, taskIds: [42] }) } },
         '~/utils/convert_raw': { ConvertRaw: { get_images_url: () => '/images/chapter.png' } },
         './chapter_group_name': load('src/chapter_group_name.ts', {
@@ -644,4 +643,23 @@ test('chapter group detail and list publish the same authored name without trans
         assert.deepEqual(detail.chapters[0].tasks, ['quest_one']);
         assert.deepEqual(listEntry.items, [id]);
     }
+});
+
+test('chapter groups export lists in reverse catalogue order per type while preserving inner order', () => {
+    const groups = load('src/chapter_groups.ts', {
+        '~/utils/page': page,
+        '~/utils/data': {
+            ChapterData: {
+                get_chapter: name => ({ name, taskIds: name === 'c1' ? [1, 2] : [3] }),
+            },
+        },
+        '~/utils/convert_raw': { ConvertRaw: { get_images_url: () => null } },
+        './chapter_group_name': { chapter_group_name: entry => entry.id },
+        '~/task': { get_task_id_map: () => new Map([[1, 't1'], [2, 't2'], [3, 't3']]) },
+        '~/data/chapters': {
+            archon_quests: { a_first: ['c1', 'c2'], a_second: ['c3'] },
+            world_quests: { w_first: ['c4'], w_second: ['c5'] },
+        },
+    });
+    assert.deepEqual(groups.get_chapter_groups('en').map(entry => entry.id), ['a_second', 'a_first', 'w_second', 'w_first']);
 });

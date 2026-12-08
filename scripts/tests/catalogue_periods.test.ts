@@ -70,9 +70,10 @@ test('versioned appends start a new period and neither nested nor inline comment
     const original = `const data = {
     // #region readables:7.2 7.2 前后
     old: {
-        // @version 1.5
+        // #region readables:1.5
         item: 'Document 1',
-    }, // @version 9.9
+        // #endregion readables:1.5
+    }, // #region readables:9.9
     next: 'Document 2',
     // #endregion readables:7.2
     undated: 'Document 3',
@@ -82,7 +83,8 @@ export default data;
     const document = new CatalogueDocument(original, 'readables.js');
     const updated = document.append(['first', 'second'].map((key, index) => ({ key, version: '7.10', path: [],
         value: `Document ${index + 4}`, identity: key, matches: [], comment: key })), undefined, true);
-    assert.equal(updated.match(/\/\/ @version 7\.10/g)?.length, 1);
+    assert.equal(updated.match(/\/\/ #region readables:7\.10/g)?.length, 1);
+    assert.equal(updated.match(/\/\/ #endregion readables:7\.10/g)?.length, 1);
     const periods = read_catalogue_periods(updated);
     assert.deepEqual([...periods], [['old', '7.2'], ['next', '7.2'], ['first', '7.10'], ['second', '7.10']]);
     assert.deepEqual(newest_period_first(['old', 'next', 'undated', 'first', 'second'], id => periods.get(id)),

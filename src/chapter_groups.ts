@@ -1,11 +1,10 @@
 import { create_page, export_category } from '~/utils/page';
-import { catalogue_periods, earliest_period, newest_period_first } from '~/utils/catalogue_periods';
 
 import { ChapterData } from "~/utils/data";
 import { ConvertRaw } from "~/utils/convert_raw";
 import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
 import { chapter_group_name } from './chapter_group_name';
-import { get_task_id_map, get_task_period } from "~/task";
+import { get_task_id_map } from "~/task";
 import chapter_group_index from "~/data/chapters";
 import type { ChapterGroupType } from '@inteyvat-wiki/wiki-contracts/chapter_group';
 import type { ExportDocument, ExportPages } from '@inteyvat-wiki/wiki-contracts/export';
@@ -49,11 +48,7 @@ function get_chapter_group(entry: ChapterGroupEntry, lang: Lang) {
             };
         }),
     };
-    // Group a story by its beginning, preserving the maintained chapter and task order inside it.
-    const version = catalogue_periods('chapters', entry.type).get(entry.id)
-        ?? earliest_period(data.chapters.flatMap(chapter => chapter.tasks.map(get_task_period)))
-        ?? earliest_period(chapters.map(chapter => 'introducedVersion' in chapter ? chapter.introducedVersion : undefined));
-    return { id: entry.id, data, version };
+    return { id: entry.id, data };
 }
 
 function group_page(group: ExportDocument<'chapter_group'>) {
@@ -72,7 +67,7 @@ function chapter_groups_for_export(lang: Lang) {
 }
 
 function chapter_group_pages(groups: ReturnType<typeof chapter_groups_for_export>): ExportPages<'chapter_group'> {
-    return groups.flatMap(group => newest_period_first(group, entry => entry.version).map(entry => group_page(entry.data)));
+    return groups.flatMap(group => [...group].reverse().map(entry => group_page(entry.data)));
 }
 
 export function get_chapter_groups(lang: Lang): ExportPages<'chapter_group'> {
