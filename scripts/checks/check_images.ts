@@ -21,7 +21,15 @@ fs.writeFileSync(path.join(source, 'broken.png'), 'not a png');
 const store = new ImageStore(source, output);
 assert.equal(store.fromName('UI/folder/Icon.png', 'sample/icon'), '/images/sample/icon.png');
 assert.deepEqual(fs.readFileSync(path.join(output, 'images/sample/icon.png')), fs.readFileSync(path.join(source, 'large/Icon.png')));
+const exportedIcon = path.join(output, 'images/sample/icon.png');
+const iconTime = new Date('2020-01-01T00:00:00Z');
+fs.utimesSync(exportedIcon, iconTime, iconTime);
+// The altered target triggers a refresh once, then multiple locales reuse that copy.
 assert.equal(store.fromName('Icon', 'sample/icon'), '/images/sample/icon.png');
+const stamp = fs.statSync(exportedIcon).mtimeMs;
+for (let locale = 0; locale < 14; locale++) assert.equal(store.fromName('Icon', 'sample/icon'), '/images/sample/icon.png');
+assert.notEqual(stamp, iconTime.getTime());
+assert.equal(fs.statSync(exportedIcon).mtimeMs, stamp);
 assert.equal(store.fromName('other', 'sample/icon'), '/images/sample/icon_1.png');
 assert.equal(store.fromName('other', 'sample/icon'), '/images/sample/icon_1.png');
 assert.equal(store.fromName('other', 'sample/icon', path.join(work, 'second')), '/images/sample/icon.png');

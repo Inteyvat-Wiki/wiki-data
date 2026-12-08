@@ -59,6 +59,17 @@ function attachConfigs(records, cache) {
 function readCache(key, file) {
     return require('../resources/' + modules[key]).readResourceCache(file);
 }
+// A single preflight reads the same pinned native evidence for every locale.
+// Keep verification scoped to that run; localized table digests are still
+// matched against the verified evidence independently in assembleMaps.
+function createMapCacheReader(load = readCache) {
+    const verified = new Map();
+    return (key, file) => {
+        const id = JSON.stringify([key, file]);
+        if (!verified.has(id)) verified.set(id, load(key, file));
+        return verified.get(id);
+    };
+}
 // All mutations below target detached Wiki records, never a provider object,
 // immutable blob or shared query result. No client resources are mandatory.
 function assembleMaps(source, {caches = {}, read = readCache, getLabelText} = {}) {
@@ -145,7 +156,7 @@ function assembleMaps(source, {caches = {}, read = readCache, getLabelText} = {}
         }
         // As in the original effect enrichment, the verified scene-specific
         // decoding wins over an earlier fog/boundary view of the same resource.
-        add(effects.records, (prior, next) => prior.kind === 'resource' && next.kind === prior.kind
+        add(structuredClone(effects.records), (prior, next) => prior.kind === 'resource' && next.kind === prior.kind
             && prior.data.category === next.data.category && prior.data.scene_id === next.data.scene_id);
     }
     if (tags) require('./level-tag-groups').annotateLevelTagStates(records, tags);
@@ -153,4 +164,4 @@ function assembleMaps(source, {caches = {}, read = readCache, getLabelText} = {}
     // Match genshin-db snapshot.keys(...).sort(): the first layout in an equivalent set stays stable.
     return Object.keys(records).sort().map(id => records[id]);
 }
-module.exports = {assembleMaps};
+module.exports = {assembleMaps, createMapCacheReader};

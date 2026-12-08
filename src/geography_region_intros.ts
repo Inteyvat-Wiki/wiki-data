@@ -1,15 +1,20 @@
 import { readPreparedBackground, regionIntroBackgrounds } from './assembly/resources/region-intro-images';
 import type { RegionIntro } from '@inteyvat-wiki/genshin-db';
 import type { GeographyRegionIntro } from '@inteyvat-wiki/wiki-contracts/geography';
+import type { LocaleCode } from '@inteyvat-wiki/wiki-contracts/language';
 import { ConvertRaw } from './utils/convert_raw';
 import { map_text_lines } from './utils/map_text';
 import { images } from './utils/images';
 import { pipeline_config } from './utils/config';
 
-export function convert_region_intro(record: RegionIntro, store = images, cacheFile = pipeline_config.resources.caches.regionIntroImages): GeographyRegionIntro {
+export function convert_region_intro(record: RegionIntro, lang: LocaleCode, store = images,
+    cacheFile = pipeline_config.resources.caches.regionIntroImages): GeographyRegionIntro {
     const { id } = record;
     const source = ConvertRaw.get_region_intro(record);
-    if (!source.title.trim() || !source.description.trim()) throw new Error(`Missing original region introduction text: ${id}`);
+    // Historical sources were selected using these two verified text editions.
+    // Keep the same page in other languages even where the original is unavailable.
+    if ((lang === 'zh_hans' || lang === 'en') && (!source.title.trim() || !source.description.trim()))
+        throw new Error(`Missing original region introduction text: ${id} (${lang})`);
     const backgrounds = [...new Set(regionIntroBackgrounds(id).map(image => {
         if (image.kind === 'bundled') {
             const url = store.fromBundled(image.path, 'geography/region-intros');

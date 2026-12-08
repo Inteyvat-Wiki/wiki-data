@@ -5,6 +5,9 @@ import { pipeline_config } from './config';
 import { imageName, readPngHeader, preferImage, resolveBundledImage } from '@inteyvat-wiki/resource-tools';
 
 export const prefer_image = preferImage;
+function file_stamp(stat: fs.Stats) {
+    return `${stat.dev}:${stat.ino}:${stat.size}:${stat.mtimeMs}:${stat.ctimeMs}`;
+}
 export function image_basename(reference: string): string {
     return path.posix.basename(reference.replaceAll('\\', '/')).replace(/\.(?:png|tga|jpe?g)$/i, '');
 }
@@ -12,7 +15,7 @@ export function image_basename(reference: string): string {
 /** One source index and output-scoped collision registry for every exporter. */
 export class ImageStore {
     private index?: Map<string, string>;
-    private copied = new Map<string, string>();
+    private copied = new Map<string, { source: string; sourceStamp: string; targetStamp: string }>();
     readonly failures = new Set<string>();
     readonly requests = new Set<string>();
     readonly missing = new Set<string>(); // Exact, extractable fromName misses only.
@@ -75,15 +78,22 @@ export class ImageStore {
         if (!file) { this.failures.add(relative); return null; }
         file = path.resolve(file);
         let target = requested, suffix = 0;
-        while (this.copied.has(target) && this.copied.get(target) !== file) {
+        while (this.copied.has(target) && this.copied.get(target)?.source !== file) {
             target = requested.replace(/\.png$/, `_${++suffix}.png`);
         }
+        const url = '/images/' + path.relative(root, target).split(path.sep).join('/');
         try {
-            // Re-copy on a new generation, even when the registry remembers the name.
+            const sourceStamp = file_stamp(fs.statSync(file));
+            const previous = this.copied.get(target);
+            if (previous?.sourceStamp === sourceStamp) {
+                const published = fs.lstatSync(target, { throwIfNoEntry: false });
+                if (published?.isFile() && file_stamp(published) === previous.targetStamp) return url;
+            }
+            // Restore removed/changed outputs, but do not recopy shared art for each locale.
             fs.mkdirSync(path.dirname(target), { recursive: true });
             fs.copyFileSync(file, target);
-            this.copied.set(target, file);
-            return '/images/' + path.relative(root, target).split(path.sep).join('/');
+            this.copied.set(target, { source: file, sourceStamp, targetStamp: file_stamp(fs.lstatSync(target)) });
+            return url;
         } catch (cause) {
             if ((cause as NodeJS.ErrnoException).code === 'ENOENT'
                 && !fs.statSync(file, { throwIfNoEntry: false })) {

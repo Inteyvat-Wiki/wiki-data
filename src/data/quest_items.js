@@ -2,7 +2,7 @@
 // 目录大致按时期维护；导出列表按时期倒序，同期沿用此处顺序。
 // 嵌套组仍决定合并页面与封面，组内顺序不要随列表重排。
 const data = {
-    // 1.x 时期
+    // #region quest_items:1.x 1.x 时期
     "dvalin_tear": {
         "crimson_crystal": "QuestItem 100135",                                                     // 赤色的结晶
         "teardrop_crystal-v1.x-0": "QuestItem 100158",                                             // 泪滴结晶
@@ -426,8 +426,9 @@ const data = {
         "pale_blue_crystal": "QuestItem 100822",                                                   // 浅蓝色的水晶
     },
     "illegible_notes": "QuestItem 100845",                                                         // 笔迹已经模糊的笔记
+    // #endregion quest_items:1.x
 
-    // 2.x 时期
+    // #region quest_items:2.x 2.x 时期
     "yellowed_letter": "QuestItem 100891",                                                         // 泛黄的信件
     "special_sakura_bloom": "QuestItem 101517",                                                    // 特殊的绯樱绣球
     "thunder_sakura_crab": "QuestItem 101518",                                                     // 生活在雷樱树旁的螃蟹
@@ -891,8 +892,9 @@ const data = {
     "sea_saltcrusted_key": "QuestItem 101917",                                                     // 沾有海盐的钥匙
     "twilight_theater_heads_notes": "QuestItem 101993",                                            // 暮夜剧团团长的手稿
     "mysterious_letter": "QuestItem 101900",                                                       // 神秘来信
+    // #endregion quest_items:2.x
 
-    // 3.x 时期
+    // #region quest_items:3.x 3.x 时期
     "fresh_nilotpala_lotus": "QuestItem 101951",                                                   // 新鲜的月莲
     "tighnaris_introduction_letter": "QuestItem 101928",                                           // 提纳里的介绍信
     "package_of_canned_knowledge": "QuestItem 101930",                                             // 罐装知识包裹
@@ -1249,8 +1251,9 @@ const data = {
     "the_great_escape_prop_book": "QuestItem 120340",                                              // 《绝境高飞》道具书
     "prince_qubads_intaglio": "QuestItem 120387",                                                  // 科巴德王子的印珠
     "absolutionseekers_testament": "QuestItem 120462",                                             // 负罪求赎者所遗
+    // #endregion quest_items:3.x
 
-    // 4.x 时期
+    // #region quest_items:4.x 4.x 时期
     "fibery_romaritime_flowers": "QuestItem 120572",                                               // 纤维型海露花
     "magic_pocket": "QuestItem 120575",                                                            // 魔术口袋
     "magic_pocket_materials": "QuestItem 120574",                                                  // 魔术口袋制作材料
@@ -1583,8 +1586,9 @@ const data = {
     },
     "fell_dragons_picturebook": "QuestItem 121016",                                                // 「邪龙」绘卷
     "dreams_of_the_ancient_capital": "QuestItem 121017",                                           // 《旧都梦夜奇谭》
+    // #endregion quest_items:4.x
 
-    // 5.x 时期
+    // #region quest_items:5.x 5.x 时期
     "ateas_talisman": "QuestItem 121051",                                                          // 阿伽娅的护身符
     "uthabiti": "QuestItem 120984",                                                                // 「乌沙博蒂」
     "aminas_coin_pouch": "QuestItem 121030",                                                       // 阿米娜的钱袋
@@ -1756,8 +1760,9 @@ const data = {
     },
     "lavawalkers_resolution": "QuestItem 121298",                                                  // 渡火者的决绝
     "easybreeze_badge": "QuestItem 121301",                                                        // 悠悠徽章
+    // #endregion quest_items:5.x
 
-    // 6.x 时期
+    // #region quest_items:6.x 6.x 时期
     "portable_kuuvahki_charging_component": "QuestItem 121240",                                    // 便携式月矩力充能元件
     "medicine_from_the_curatorium_of_secrets": "QuestItem 121311",                                 // 「秘闻馆」提供的治疗药
     "toolkit": "QuestItem 121357",                                                                 // 工具包
@@ -1891,8 +1896,9 @@ const data = {
     "witness_of_the_moon": "QuestItem 121583",                                                     // 「望月的见证」
     "lost_flower_of_ancient_times": "QuestItem 121588",                                            // 失落的远古之花
     "family_portrait_by_mamere": "QuestItem 121606",                                               // 玛梅赫画的「全家福」
+    // #endregion quest_items:6.x
 
-    // 7.x 时期
+    // #region quest_items:7.x 7.x 时期
     "cat_food-v7.0": "QuestItem 121413",                                                           // 猫粮
     "red_key-group": {
         "red_key": "QuestItem 121442",                                                             // 赤钥匙
@@ -2024,8 +2030,9 @@ const data = {
     // "quest_item_121649": "QuestItem 121649",                                                   // 测试占位；无可查询的英文道具
     // "quest_item_121607": "QuestItem 121607",                                                   // 测试道具名；正式正文由阅读物目录收录
     // "quest_item_121608": "QuestItem 121608",                                                   // 测试道具名；正式正文由阅读物目录收录
+    // #endregion quest_items:7.x
 
-    // 7.1 时期
+    // #region quest_items:7.1 7.1 时期
     "high_level_access_card-group": {
         "high_level_access_card-v7.1-0": "QuestItem 121709",                                      // 高级权限卡
         "high_level_access_card-v7.1-1": "QuestItem 121710",                                      // 高级权限卡
@@ -2040,8 +2047,9 @@ const data = {
     // "quest_item_121703": "QuestItem 121703",                                                   // （test）徽章；只有测试文案
     // "quest_item_121704": "QuestItem 121704",                                                   // （test）玩具；只有测试文案
     // "okurov_town_sewer_system_design_plan": "QuestItem 121730",                                  // 道具描述标明不进包；正文保留于阅读物
+    // #endregion quest_items:7.1
 
-    // 7.2 时期
+    // #region quest_items:7.2 7.2 时期
     "worksite_key": "QuestItem 121708",                                                           // 工区钥匙
     "power_module": "QuestItem 121711",                                                           // 供能模块
     "treeheart_prism": "QuestItem 121712",                                                        // 树心的棱晶
@@ -2089,6 +2097,7 @@ const data = {
     "heart_of_the_abyssal_beast": "QuestItem 121768",                                              // 渊兽之心
     "snezhnaya_vestnik-11": "QuestItem 121769",                                                   // 至冬先驱报；关联完整报纸正文
     // "quest_item_121741": "QuestItem 121741",                                                   // (test)斯露德的手镯；道具缺英文，实际对白已由任务收录
+    // #endregion quest_items:7.2
 };
 
 export default data;

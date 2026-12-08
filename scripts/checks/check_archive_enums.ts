@@ -1,3 +1,4 @@
+import { PUBLISHED_LANGUAGE_CODES, sourceLanguage } from '../../src/utils/language.cjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import genshindb from '../../src/utils/genshin';
@@ -48,7 +49,7 @@ assert.throws(() => ConvertRaw.get_archive_relation_category('future_category'),
 assert.throws(() => ConvertRaw.get_archive_relation_role('future_role'), /Unmapped relation role/);
 assert.throws(() => ConvertRaw.get_archive_section_kind('future:123'), /Unmapped section kind/);
 assert.equal(ConvertRaw.get_archive_section_kind('biography:123'), 'biography:123');
-for (const lang of ['zh_hans', 'en'] as const) for (const category of ['serenitea', 'tcg', 'miliastra', 'misc'] as const) {
+for (const lang of PUBLISHED_LANGUAGE_CODES) for (const category of ['serenitea', 'tcg', 'miliastra', 'misc'] as const) {
     const records = category === 'misc' ? MiscData.get_records(lang) : ArchiveData.get_records(category, lang);
     const before = JSON.stringify(records);
     for (const { record } of select_directory_records<(typeof records)[number]>(records, archive_directories[category])) {
@@ -64,8 +65,8 @@ for (const lang of ['zh_hans', 'en'] as const) for (const category of ['serenite
 }
 const source_ids = new Map(select_directory_records(ArchiveData.get_records('tcg', 'en'), archive_directories.tcg)
     .map(entry => [entry.id, entry.source_id]));
-for (const lang of ['zh_hans', 'en']) {
-    const language = lang === 'en' ? genshindb.Language.English : genshindb.Language.ChineseSimplified;
+for (const lang of PUBLISHED_LANGUAGE_CODES) {
+    const language = sourceLanguage(lang);
     const pages = JSON.parse(fs.readFileSync(`data/${lang}/tcg/pages.json`, 'utf8'));
     for (const page of pages.filter((p: any) => p.type === 'card')) {
         const raw = genshindb.tcg(source_ids.get(page.id)!, { resultLanguage: language, queryLanguages: [language], matchIds: true, matchNames: false, matchAltNames: false })!;

@@ -13,6 +13,7 @@ import { add_map_mask_groups } from '../../src/utils/map_mask_groups';
 import { prepare_map_export } from '../../src/utils/map_preflight';
 import { ConvertRaw } from '../../src/utils/convert_raw';
 import type { ExportMapScene as MapScene } from '@inteyvat-wiki/wiki-contracts/export';
+import { PUBLISHED_LANGUAGE_CODES, type LocaleCode } from '@inteyvat-wiki/wiki-contracts/language';
 const record = (kind:string, id:string, data:Record<string,unknown>):MapRecord => ({schema:1,kind:kind as MapRecord['kind'],id,name:'Original',description:'',texts:[],relations:[],data,source:{file:'test',id:'1',fields:[],hashes:[]},diagnostics:[]});
 const directory = () => ({schema:1,scenes:{chosen:{source:'scene-3',labels:[] as string[],places:['point-3-1'],areas:['world-area-1','world-area-2'],maskGroups:{}}}});
 const fixtures = () => {
@@ -22,23 +23,23 @@ const fixtures = () => {
     return [record('scene','scene-3',{scene_id:3}), record('resource','base',{category:'base-tile',scene_id:3}),
         record('point','point-3-1',{scene_id:3,position:{x:1,z:2}}), parent, child];
 };
-test('preflight reports bilingual directory drift, missing base and newly ungrouped covers together', () => {
+test('preflight reports localized directory drift, missing base and newly ungrouped covers together', () => {
     const value = directory();
     value.scenes.chosen.labels.push('map-place-stale');
     const mask = record('resource', 'resource-atlas-new', { scene_id: 3, category: 'atlas-image', asset_name: 'Cover',
         image_file: path.join(os.tmpdir(), 'absent-map-preflight-asset', 'cover.png'),
         display_geometry: {space: 'world-xz', corners: [{x:0,y:0},{x:0,y:1},{x:1,y:1},{x:1,y:0}]} });
-    const read = (lang: 'zh_hans' | 'en') => [...fixtures().filter(r => lang === 'en' || r.id !== 'base'), mask];
+    const read = (lang: LocaleCode) => [...fixtures().filter(r => lang !== 'ja' || r.id !== 'base'), mask];
     assert.throws(() => prepare_map_export(false, read, value), error => {
         const message = String(error);
         assert.match(message, /4 issue\(s\)/);
-        assert.match(message, /\[zh_hans\] Selected map scene has no native base/);
-        assert.match(message, /\[zh_hans, en\] Missing or mismatched map directory source: chosen\/labels\/map-place-stale/);
-        assert.match(message, /\[zh_hans, en\] Mask requires explicit directory grouping: chosen\/resource-atlas-new/);
+        assert.match(message, /\[ja\] Selected map scene has no native base/);
+        assert(message.includes(`[${PUBLISHED_LANGUAGE_CODES.join(', ')}] Missing or mismatched map directory source: chosen/labels/map-place-stale`));
+        assert(message.includes(`[${PUBLISHED_LANGUAGE_CODES.join(', ')}] Mask requires explicit directory grouping: chosen/resource-atlas-new`));
         assert.match(message, /Missing or unreadable map mask image file/);
         return true;
     });
-    assert.equal(prepare_map_export(true, read, value).size, 2);
+    assert.equal(prepare_map_export(true, read, value).size, 15);
 });
 test('directory-selected client outline projects x/z once and omits extraction and height fields', () => {
     const points = [{ x: 10, y: 500, z: -16 }, { x: 5, z: 30 }, { x: -1, z: 2 }];

@@ -1,18 +1,21 @@
 import type { TaskSubtitleRecord, TaskSubtitleDialogRow as Row } from '@inteyvat-wiki/genshin-db';
+import type { LocaleCode } from '@inteyvat-wiki/wiki-contracts/language';
 import type { TaskDialog } from '../../types/task';
 import { has_conflicting_bubble_text } from './lua_bubble_rules';
 import type { LuaCall } from './task_lua';
 
-export type SubtitleLanguage = 'en' | 'zh_hans';
+export type SubtitleLanguage = LocaleCode;
 type Query = (id: number, lang: SubtitleLanguage) => TaskSubtitleRecord | undefined;
 type Line = {dialog: TaskDialog; duration?: number};
 const shard = (id: number) => 1 + Math.floor(id / 1000) % 64;
 
 export class SubtitleTables {
     private reference = new Map<number, TaskSubtitleRecord>();
-    private english = new Map<number, TaskSubtitleRecord['textMap']>();
+    private translated = new Map<SubtitleLanguage, Map<number, TaskSubtitleRecord['textMap']>>();
     private reported = new Set<string>();
     constructor(private query: Query) {}
+
+    releaseLocale(lang: SubtitleLanguage) { this.translated.delete(lang); }
 
     warn(message: string) {
         if (!this.reported.has(message)) { this.reported.add(message); console.warn('task subtitles: ' + message); }
@@ -32,8 +35,10 @@ export class SubtitleTables {
         if (!hash) return;
         if (lang === 'zh_hans') return this.table(hash).textMap[hash];
         const key = shard(hash);
-        if (!this.english.has(key)) this.english.set(key, this.read(key, lang).textMap);
-        return this.english.get(key)![hash];
+        let textMaps = this.translated.get(lang);
+        if (!textMaps) this.translated.set(lang, textMaps = new Map());
+        if (!textMaps.has(key)) textMaps.set(key, this.read(key, lang).textMap);
+        return textMaps.get(key)![hash];
     }
     private npc(id: number, lang: SubtitleLanguage) {
         return Number.isSafeInteger(id) && id > 0 ? this.text(this.table(id).npcNameHashes[id], lang) : undefined;

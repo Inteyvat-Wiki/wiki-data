@@ -206,12 +206,14 @@ export class CatalogueDocument {
             const frequency = new Map<number, number>();
             for (const column of columns) frequency.set(column, (frequency.get(column) || 0) + 1);
             const commentColumn = [...frequency.keys()].sort((a, b) => frequency.get(b)! - frequency.get(a)! || a - b)[0];
+            const regionScope = path.at(-1) ?? this.filename.replace(/^.*[/\\]/, '').replace(/\.[^.]+$/, '');
             for (const placement of placements.values()) {
                 const lines: string[] = [];
                 let version: string | undefined;
                 for (const entry of placement.entries) {
                     if (markVersionSections && entry.version !== undefined && entry.version !== version) {
-                        lines.push(`${indentation}// @version ${entry.version}`);
+                        if (version !== undefined) lines.push(`${indentation}// #endregion ${regionScope}:${version}`);
+                        lines.push(`${indentation}// #region ${regionScope}:${entry.version}`);
                         version = entry.version;
                     }
                     const prefix = entry.key === undefined ? '' : `${JSON.stringify(entry.key)}: `;
@@ -226,6 +228,9 @@ export class CatalogueDocument {
                         code[code.length - 1] = last + ' '.repeat(Math.max(1, (commentColumn ?? (last.length + 1)) - last.length)) + '// ' + label;
                     }
                     lines.push(...code);
+                }
+                if (markVersionSections && version !== undefined) {
+                    lines.push(`${indentation}// #endregion ${regionScope}:${version}`);
                 }
                 edits.push({start: placement.start, end: placement.end, text: (placement.inline ? this.newline : '')
                     + lines.join(this.newline) + this.newline + placement.continuation});

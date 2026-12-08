@@ -1,3 +1,4 @@
+import type { LocaleCode } from '@inteyvat-wiki/wiki-contracts/language';
 import type { MapRecord } from '@inteyvat-wiki/genshin-db';
 import type { MapMaskConditions } from '@inteyvat-wiki/wiki-contracts/map';
 import type { TaskStepCondition, TaskStepReference } from '../types/task';
@@ -8,7 +9,7 @@ import { map_layer_write } from './map_state_replay';
 
 /** Convert exact upstream layer relations and normalized writes, never asset-name guesses. */
 export function add_map_layer_conditions(scene: MapScene, records: MapRecord[], sources: ReadonlyMap<string, MapRecord>,
-    _lang: 'zh_hans' | 'en', references: ReadonlyMap<number, TaskStepReference>) {
+    _lang: LocaleCode, references: ReadonlyMap<number, TaskStepReference>) {
     const byId = new Map(records.map(record => [record.id, record]));
     const names = new Map<string, MapExport<TaskStepCondition>>();
     for (const floor of scene.layers) {

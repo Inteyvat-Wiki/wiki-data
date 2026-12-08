@@ -1,3 +1,4 @@
+import { PUBLISHED_LANGUAGE_CODES } from '@inteyvat-wiki/wiki-contracts/language';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -20,13 +21,13 @@ for (const name of ['../escape', 'ids', 'bad/name']) assert.throws(() => export_
     files, { [name]: {} }), /Invalid common export name/);
 
 // Publish the same cross-category context as the formal dataset, only in a temp directory.
-for (const lang of ['zh_hans', 'en']) for (const category of fs.readdirSync(`data/${lang}`)) {
+for (const lang of PUBLISHED_LANGUAGE_CODES) for (const category of fs.readdirSync(`data/${lang}`)) {
     const pages = `data/${lang}/${category}/pages.json`;
     if (!fs.existsSync(pages)) continue;
     const target = path.join(root, lang, category, 'pages.json');
     fs.mkdirSync(path.dirname(target), { recursive: true }); fs.copyFileSync(pages, target);
 }
-for (const lang of ['zh_hans', 'en'] as const) for (const [category, gen] of Object.entries({ serenitea: gen_serenitea, tcg: gen_tcg, miliastra: gen_miliastra, misc: gen_misc })) {
+for (const lang of PUBLISHED_LANGUAGE_CODES) for (const [category, gen] of Object.entries({ serenitea: gen_serenitea, tcg: gen_tcg, miliastra: gen_miliastra, misc: gen_misc })) {
     gen(lang, path.join(root, lang, category)); // No global output setup or CLI post-processing.
     const common = directory_common(category as Parameters<typeof directory_common>[0]);
     for (const [name, expected] of Object.entries(common)) assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, 'common', category, name + '.json'), 'utf8')), expected);

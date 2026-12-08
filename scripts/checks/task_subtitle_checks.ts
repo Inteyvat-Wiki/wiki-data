@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { gameLanguageCode } from '../../src/utils/language.cjs';
 import { pipeline_config } from '../../src/utils/config';
 import { get_task_subtitles, task_subtitle_placements } from '../../src/utils/task_subtitles';
 
@@ -67,7 +68,7 @@ export function compare_subtitle_baseline(directory: string) {
     try {
         const n = task_subtitle_placements('narration'), b = task_subtitle_placements('speech_bubble');
         for (const lang of ['zh_hans', 'en'] as const) {
-            const baseline = JSON.parse(fs.readFileSync(path.join(directory, lang === 'en' ? 'EN' : 'CHS', 'tasksubtitles.json'), 'utf8'));
+            const baseline = JSON.parse(fs.readFileSync(path.join(directory, gameLanguageCode(lang), 'tasksubtitles.json'), 'utf8'));
             assert(Object.keys(baseline).length && Object.entries(baseline).every(([key, row]: [string, any]) =>
                 String(row.id) === key && row.narrations && row.bubbles), 'Expected a pre-migration quest-keyed subtitle export');
             const quests = new Set([...Object.keys(baseline).map(Number), ...n.keys(), ...b.keys()]);

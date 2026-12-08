@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import db, { initialize_genshin, genshin_source_info } from '../../src/utils/genshin';
+import { sourceLanguage } from '../../src/utils/language.cjs';
 import { get_output_root } from '../../src/utils/output';
 import { convert_outfit_records } from '../../src/outfit';
 import { export_category } from '../../src/utils/page';
@@ -23,11 +24,12 @@ assert.equal(chosen.size, ids.length, 'Duplicate sample ID');
 const entries = Object.entries(directory.glider).filter(([, source]) => typeof source === 'number' && chosen.has(source));
 assert.equal(entries.length, chosen.size, 'Sample IDs must be in the maintained glider export catalogue');
 const selected: OutfitDirectory = {character: {}, weapon: {}, glider: Object.fromEntries(entries)};
-await initialize_genshin({folders: ['windgliders']});
+const languages = ['zh_hans', 'en'] as const;
+await initialize_genshin({folders: ['windgliders'], locales: languages});
 const output = get_output_root();
 assert(!fs.existsSync(output), 'Sample requires a new output directory');
-const languages = [['zh_hans', db.Language.ChineseSimplified], ['en', db.Language.English]] as const;
-for (const [language, resultLanguage] of languages) {
+for (const language of languages) {
+    const resultLanguage = sourceLanguage(language);
     const records: OutfitSourceRecord[] = ids.map(id => {
         const data = db.windgliders(String(id), {matchIds: true, matchNames: false, matchAltNames: false, resultLanguage});
         assert(data && !Array.isArray(data) && typeof data !== 'string' && data.name, `Missing real windglider ${id}/${language}`);
@@ -40,7 +42,7 @@ for (const [language, resultLanguage] of languages) {
 }
 write_image_requests();
 fs.writeFileSync(process.argv[3], JSON.stringify({schema: 1, kind: 'real-windglider-sample', completeDataset: false, uploadAllowed: false,
-    versions: job.versions, ids: entries.map(([id, source]) => ({id, source})), languages: languages.map(([language]) => language),
+    versions: job.versions, ids: entries.map(([id, source]) => ({id, source})), languages,
     source: genshin_source_info()}, null, 2) + '\n', {flag: 'wx'});
 console.log(`Exported ${chosen.size} real windglider(s) in two languages. This is not a complete production dataset.`);
 }

@@ -2,7 +2,7 @@ import mapDirectory from '~/data/maps';
 import { inspect_map_directory, type MapSelection } from './map_directory';
 import { map_atlas_key, map_atlas_layouts, map_mask_controllers } from './map_atlas_layouts';
 import { statSync } from 'node:fs';
-import { get_map_records, map_languages, type MapLanguage } from './map_source';
+import { create_map_export_reader, map_languages, type MapLanguage } from './map_source';
 import type { MapRecord } from '@inteyvat-wiki/genshin-db';
 import { ConvertRaw } from './convert_raw';
 
@@ -57,8 +57,9 @@ function inspect_cross_scene_entries(records: MapRecord[], selection: MapSelecti
     return issues;
 }
 
-/** Run before any export writes. Equal failures from both languages are listed once. */
-export function prepare_map_export(catalogueOnly = false, read: (lang: MapLanguage) => MapRecord[] = get_map_records, directory: unknown = mapDirectory) {
+/** Run before any export writes. Equal failures across locales are listed once. */
+export function prepare_map_export(catalogueOnly = false, read: (lang: MapLanguage) => MapRecord[] = create_map_export_reader(),
+    directory: unknown = mapDirectory, retainRecords = true) {
     const issues = new Map<string, MapLanguage[]>();
     const records = new Map<MapLanguage, MapRecord[]>();
     const add = (lang: MapLanguage, issue: string) => {
@@ -70,7 +71,7 @@ export function prepare_map_export(catalogueOnly = false, read: (lang: MapLangua
         let source: MapRecord[];
         try { source = read(lang); }
         catch (error) { add(lang, error instanceof Error ? error.message : String(error)); continue; }
-        records.set(lang, source);
+        if (retainRecords) records.set(lang, source);
         if (!catalogueOnly) {
             const { selection, issues: directoryIssues } = inspect_map_directory(source, directory);
             for (const issue of [...directoryIssues, ...inspect_map_masks(source, selection), ...inspect_cross_scene_entries(source, selection)]) add(lang, issue);

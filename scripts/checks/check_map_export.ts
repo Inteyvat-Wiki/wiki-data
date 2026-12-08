@@ -4,6 +4,7 @@ import path from 'node:path';
 import { isMapCatalogue } from '@inteyvat-wiki/wiki-contracts/map';
 import { isExportMapScene, isExportMapSceneIndex } from '@inteyvat-wiki/wiki-contracts/export';
 import { readPngHeader } from '@inteyvat-wiki/resource-tools';
+import { PUBLISHED_LANGUAGE_CODES } from '@inteyvat-wiki/wiki-contracts/language';
 
 const root = path.resolve(process.argv[2] || process.env.WIKI_DATA_OUTPUT || 'data');
 const read = (name: string): unknown => JSON.parse(fs.readFileSync(path.join(root, name), 'utf8'));
@@ -14,8 +15,8 @@ function image(reference: string) {
     assert(file.startsWith(path.join(root, 'images') + path.sep), 'Image escaped its output directory');
     if (!checkedImages.has(file)) { readPngHeader(file); checkedImages.add(file); }
 }
-const sceneIds: string[][] = [];
-for (const language of ['zh_hans', 'en']) {
+const identities = new Map<string, unknown>();
+for (const language of PUBLISHED_LANGUAGE_CODES) {
     const catalogue = read(`${language}/map/catalogue.json`), index = read(`${language}/map/scenes.json`);
     assert(isMapCatalogue(catalogue), 'Invalid map catalogue'); assert(isExportMapSceneIndex(index), 'Invalid map scene index');
     const ids = new Set(catalogue.items.map(item => item.id));
@@ -62,8 +63,13 @@ for (const language of ['zh_hans', 'en']) {
         }
         for (const region of scene.regions) if (region.mesh) { image(region.mesh.texture); counts.meshes++; }
     }
-    sceneIds.push(index.scenes.map(scene => scene.id).sort());
+    identities.set(language, {
+        records: [...ids].sort(),
+        scenePlaces: index.scenes.map(scene => [scene.id, [...(scene.placeIds ?? [])].sort()]).sort(),
+    });
     console.log(JSON.stringify({ language, ...counts }));
 }
-assert.deepEqual(sceneIds[0], sceneIds[1], 'Language exports disagree on scene identities');
+for (const [language, ids] of identities) {
+    if (language !== 'en') assert.deepEqual(ids, identities.get('en'), `${language} map and en disagree on exported identities`);
+}
 console.log(`Verified ${checkedImages.size} distinct PNG references, scene counts, conditions, layers and record links.`);

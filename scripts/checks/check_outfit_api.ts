@@ -1,3 +1,4 @@
+import { PUBLISHED_LANGUAGE_CODES } from '@inteyvat-wiki/wiki-contracts/language';
 import assert from 'node:assert/strict';
 import { isOutfitItem, isOutfitPage } from '@inteyvat-wiki/wiki-contracts/outfit';
 
@@ -5,7 +6,7 @@ async function main() {
     const base = process.argv[2] || 'http://127.0.0.1:4000';
     const images = new Set<string>();
     let ids: string[] | undefined;
-    for (const language of ['zh_hans','en']) {
+    for (const language of PUBLISHED_LANGUAGE_CODES) {
         const response = await fetch(`${base}/api/outfits?lang=${language}`);
         assert.equal(response.status,200);
         const pages: unknown = await response.json();

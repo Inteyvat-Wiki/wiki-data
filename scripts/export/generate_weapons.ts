@@ -1,3 +1,4 @@
+import { PUBLISHED_LANGUAGE_CODES } from '@inteyvat-wiki/wiki-contracts/language';
 import path from 'node:path';
 import { gen_weapon } from '../../src/weapon';
 import { initialize_genshin } from '../../src/utils/genshin';
@@ -9,7 +10,7 @@ async function main() {
     const output = path.resolve(process.argv[2] || get_output_root());
     await initialize_genshin({ folders: ['weapons', 'materials'] });
     set_output_root(output);
-    for (const lang of ['zh_hans', 'en'] as const) {
+    for (const lang of PUBLISHED_LANGUAGE_CODES) {
         gen_weapon(lang, path.join(output, lang, 'weapon'));
     }
     console.log(`Weapons exported to ${output}`);

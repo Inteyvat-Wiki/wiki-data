@@ -10,9 +10,13 @@ export type MapLabelTextInput = MapRecord & {
 /** Wiki evidence records, before conversion to the public display contract.
  * The two resource-only kinds also occur in historical provider snapshots. */
 export type AssembledMapRecord = MapRecord;
+type CacheKind = 'worldAreas' | 'mapAreaConfigs' | 'maps' | 'mapBase' | 'mapFog' | 'mapEffects' |
+    'mapIcons' | 'mapLimitOutlines' | 'mapCrossScenes' | 'levelTags';
+type CacheReader = (kind: CacheKind, file: string) => unknown;
 export interface MapAssemblyOptions {
-    caches?: Partial<Record<'worldAreas' | 'mapAreaConfigs' | 'maps' | 'mapBase' | 'mapFog' | 'mapEffects' |
-        'mapIcons' | 'mapLimitOutlines' | 'mapCrossScenes' | 'levelTags', string>>;
+    caches?: Partial<Record<CacheKind, string>>;
+    read?: CacheReader;
     getLabelText?: () => MapLabelTextInput | undefined;
 }
 export function assembleMaps(source: readonly MapRecord[], options?: MapAssemblyOptions): AssembledMapRecord[];
+export function createMapCacheReader(load?: CacheReader): CacheReader;

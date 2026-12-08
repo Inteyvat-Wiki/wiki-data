@@ -5960,6 +5960,32 @@ const data = {
         "about_the_skeletal_remains_in_the_palace_of_glacial_reflections": "graeae_message-50", // 关于「冰映之镜宫」的骨骸…
         // #endregion graeae_message
     },
+    "lunar_arcana": {
+        // #region lunar_arcana
+        "lunar_arcanum_i_the_magician": "lunar_arcana-1",                    // 月谕圣牌·一·魔法师
+        "lunar_arcanum_ii_the_high_priestess": "lunar_arcana-2",             // 月谕圣牌·二·女祭司
+        "lunar_arcanum_iii_the_empress": "lunar_arcana-3",                   // 月谕圣牌·三·女皇
+        "lunar_arcanum_iv_the_emperor": "lunar_arcana-4",                    // 月谕圣牌·四·皇帝
+        "lunar_arcanum_v_the_hierophant": "lunar_arcana-5",                  // 月谕圣牌·五·圣职者
+        "lunar_arcanum_vi_the_lovers": "lunar_arcana-6",                     // 月谕圣牌·六·恋人
+        "lunar_arcanum_vii_the_chariot": "lunar_arcana-7",                   // 月谕圣牌·七·战车
+        "lunar_arcanum_viii_strength": "lunar_arcana-8",                     // 月谕圣牌·八·力量
+        "lunar_arcanum_ix_the_hermit": "lunar_arcana-9",                     // 月谕圣牌·九·隐者
+        "lunar_arcanum_x_the_wheel_of_fortune": "lunar_arcana-10",           // 月谕圣牌·十·命运之轮
+        "lunar_arcanum_xi_justice": "lunar_arcana-11",                       // 月谕圣牌·十一·正义
+        "lunar_arcanum_xii_the_hanged_man": "lunar_arcana-12",               // 月谕圣牌·十二·倒吊人
+        "lunar_arcanum_xiii_death": "lunar_arcana-13",                       // 月谕圣牌·十三·死神
+        "lunar_arcanum_xiv_temperance": "lunar_arcana-14",                   // 月谕圣牌·十四·节制
+        "lunar_arcanum_xv_the_devil": "lunar_arcana-15",                     // 月谕圣牌·十五·魔鬼
+        "lunar_arcanum_xvi_the_tower": "lunar_arcana-16",                    // 月谕圣牌·十六·塔
+        "lunar_arcanum_xvii_the_star": "lunar_arcana-17",                    // 月谕圣牌·十七·星
+        "lunar_arcanum_xviii_the_moon": "lunar_arcana-18",                   // 月谕圣牌·十八·月亮
+        "lunar_arcanum_xix_the_sun": "lunar_arcana-19",                      // 月谕圣牌·十九·太阳
+        "lunar_arcanum_xx_judgment": "lunar_arcana-20",                      // 月谕圣牌·二十·审判
+        "lunar_arcanum_xxi_the_world": "lunar_arcana-21",                    // 月谕圣牌·二十一·世界
+        "lunar_arcanum_xxii_the_fool": "lunar_arcana-22",                    // 月谕圣牌·二十二·愚者
+        // #endregion lunar_arcana
+    },
 };
 
 export default data;

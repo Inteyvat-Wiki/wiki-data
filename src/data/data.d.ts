@@ -46,7 +46,7 @@ export type MiliastraHallGroups = Array<[`hall-${number}`, `hall-${number}`]>;
 // Unlike the parsed selection, maintained map lists contain arrays, not Sets.
 export interface MapDirectoryScene {
     source: `scene-${number}`;
-    title?: { zh_hans: string; en: string };
+    title?: { zh_hans: string; en: string } & Partial<Record<import('@inteyvat-wiki/wiki-contracts/language').LocaleCode, string>>;
     boundary?: `resource-boundary-${string}`;
     places: string[];
     labels: string[];

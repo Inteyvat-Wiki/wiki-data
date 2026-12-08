@@ -8,7 +8,7 @@ import { map_id } from './map_catalogue';
 import { map_initial_state, map_state_write, map_level_state, map_level_write } from './map_state_replay';
 import { map_mask_controllers } from './map_atlas_layouts';
 
-type Locale = 'zh_hans' | 'en';
+import type { LocaleCode as Locale } from '@inteyvat-wiki/wiki-contracts/language';
 // A record's generic name can be a developer comment or an asset filename.
 // Only an explicitly named TextMap entry is eligible as original display text.
 function original_name(record?: MapRecord): string {

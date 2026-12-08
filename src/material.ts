@@ -50,18 +50,19 @@ export function get_material(name: string, lang: Lang, type: string): ExportDocu
             icon: ConvertRaw.get_images_url(food_data.images.filename_icon, `material/${name}/${name}_icon`),
             star: food_data.rarity,
             type,
-            info: [],
+            info: [
+                {
+                    title: message(`material.type`),
+                    description: food_data.filterText,
+                    type: 'description' as const,
+                },
+            ],
         };
 
         if (ConvertRaw.food_kind(food_data.foodtype) === 'normal') {
             for (let key of ['suspicious', 'normal', 'delicious'] as const) {
                 if (!food_data || !food_data[key]) continue;
                 res.info.push(
-                    {
-                        title: message(`material.type`),
-                        description: food_data.filterText,
-                        type: 'description' as const,
-                    },
                     {
                         title: message(`material.description`),
                         description: food_data[key].description,
@@ -76,11 +77,6 @@ export function get_material(name: string, lang: Lang, type: string): ExportDocu
             }
         } else {
             res.info.push(
-                {
-                    title: message(`material.type`),
-                    description: food_data.filterText,
-                    type: 'description' as const,
-                },
                 {
                     title: message(`material.base_food`),
                     description: food_data.baseDishName!,

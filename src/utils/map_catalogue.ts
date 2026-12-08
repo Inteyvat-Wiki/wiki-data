@@ -5,7 +5,7 @@ import { map_text_lines } from './map_text';
 import { ConvertRaw } from './convert_raw';
 import { map_dungeon_link, type MapDungeonPage } from './map_dungeon_links';
 
-type Locale = 'zh_hans' | 'en';
+import type { LocaleCode as Locale } from '@inteyvat-wiki/wiki-contracts/language';
 
 /** Original text is escaped once; the Wiki only renders the converted document. */
 export function escape_map_text(value: string) {

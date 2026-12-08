@@ -4,7 +4,7 @@
 // 时期是导航用的粗分，不用于推定单个任务的首次上线版本。
 const data = {
     "archon_quests": {
-        // 1.x 时期
+        // #region archon_quests:1.x 1.x 时期
         "wanderers_trail": "Quest 351",                                                    // 流浪者的足迹
         "birds_eye_view": "Quest 352",                                                     // 鸟瞰风物 | 捕风的异乡人
         "unexpected_power": "Quest 353",                                                   // 异常的权柄 | 捕风的异乡人
@@ -73,8 +73,9 @@ const data = {
         "a_path_through_the_storm": "Quest 2000",                                          // 冲破雷暴之法 | 振袖秋风问红叶
         "the_crux_clash": "Quest 2001",                                                    // 南十字武斗会 | 振袖秋风问红叶
         "follow_the_wind": "Quest 2002",                                                   // 一路随风 | 振袖秋风问红叶
+        // #endregion archon_quests:1.x
 
-        // 2.0 时期
+        // #region archon_quests:2.0 2.0 时期
         "three_wishes": "Quest 2003",                                                      // 三个心愿 | 不动鸣神，恒常乐土
         "the_meaning_of_meaningless_waiting": "Quest 2004",                                // 无意义的等待的意义 | 不动鸣神，恒常乐土
         "to_treat_the_wellmeaning_well": "Quest 2005",                                     // 愿仁义之人被仁义以待 | 不动鸣神，恒常乐土
@@ -86,8 +87,9 @@ const data = {
 
         "amidst_stormy_judgment": "Quest 2008",                                            // 在审判的雷鸣声中 | 无念无想，泡影断灭
         "in_the_name_of_the_resistance": "Quest 2009",                                     // 以反抗之人的名义 | 无念无想，泡影断灭
+        // #endregion archon_quests:2.0
 
-        // 2.1 时期
+        // #region archon_quests:2.1 2.1 时期
         "sword_fish_resistance": "Quest 2010",                                             // 剑与鱼与反抗者 | 千手百眼，天下人间
         "those_who_yearn_for_the_gods_gaze": "Quest 2014",                                 // 渴求神明注视之人 | 千手百眼，天下人间
         "delusion": "Quest 2015",                                                          // 邪眼 | 千手百眼，天下人间
@@ -97,27 +99,31 @@ const data = {
         "duel_before_the_throne": "Quest 2019",                                            // 御前决斗 | 千手百眼，天下人间
         "the_omnipresent_god": "Quest 2020",                                               // 千手百眼 | 千手百眼，天下人间
         "wishes": "Quest 2021",                                                            // 愿望 | 千手百眼，天下人间
+        // #endregion archon_quests:2.1
 
-        // 2.4 时期
+        // #region archon_quests:2.4 2.4 时期
         "jade_chamber_rising": "Quest 11009",                                              // 琼台玉阁 | 风起鹤归
         "seagaze_sunset": "Quest 11013",                                                   // 鸣海栖霞 | 风起鹤归
         "bygones_times_like_dust_passing": "Quest 11014",                                  // 往事如尘 | 风起鹤归
         "where_the_heart_finds_rest": "Quest 11015",                                       // 此心安处 | 风起鹤归
+        // #endregion archon_quests:2.4
 
-        // 2.6 时期
+        // #region archon_quests:2.6 2.6 时期
         "in_the_depths_an_unexpected_reunion": "Quest 8004",                               // 渊底不期的再会 | 回响渊底的安魂曲
         "the_grave_of_the_guarded": "Quest 8005",                                          // 被守护者的灵柩 | 回响渊底的安魂曲
         "memories_of_inteyvat": "Quest 8006",                                              // 因提瓦特的记忆 | 回响渊底的安魂曲
         "the_black_serpent_knights_glory": "Quest 8007",                                   // 黑蛇骑士的荣光 | 回响渊底的安魂曲
+        // #endregion archon_quests:2.6
 
-        // 2.7 时期
+        // #region archon_quests:2.7 2.7 时期
         "the_unexpected_guest": "Quest 1019",                                              // 意外之客 | 危途疑踪
         "chasmic_maze": "Quest 1028",                                                      // 岩下迷境 | 危途疑踪
         "danger_all_around": "Quest 1029",                                                 // 危机四伏 | 危途疑踪
         "end_of_the_line": "Quest 1030",                                                   // 穷途末路 | 危途疑踪
         "at_tunnels_end_light": "Quest 1031",                                              // 绝处逢生 | 危途疑踪
+        // #endregion archon_quests:2.7
 
-        // 3.x 时期
+        // #region archon_quests:3.x 3.x 时期
         "a_forest_of_change": "Quest 3000",                                                // 林中遇变 | 穿越烟帷与暗林
         "further_observation": "Quest 3001",                                               // 疗养观察 | 穿越烟帷与暗林
         "chronic_illness": "Quest 3002",                                                   // 痼疾 | 穿越烟帷与暗林
@@ -158,8 +164,9 @@ const data = {
         "fortunemocking_pedigree": "Quest 8010",                                           // 嘲弄命运的资格 | 卡利贝尔
         "a_lamenter_at_fates_end": "Quest 8011",                                           // 命运尽头的垂泪者 | 卡利贝尔
         "portended_fate": "Quest 8012",                                                    // 既已写下的命运 | 卡利贝尔
+        // #endregion archon_quests:3.x
 
-        // 4.x 时期
+        // #region archon_quests:4.x 4.x 时期
         "soloists_prologue": "Quest 4004",                                                 // 独舞者的序幕 | 白露与黑潮的序诗
         "the_city_of_rains_and_remembrance": "Quest 4005",                                 // 细雨眷恋之城 | 白露与黑潮的序诗
         "lies_cast_shadows_under_gathered_lights": "Quest 4006",                           // 聚光灯下谎言成影 | 白露与黑潮的序诗
@@ -189,8 +196,9 @@ const data = {
         "cold_case_commission": "Quest 8019",                                              // 积存已久的委托 | 睡前故事
         "memories_that_should_not_exist": "Quest 8020",                                    // 不应存在的记忆 | 睡前故事
         "worldorder_narration": "Quest 8021",                                              // 以世界之格的诉说 | 睡前故事
+        // #endregion archon_quests:4.x
 
-        // 5.x 时期
+        // #region archon_quests:5.x 5.x 时期
         "natlan_a_new_adventure": "Quest 5000",                                            // 纳塔！新的旅程 | 荣花与炎日之途
         "pilgrimage_of_the_return_of_the_sacred_flame": "Quest 5001",                      // 归火圣夜巡礼 | 荣花与炎日之途
         "home_of_the_hot_springs": "Quest 5002",                                           // 温泉之乡 | 荣花与炎日之途
@@ -231,8 +239,9 @@ const data = {
         "flamelets": "Quest 6004",                                                         // 墟火 | 归途
         "smoldering": "Quest 6005",                                                        // 阴燃 | 归途
         "searing": "Quest 6006",                                                           // 逆焰 | 归途
+        // #endregion archon_quests:5.x
 
-        // 6.x 时期
+        // #region archon_quests:6.x 6.x 时期
         "where_the_moon_rises": "Quest 6000",                                              // 月亮升起的地方 | 雪浪与苍林之舞
         "reunion_beneath_the_moonlight": "Quest 6001",                                     // 于月光下重逢 | 雪浪与苍林之舞
         "in_the_shadows_of_night": "Quest 6002",                                           // 在夜的阴影中 | 雪浪与苍林之舞
@@ -274,8 +283,9 @@ const data = {
         "a_tower_unto_wisdom_and_folly": "Quest 6035",                                     // 妄念与真知的通天塔 | 道成千壑，因果异灭
         "truth_amongst_the_pages_of_purana": "Quest 6036",                                 // 虚空劫灰往世书 | 道成千壑，因果异灭
         "your_past_is_like_a_garden": "Quest 6038",                                        // 你的往事如一座花园 | 道成千壑，因果异灭
+        // #endregion archon_quests:6.x
 
-        // 7.0 时期
+        // #region archon_quests:7.0 7.0 时期
         "into_the_wind_into_the_frigid_north": "Quest 7011",                              // 逆风向苦寒之北 | 无神怜爱的雪国
         "gunfire_in_the_silent_lands": "Quest 7012",                                      // 沉寂之地的枪声 | 无神怜爱的雪国
         "great_deeds_on_the_tundra": "Quest 7013",                                        // 冰原上的伟业 | 无神怜爱的雪国
@@ -295,8 +305,9 @@ const data = {
         "quest_7010": "Quest 7010, File 7010",                                           // 隐藏；莱莱可的自白、死魂灵的夜曲关联
         // "quest_7002": "Quest 7002, File 7002",                                        // 源步骤标注废弃
         // "quest_7003": "Quest 7003, File 7003",                                        // 源任务标注废弃、未发布
+        // #endregion archon_quests:7.0
 
-        // 7.1 时期
+        // #region archon_quests:7.1 7.1 时期
         "light_and_shadow_intertwined": "Quest 7015",                                     // 溯见光影交织 | 白夜似梦初醒
         "sparks_converging_upon_the_tundra": "Quest 7016",                                // 星火交汇于冻原 | 白夜似梦初醒
         "one_move_left_to_make": "Quest 7017",                                            // 仅此一着 | 白夜似梦初醒
@@ -304,8 +315,9 @@ const data = {
         "delusion-v7.1": "Quest 7018",                                                    // 邪眼 | 往冥府的安魂歌
         "etched_in_time": "Quest 7019",                                                   // 被镌刻的时光 | 往冥府的安魂歌
         "black_feathers_scattered_at_parting": "Quest 7020",                              // 于饯别之时散落的黑羽 | 往冥府的安魂歌
+        // #endregion archon_quests:7.1
 
-        // 7.2 时期
+        // #region archon_quests:7.2 7.2 时期
         "like_melting_snow": "Quest 7030, File 3450324022827115066",                      // 如同消融的积雪 | 坏灭肇始之时
         "a_step_toward_the_future": "Quest 7031, File 16072349837766113727",              // 迈向未来的一步 | 坏灭肇始之时
 
@@ -322,9 +334,10 @@ const data = {
         "quest_7039": "Quest 7039, File 8416263974986488139",                             // 隐藏流程；无正式标题
         "quest_7040": "Quest 7040, File 8747105927402459818",                             // 隐藏流程；无正式标题
         "quest_7043": "Quest 7043, File 7380404241042837457",                             // 隐藏流程；无正式标题
+        // #endregion archon_quests:7.2
     },
     "story_quests": {
-        // 1.x 时期
+        // #region story_quests:1.x 1.x 时期
         "glide_with_the_wind": "Quest 481",                                                // 风之翼随风而起 | 风、勇气和翅膀
         "license_to_glide": "Quest 480",                                                   // 飞行的许可 | 风、勇气和翅膀
         "mondstadt_glider": "Quest 427",                                                   // 蒙德城的飞行者 | 风、勇气和翅膀
@@ -416,8 +429,9 @@ const data = {
         "shadow_of_the_past": "Quest 10120",                                               // 旧日的阴云 | 浪花不再归海
         "speech_and_etiquette": "Quest 10121",                                             // 谈吐与仪态 | 浪花不再归海
         "through_the_motions_to_the_heart": "Quest 10122",                                 // 循礼知心 | 浪花不再归海
+        // #endregion story_quests:1.x
 
-        // 2.x 时期
+        // #region story_quests:2.x 2.x 时期
         "a_private_commission": "Quest 12004",                                             // 私人委托 | 鹤与白兔的诉说
         "woven_wishes": "Quest 12005",                                                     // 丝织之愿 | 鹤与白兔的诉说
         "food_from_afar": "Quest 12006",                                                   // 他乡之食 | 鹤与白兔的诉说
@@ -463,8 +477,9 @@ const data = {
         "upon_the_plain_a_purple_shadow": "Quest 12037",                                   // 平野现紫影 | 陌野不识故人
         "through_the_mist_a_name_unveiled": "Quest 12038",                                 // 乱象识真面 | 陌野不识故人
         "ere_the_end_a_glance_back": "Quest 12039",                                        // 穷途望归路 | 陌野不识故人
+        // #endregion story_quests:2.x
 
-        // 3.x 时期
+        // #region story_quests:3.x 3.x 时期
         "the_start_of_contamination": "Quest 13000",                                       // 污染之始 | 没有答案的课题
         "into_the_hinterland": "Quest 13001",                                              // 深入腹地 | 没有答案的课题
         "heart_of_the_machine": "Quest 13002",                                             // 机械之心 | 没有答案的课题
@@ -499,8 +514,9 @@ const data = {
         "the_seeker_of_a_meteor_shower": "Quest 13030",                                    // 呼唤流星之人 | 拾星之旅
         "all_things_flawless_and_pure": "Quest 13031",                                     // 纯净无瑕之物 | 拾星之旅
         "a_flower_that_blooms_across_the_sky": "Quest 13032",                              // 横贯天际之花 | 拾星之旅
+        // #endregion story_quests:3.x
 
-        // 4.x 时期
+        // #region story_quests:4.x 4.x 时期
         "the_phantom_thiefs_reappearance": "Quest 14000",                                  // 怪盗重现人间 | 被遗忘的怪盗
         "the_magicians_secret": "Quest 14001",                                             // 魔术师的秘密 | 被遗忘的怪盗
         "the_truest_thing": "Quest 14002",                                                 // 真实之物 | 被遗忘的怪盗
@@ -554,8 +570,9 @@ const data = {
         "top_note_floral_debt": "Quest 14037",                                             // 前调·花债 | 花债血偿
         "middle_note_blood_due": "Quest 14038",                                            // 中调·血偿 | 花债血偿
         "base_note_auguste": "Quest 14039",                                                // 后调·奥古斯都 | 花债血偿
+        // #endregion story_quests:4.x
 
-        // 5.x 时期
+        // #region story_quests:5.x 5.x 时期
         "those_searching_for_the_mysterious_island": "Quest 15005",                        // 寻找神秘岛的人 | 寻找神秘岛的人
         "the_legend_of_the_mysterious_island": "Quest 15006",                              // 神秘岛的传说 | 神秘岛的传说
         "someone_trustworthy": "Quest 15007",                                              // 值得托付之人 | 神秘岛之旅
@@ -614,8 +631,9 @@ const data = {
         "all_devouring": "Quest 15036",                                                    // 吞星 | 星与夜的低语
         "heart_and_mind": "Quest 15037",                                                   // 心相 | 星与夜的低语
         "unbounded": "Quest 15038",                                                        // 无垠 | 星与夜的低语
+        // #endregion story_quests:5.x
 
-        // 6.x 时期
+        // #region story_quests:6.x 6.x 时期
         "a_mothers_last_wish": "Quest 16000",                                              // 一位母亲的遗愿 | 名为故事的魔法
         "a_prophecy_from_the_past": "Quest 16001",                                         // 来自过去的预言 | 名为故事的魔法
         "fates_accursed_wiles": "Quest 16002",                                             // 命运的诡计 | 名为故事的魔法
@@ -637,9 +655,10 @@ const data = {
         "a_knights_merit": "Quest 10011",                                                  // 骑士之勋绩 | 骑士之铭
         "a_knights_pursuit": "Quest 10012",                                                // 骑士之追缉 | 骑士之铭
         "a_knights_resolve": "Quest 10013",                                                // 骑士之决意 | 骑士之铭
+        // #endregion story_quests:6.x
     },
     "hangout_quests": {
-        // 1.x 时期
+        // #region hangout_quests:1.x 1.x 时期
         "adventurous_acquaintance": "Quest 19041",                                         // 属于冒险家的邂逅 | 美妙旅程
         "something_other_than_adventure": "Quest 19042",                                   // 冒险…以外的事？ | 美妙旅程
         "what_is_this_a_day_trip": "Quest 19043",                                          // 是郊游…还是冒险？ | 美妙旅程
@@ -694,8 +713,9 @@ const data = {
         "samachurl_herbal_soup": "Quest 19105",                                            // 丘丘人萨满的草药汤 | 猫与特调酒
         "special_cocktailing_condiments": "Quest 19106",                                   // 特殊的调酒辅料 | 猫与特调酒
         "exchanging_pointers": "Quest 19107",                                              // 调酒师之间的切磋 | 猫与特调酒
+        // #endregion hangout_quests:1.x
 
-        // 2.x 时期
+        // #region hangout_quests:2.x 2.x 时期
         "behind_his_back": "Quest 19111",                                                  // 背后的非议 | 家政官的日常工作
         "hosts_invitation": "Quest 19112",                                                 // 东道主的邀请 | 家政官的日常工作
         "thanks_for_your_hospitality": "Quest 19113",                                      // 多谢款待！ | 家政官的日常工作
@@ -757,8 +777,9 @@ const data = {
         "report_back": "Quest 19056",                                                      // 复命 | 风暴捕物帐
         "heizou_talks_fraud": "Quest 19057",                                               // 「鹿说诈骗」 | 风暴捕物帐
         "longsealed_mystery": "Quest 19060",                                               // 尘封的疑云 | 风暴捕物帐
+        // #endregion hangout_quests:2.x
 
-        // 3.x 时期
+        // #region hangout_quests:3.x 3.x 时期
         "a_mysterious_senior": "Quest 19170",                                              // 神秘前辈…？ | 难解之结
         "essential_classic": "Quest 19171",                                                // 必读经典 | 难解之结
         "early_learning_mechanism": "Quest 19172",                                         // 早教机关 | 难解之结
@@ -797,16 +818,18 @@ const data = {
         "fragrance_of_wine": "Quest 19096",                                                // 酒之香 | 鬼话与甜酒
         "taste_of_home": "Quest 19097",                                                    // 家之味 | 鬼话与甜酒
         "all_the_worlds_a_stage": "Quest 19098",                                           // 剧中剧 | 鬼话与甜酒
+        // #endregion hangout_quests:3.x
 
-        // 4.x 时期
+        // #region hangout_quests:4.x 4.x 时期
         "a_decision-v4.5": "Quest 19180",                                                  // 抉择 | 猫与随机数
         "mask": "Quest 19182",                                                             // 假面 | 猫与随机数
         "break": "Quest 19184",                                                            // 小憩 | 猫与随机数
         "detectives": "Quest 19185",                                                       // 真探 | 猫与随机数
         "closure": "Quest 19187",                                                          // 落定 | 猫与随机数
+        // #endregion hangout_quests:4.x
     },
     "event_quests": {
-        // 1.x 时期
+        // #region event_quests:1.x 1.x 时期
         "one_giant_step_for_alchemy": "Quest 40911",                                       // 炼金术，大突破？
 
         "unknown_star": "Quest 41111",                                                     // 未知之星 | 未知之星
@@ -857,8 +880,9 @@ const data = {
         "summer_vacation_proceed_with_caution": "Quest 40011",                             // 夏日征程！千万要注意安全 | 夏日征程！千万要注意安全
         "dodoking_of_the_sea_lying_in_wait": "Quest 40012",                                // 海中魔王！静候已久之人 | 海中魔王！静候已久之人
         "the_final_riddle_a_secret_uncovered": "Quest 40013",                              // 最终谜题！秘藏至今的答案 | 最终谜题！秘藏至今的答案
+        // #endregion event_quests:1.x
 
-        // 2.x 时期
+        // #region event_quests:2.x 2.x 时期
         "one_for_the_foodies_two_for_the_show": "Quest 40014",                             // 一筷食二轮烹三餐尽欢四海扬名五味俱全 | 一筷食二轮烹三餐尽欢四海扬名五味俱全
         "three_to_get_ready_and_here_we_go": "Quest 40015",                                // 六情通七仙贺八方飘香九霄得闻十分完满 | 六情通七仙贺八方飘香九霄得闻十分完满
 
@@ -906,8 +930,9 @@ const data = {
         "the_ancient_azure_stars-v2.8-1": "Quest 40075",                                   // 亘古的苍星 | 亘古的苍星
         "the_ancient_azure_stars-v2.8-2": "Quest 40076",                                   // 亘古的苍星 | 亘古的苍星
         "like_rhyme_and_song_the_summer_reverie": "Quest 40077",                           // 如诗如歌，夏之梦 | 如诗如歌，夏之梦
+        // #endregion event_quests:2.x
 
-        // 3.x 时期
+        // #region event_quests:3.x 3.x 时期
         "sounds_from_afar": "Quest 40078",                                                 // 自远方吹来的音讯 | 自远方吹来的音讯
         "bonds_of_melody": "Quest 40079",                                                  // 自歌谣汇聚的牵绊 | 自歌谣汇聚的牵绊
         "aroma_of_the_past": "Quest 40080",                                                // 自往昔飘起的酒香 | 自往昔飘起的酒香
@@ -949,8 +974,9 @@ const data = {
         "fairground_gathering_summer_lights_illuminated": "Quest 40115",                   // 聚众游园，点亮夏日灯火 | 蜃境乐园大危机！
         "treehouse_theater_candlelit_shadows_dancing": "Quest 40116",                      // 树屋剧场，烛影摇晃舞台 | 梦与最初的故事！
         "back_to_normal_the_story_hidden_in_the_bottle": "Quest 40119",                    // 恢复如初，银瓶裹藏的故事 | 梦与最初的故事！
+        // #endregion event_quests:3.x
 
-        // 4.x 时期
+        // #region event_quests:4.x 4.x 时期
         "congenial_gathering": "Quest 40123",                                              // 言欢聚 | 言欢聚
         "tears_among_the_leaves": "Quest 40124",                                           // 叶间泪 | 叶间泪
         "heart_of_the_deep": "Quest 40126",                                                // 幽潭心 | 幽潭心
@@ -983,8 +1009,9 @@ const data = {
         "they_once_walked_the_starry_sky": "Quest 40163",                                  // 他们行过星空 | 他们行过星空
         "until_the_end_of_the_world": "Quest 40164",                                       // 直至世界尽头 | 直至世界尽头
         "afterword-v4.8": "Quest 40165",                                                   // 后日谈 | 后日谈
+        // #endregion event_quests:4.x
 
-        // 5.x 时期
+        // #region event_quests:5.x 5.x 时期
         "give_her_surprises": "Quest 40166",                                               // 赠予她惊喜 | 赠予她惊喜
         "give_her_sweetness": "Quest 40167",                                               // 赠予她甜蜜 | 赠予她甜蜜
         "give_her_memories": "Quest 40168",                                                // 赠予她回忆 | 赠予她回忆
@@ -1021,8 +1048,9 @@ const data = {
         "time_to_test_the_asha_speedrun": "Quest 15048",                                   // 测试！「阿夏快跑」！ | 畅玩！举目之处皆为画布！
         "the_surprise_that_awaits_us_all": "Quest 15044",                                  // 惊遇！等待众人的将是…？ | 惊遇！等待众人的将是…？
         "a_curtain_call_for_a_colorful_summer_night": "Quest 15045",                       // 收幕！将夏夜染作缤纷！ | 收幕！将夏夜染作缤纷！
+        // #endregion event_quests:5.x
 
-        // 6.x 时期
+        // #region event_quests:6.x 6.x 时期
         "boong_boong_bwoooom_a_grand_plot": "Quest 40205",                                 // 咚咚咚，大阴谋！ | 咚咚咚，大阴谋！
         "dun_dun_dunnn_a_major_crisis": "Quest 40203",                                     // 铛铛铛，大危机！ | 铛铛铛，大危机！
         "boom_boom_boooom_a_grand_battle": "Quest 40206",                                  // 轰轰轰，大作战！ | 轰轰轰，大作战！
@@ -1063,16 +1091,19 @@ const data = {
         "those_we_have_lost": "Quest 40245",                                               // 那些我们所失去的 | 那些我们所失去的
         "those_we_have_kept-v6.7-0": "Quest 40246",                                        // 那些我们所留驻的 | 那些我们所留驻的
         "those_we_have_kept-v6.7-1": "Quest 40247",                                        // 那些我们所留驻的 | 那些我们所留驻的
+        // #endregion event_quests:6.x
 
-        // 7.1 时期
+        // #region event_quests:7.1 7.1 时期
         "another_auspicious_moonlit_night_rolls_around": "Quest 40248",                   // 又是一年明月夜
         "as_one_might_stride_betwixt_the_clouds": "Quest 40249",                          // 若有人兮云之际，舞袂翩兮扬玉霓
         "on_white_wings_pierce_through_cloud_and_fog": "Quest 40250",                     // 乘白凤兮翦雾縠，揽龙鹰兮结血珠
         "having_met_you_my_heart_is_gladdened": "Quest 40251",                            // 既见君兮予所欢，愿随风兮鸣银鸾
         "next_years_moon_just_as_bright": "Quest 40252",                                  // 来年今日月亦明
+        // #endregion event_quests:7.1
     },
     "world_quests": {
-        // 1.x 早期 · 系列世界任务
+        // #region world_quests:1.x 1.x 早期
+        // 系列世界任务
         "break_the_sword_cemetery_seal": "Quest 418",                                      // 探索剑冢封印
         "break_the_eclipse_tribes_seal": "Quest 419",                                      // 解除黑日族封印
         "break_the_sleeper_seal": "Quest 420",                                             // 解除好睡族封印
@@ -1130,7 +1161,7 @@ const data = {
         "fishing_for_jade": "Quest 71814",                                                 // 海上拾玉
         "return_of_the_jade_chamber": "Quest 71813",                                       // 群玉阁…再现？
 
-        // 1.x 早期 · 单独世界任务
+        // 单独世界任务
         "recruiting_new_partners": "Quest 310",                                            // 招募新伙伴
         "find_the_missing_fairy": "Quest 423",                                             // 寻找失踪的精灵
         "the_art_of_cooking": "Quest 467",                                                 // 烹饪的诀窍
@@ -1277,8 +1308,10 @@ const data = {
         "quest_71013": "Quest 71013",                                                      // 师兄的考验$HIDDEN
         "quest_71016": "Quest 71016",                                                      // 璃沙郊宝藏$HIDDEN
         "quest_71019": "Quest 71019",                                                      // 望舒客栈主题玩法$HIDDEN
+        // #endregion world_quests:1.x
 
-        // 1.5 前后 · 系列世界任务
+        // #region world_quests:1.5 1.5 前后
+        // 系列世界任务
         "a_teapot_to_call_home_part_i": "Quest 11008",                                     // 翠石砌玉壶·其一
         "a_teapot_to_call_home_part_ii": "Quest 71654",                                    // 翠石砌玉壶·其二
 
@@ -1298,7 +1331,7 @@ const data = {
         "hilichurl_justice-v1.x-5": "Quest 70020",                                         // 替丘丘行道！
         "hilichurl_justice-v1.x-6": "Quest 70022",                                         // 替丘丘行道！
 
-        // 1.5 前后 · 单独世界任务
+        // 单独世界任务
         "mimi_tomo": "Quest 70024",                                                        // 折箭觅踪
         "the_lost_hilichurl": "Quest 70025",                                               // 迷失的丘丘
         "when_the_trail_goes_cold": "Quest 70143",                                         // 低温调查
@@ -1306,8 +1339,10 @@ const data = {
         "mr_melancholy": "Quest 71652",                                                    // 忧郁先生
         "we_meet_again_mr_melancholy": "Quest 71653",                                      // 与忧郁先生的再会
         "chilled_to_the_bone": "Quest 70144",                                              // (test)刺骨幽寒$HIDDEN
+        // #endregion world_quests:1.5
 
-        // 1.6 前后 · 单独世界任务
+        // #region world_quests:1.6 1.6 前后
+        // 单独世界任务
         "a_dish_beyond_mortal_ken": "Quest 71829",                                         // 此菜不应人间有
         "the_other_side_of_isle_and_sea": "Quest 79004",                                   // 岛与海的彼端
         "idle_teapot_talk": "Quest 71655",                                                 // 壶中闲事
@@ -1318,8 +1353,10 @@ const data = {
         "a_trip_through_fog_and_wind": "Quest 79005",                                      // 雾与风的旅行
         "big_badaboom_battle": "Quest 79007",                                              // 砰砰大作战
         "summer_gift": "Quest 79008",                                                      // 夏日赠礼
+        // #endregion world_quests:1.6
 
-        // 2.0 前后 · 系列世界任务
+        // #region world_quests:2.0 2.0 前后
+        // 系列世界任务
         "gourmet_supremos_assemble": "Quest 72168",                                        // 全能美食队！
         "the_gourmet_supremos_the_seashore_strider": "Quest 72169",                        // 全能美食队·海滩的横行者
         "the_gourmet_supremos_of_shrines_and_sakura": "Quest 72171",                       // 全能美食队·神社的树
@@ -1385,7 +1422,7 @@ const data = {
         "quest_72112": "Quest 72112",                                                      // 神社占卜一阶段（test）$HIDDEN
         "quest_72113": "Quest 72113",                                                      // 神社占卜引导对话（test）$HIDDEN
 
-        // 2.0 前后 · 单独世界任务
+        // 单独世界任务
         "chisatos_letter": "Quest 72807",                                                  // 千里之信 | 离岛通行凭证
         "hiromis_watch": "Quest 72144",                                                    // 广海的守望
         "sakura_arborism": "Quest 72123",                                                  // 医樱
@@ -1430,8 +1467,10 @@ const data = {
         "quest_72159": "Quest 72159",                                                      // （test）（隐藏）反复挑战的决斗者$HIDDEN
         "quest_72178": "Quest 72178",                                                      // （test）隐藏神龛$HIDDEN
         "quest_72179": "Quest 72179",                                                      // （test）隐藏墓碑$HIDDEN
+        // #endregion world_quests:2.0
 
-        // 2.1 前后 · 系列世界任务
+        // #region world_quests:2.1 2.1 前后
+        // 系列世界任务
         // 2.0「奥博伦」测试组的后续条目。
         "quest_72219": "Quest 72219",                                                      // （test）奥博伦玩法白盒任务$HIDDEN
         "quest_72220": "Quest 72220",                                                      // （test）奥博伦玩法白盒任务$HIDDEN
@@ -1470,7 +1509,7 @@ const data = {
         "divine_plant_of_the_depths": "Quest 72150",                                       // 海渊仙草灵验记
         "quest_72165": "Quest 72165",                                                      // 海渊仙草灵验记$HIDDEN
 
-        // 2.1 前后 · 单独世界任务
+        // 单独世界任务
         "relics_of_seirai": "Quest 72162",                                                 // 清籁旧宝
         "reminiscence_of_seirai": "Quest 72163",                                           // 清籁旧忆
         "the_narukami_trail": "Quest 22050",                                               // 鸣神寻踪
@@ -1487,8 +1526,10 @@ const data = {
         "quest_72152": "Quest 72152",                                                      // 浮浪双梦记$HIDDEN
         "quest_72668": "Quest 72668",                                                      // 和派蒙隐藏对话$HIDDEN
         "bait_resupply_plan-v2.1-1": "Quest 72669",                                        // 隐藏发鱼饵$HIDDEN
+        // #endregion world_quests:2.1
 
-        // 2.2 前后 · 系列世界任务
+        // #region world_quests:2.2 2.2 前后
+        // 系列世界任务
         "a_particularly_particular_author": "Quest 72167",                                 // 要求特别多的作家 | 雾海纪行
         "octave_of_the_maushiro": "Quest 72166",                                           // 倾听木簧笛的八音曲 | 雾海纪行
         "the_sea_of_fog_and_the_rite_of_the_trees": "Quest 72172",                         // 雾海与树之祭 | 雾海纪行
@@ -1504,7 +1545,7 @@ const data = {
         "quest_72207": "Quest 72207",                                                      // 渡-海螺宝藏（test）$HIDDEN
         "quest_72208": "Quest 72208",                                                      // 渡-钓鱼小子（test）$HIDDEN
 
-        // 2.2 前后 · 单独世界任务
+        // 单独世界任务
         "tuned_to_the_worlds_sounds": "Quest 70030",                                       // 镜花听世
         "journey_to_tsurumi": "Quest 70026",                                               // 鹤观之行
         "autonomous_mechanical_energy_source_preface": "Quest 70027",                      // 自律机关能源研究·绪论
@@ -1526,20 +1567,24 @@ const data = {
         "quest_72246": "Quest 72246",                                                      // （test）鹤観彩蛋任务$HIDDEN
         "quest_72251": "Quest 72251",                                                      // （test）鹤观壁画对话$HIDDEN
         "quest_72252": "Quest 72252",                                                      // （test）迷雾灯指引$HIDDEN
+        // #endregion world_quests:2.2
 
-        // 2.3 前后 · 系列世界任务
+        // #region world_quests:2.3 2.3 前后
+        // 系列世界任务
         "bantan_sango_case_file_mystery_of_the_black_shadow": "Quest 40031",               // 万端珊瑚事件簿·黑影之谜
         "bantan_sango_case_file_stealthy_trail": "Quest 40032",                            // 万端珊瑚事件簿·隐秘踪迹
         "bantan_sango_case_file_the_truth_just_about_comes_to_light": "Quest 40033",       // 万端珊瑚事件簿·稍欠灵光
         "bantan_sango_case_file_recognition": "Quest 40034",                               // 万端珊瑚事件簿·它的认可
 
-        // 2.3 前后 · 单独世界任务
+        // 单独世界任务
         "snowy_silhouette_hope": "Quest 70802",                                            // 白皑谜影·希望
         "snowy_silhouette_reunion": "Quest 70803",                                         // 白皑谜影·重逢
         "omniubiquity_net": "Quest 72672",                                                 // 四方八方之网
         "i_researcher": "Quest 72670",                                                     // 我，游学者
+        // #endregion world_quests:2.3
 
-        // 2.4 前后 · 系列世界任务
+        // #region world_quests:2.4 2.4 前后
+        // 系列世界任务
         "eight_locales_over_mountains_and_seas": "Quest 72674",                            // 山海八所巡礼
         "eight_locales_over_mountains_and_seas_the_wonders_of_adeptal_amber": "Quest 72261", // 山海八所巡礼·琥珀仙岳绮语
         "eight_locales_over_mountains_and_seas_one_hundred_sights_of_dihua": "Quest 72262", // 山海八所巡礼·荻原川狩百景
@@ -1593,7 +1638,7 @@ const data = {
         "antigonus": "Quest 72237",                                                        // 安提戈努斯
         "dates_challenge": "Quest 72240",                                                  // 伊达的挑战状
 
-        // 2.4 前后 · 单独世界任务
+        // 单独世界任务
         "elixirs_and_potions": "Quest 71659",                                              // 丹剂与魔药
         "academic_exchange": "Quest 71660",                                                // 学术的往来
         "windtrace-v2.4-0": "Quest 70660",                                                 // 风行迷踪
@@ -1604,8 +1649,10 @@ const data = {
         "quest_72250": "Quest 72250",                                                      // 许伯利翁哀歌常驻NPC提示$HIDDEN
         "quest_72283": "Quest 72283",                                                      //
         "quest_72679": "Quest 72679",                                                      //
+        // #endregion world_quests:2.4
 
-        // 2.5 前后 · 单独世界任务
+        // #region world_quests:2.5 2.5 前后
+        // 单独世界任务
         "that_which_our_ancestors_entrusted": "Quest 40061",                               // 御先祖大人的委托
         "the_moonbathed_deep": "Quest 40060",                                              // 月浴之渊
         "of_drink_adreaming": "Quest 70502",                                               // 曲生酌微梦
@@ -1620,8 +1667,10 @@ const data = {
         "divine_ingenuity": "Quest 71662",                                                 // 神工天巧
         "the_bunkoku_enigma": "Quest 72276",                                               // 文谷疑云
         "hyakunin_ikki_golden_whirlwind": "Quest 72682",                                   // 「百人一揆·黄金旋风」
+        // #endregion world_quests:2.5
 
-        // 2.6 前后 · 系列世界任务
+        // #region world_quests:2.6 2.6 前后
+        // 系列世界任务
         "the_chasm_charters-v2.6-1": "Quest 71049",                                        // 层岩巨渊寻访记 | 层岩巨渊深游记
         "surreptitious_sevenstar_seal_sundering": "Quest 71044",                           // 巧瞒七星解磐键 | 层岩巨渊深游记
         "chasm_spelunkers": "Quest 71037",                                                 // 方入巨渊初探勘 | 层岩巨渊深游记
@@ -1656,7 +1705,7 @@ const data = {
         "says_he_who_seeks_stone": "Quest 71074",                                          // 藏石者言
         "quest_71096": "Quest 71096",                                                      // test隐藏-藏石者言后续1$HIDDEN
 
-        // 2.6 前后 · 单独世界任务
+        // 单独世界任务
         "theater_mechanicus_stage_of_brilliance": "Quest 72685",                           // 机关棋谭·巧策之局
         "mycological_investigation_in_the_chasm": "Quest 71050",                           // 层岩菌类调查
         "hydrological_investigation_in_the_chasm": "Quest 71051",                          // 水生环境调查
@@ -1692,8 +1741,10 @@ const data = {
         "quest_71083": "Quest 71083",                                                      // test隐藏-层岩巨渊WQ主线第四章之前，控制沐宁的闲置对话$HIDDEN
         "quest_71088": "Quest 71088",                                                      // test隐藏-控制塔列辛、海迪夫和瑾武在上层的闲置对话$HIDDEN
         "quest_71097": "Quest 71097",                                                      // test隐藏-藏石者言后续2$HIDDEN
+        // #endregion world_quests:2.6
 
-        // 2.7 前后 · 系列世界任务
+        // #region world_quests:2.7 2.7 前后
+        // 系列世界任务
         "a_muddy_bizarre_adventure-v2.7-0": "Quest 71501",                                 // 深泥奇谭
         "a_muddy_bizarre_adventure-v2.7-1": "Quest 71506",                                 // 深泥奇谭
         "spike_selfcirculation_report_abstract-v2.7-0": "Quest 71502",                     // 光钉自循环运作报告·摘要
@@ -1705,7 +1756,7 @@ const data = {
         "spike_selfcirculation_report_conclusion-v2.7-0": "Quest 71505",                   // 光钉自循环运作报告·结论
         "spike_selfcirculation_report_conclusion-v2.7-1": "Quest 71510",                   // 光钉自循环运作报告·结论
 
-        // 2.7 前后 · 单独世界任务
+        // 单独世界任务
         "on_the_stage_behind_the_stage": "Quest 71099",                                    // 台上台下
         "the_almighty_arataki_great_and_glorious_drumalong_festival": "Quest 72684",       // 荒泷极上盛世豪鼓大祭典
         "garcias_paean": "Quest 71098",                                                    // 加尔恰的赞歌
@@ -1715,8 +1766,10 @@ const data = {
         "atoymaking_we_shall_go_energy_storage": "Quest 72695",                            // 进军玩具市场·能源储备
         "atoymaking_we_shall_go_core_propulsion": "Quest 72696",                           // 进军玩具市场·核心动力
         "atoymaking_we_shall_go_mass_production": "Quest 72697",                           // 进军玩具市场·大量生产
+        // #endregion world_quests:2.7
 
-        // 2.8 前后 · 系列世界任务
+        // #region world_quests:2.8 2.8 前后
+        // 系列世界任务
         "outlander_brigade": "Quest 72286",                                                // 《异邦人喧哗旅！！》 | 映影书写札记
         "mushounin": "Quest 72287",                                                        // 《无生忍》 | 映影书写札记
 
@@ -1730,7 +1783,7 @@ const data = {
         "the_discarded_insignia": "Quest 79023",                                           // 被抛出的徽记 | 溯及以往
         "a_misplaced_conch": "Quest 79024",                                                // 被错置的海螺 | 溯及以往
 
-        // 2.8 前后 · 单独世界任务
+        // 单独世界任务
         "phantom_of_the_past": "Quest 70512",                                              // 往日的谜影
         "alls_well_that_ends_well": "Quest 70513",                                         // 恰如其分的收场
         "evermotion_mechanical_painting": "Quest 70514",                                   // 恒动械画
@@ -1745,8 +1798,10 @@ const data = {
         "quest_70516": "Quest 70516",                                                      // (test)幻影心流活动任务_控制闲置对话$HIDDEN
         "quest_79033": "Quest 79033",                                                      // 监听3个海螺是否被拾取$HIDDEN
         "quest_79034": "Quest 79034",                                                      // (test)狸猫WQ隐藏$HIDDEN
+        // #endregion world_quests:2.8
 
-        // 3.0 前后 · 系列世界任务
+        // #region world_quests:3.0 3.0 前后
+        // 系列世界任务
         // 全能美食队：稻妻篇之后的须弥后续（3.0–3.2），仍相邻维护。
         "gourmet_supremos_within_our_duties": "Quest 73800",                               // 全能美食队·职责之内
         "the_gourmet_supremos_cleanup": "Quest 73805",                                     // 全能美食队·收束
@@ -1832,7 +1887,7 @@ const data = {
         "ruin_drake_maelstrom-v3.0-1": "Quest 73671",                                      // 遗迹龙兽引起的混乱
         "ruin_drake_maelstrom-v3.0-0": "Quest 73669",                                      // 遗迹龙兽引起的混乱
 
-        // 3.0 前后 · 单独世界任务
+        // 单独世界任务
         "a_short_encounter_with_a_rare_bird": "Quest 73023",                               // 与珍稀之鸟的短暂邂逅
         "rescue_the_aranara": "Quest 73044",                                               // 解救兰那罗
         "look_for_and_rescue_the_aranara": "Quest 73046",                                  // 寻找并解救兰那罗
@@ -1966,8 +2021,10 @@ const data = {
         "quest_73268": "Quest 73268",                                                      // (test)无忧节后部分常驻组对话任务实现$HIDDEN
         "quest_73277": "Quest 73277",                                                      // (test)战胜无留陀后常驻$HIDDEN
         "quest_73502": "Quest 73502",                                                      // （test）学院越野一阶段隐藏环$HIDDEN
+        // #endregion world_quests:3.0
 
-        // 3.1 前后 · 系列世界任务
+        // #region world_quests:3.1 3.1 前后
+        // 系列世界任务
         "lost_in_the_sands": "Quest 73052",                                                // 沙海迷踪 | 黄金梦乡
         "an_introduction_to_indoor_archaeology": "Quest 73053",                            // 室内派考古入门 | 黄金梦乡
         "the_secret_of_alahmar": "Quest 73054",                                            // 阿赫玛尔的秘密 | 黄金梦乡
@@ -1989,7 +2046,7 @@ const data = {
         "quest_73223": "Quest 73223",                                                      // (test)沙漠苗圃后续玩法1第1天$HIDDEN
         "quest_73275": "Quest 73275",                                                      // (test)沙漠苗圃后续总和$HIDDEN
 
-        // 3.1 前后 · 单独世界任务
+        // 单独世界任务
         "windswept_domain": "Quest 70664",                                                 // 秘境来风
         "charity_event_securing_funds": "Quest 70518",                                     // 义卖活动？资金筹备？
         "favonian_goodies": "Quest 70519",                                                 // 西风呼呼义卖铺！
@@ -2012,18 +2069,22 @@ const data = {
         "quest_73210": "Quest 73210",                                                      // (test)*隐藏*探索魔鳞医院$HIDDEN
         "quest_73306": "Quest 73306",                                                      // (test)圣显厅后控制NPC$HIDDEN
         // "quest_73236": "Quest 73236, File 73236",                                         // 仅简中测试占位，无步骤或对白；短别名会误匹配 73263
+        // #endregion world_quests:3.1
 
-        // 3.2 前后 · 单独世界任务
+        // #region world_quests:3.2 3.2 前后
+        // 单独世界任务
         "next_time_on_king_of_invokations": "Quest 23035",                                 // 《召唤王·下集！是…》
         "outside_the_canvas_inside_the_lens_greenery_chapter": "Quest 72501",              // 画外旅照·青植之篇
+        // #endregion world_quests:3.2
 
-        // 3.3 前后 · 系列世界任务
+        // #region world_quests:3.3 3.3 前后
+        // 系列世界任务
         "ascension_challenge_i": "Quest 70666",                                            // 牌手等级突破·一
         "ascension_challenge_ii": "Quest 70667",                                           // 牌手等级突破·二
         "ascension_challenge_iii": "Quest 70668",                                          // 牌手等级突破·三
         "ascension_challenge_iv": "Quest 70669",                                           // 牌手等级突破·四
 
-        // 3.3 前后 · 单独世界任务
+        // 单独世界任务
         "come_try_genius_invokation_tcg-v3.3-1": "Quest 70665",                            // 来试试「七圣召唤」吧！ | 骰子、猫与卡牌的战场
         "windtrace-v3.3-1": "Quest 70670",                                                 // 风行迷踪
         "come_try_genius_invokation_tcg-v3.3-0": "Quest 70526",                            // 来试试「七圣召唤」吧！
@@ -2032,8 +2093,10 @@ const data = {
         "across_the_wilderness": "Quest 73684",                                            // 跨野寻踪
         "quest_70524": "Quest 70524",                                                      //
         "quest_70525": "Quest 70525",                                                      //
+        // #endregion world_quests:3.3
 
-        // 3.4 前后 · 系列世界任务
+        // #region world_quests:3.4 3.4 前后
+        // 系列世界任务
         "almighty_arataki_extraordinary_and_exhilarating_extreme_beetle_brawl": "Quest 72730", // 荒泷极意堂堂斗虫大试合！
         "the_beetle_battles_will_never_end": "Quest 72731",                                // 永无止境的斗虫较量！
         "quest_72732": "Quest 72732",                                                      // (test)第一天的怪力三十三对话$HIDDEN
@@ -2057,7 +2120,7 @@ const data = {
         "the_falcons_hunt": "Quest 73281",                                                 // 「鹰猎」
         "the_fallen_falcon": "Quest 73282",                                                // 折翼的猎鹰
 
-        // 3.4 前后 · 单独世界任务
+        // 单独世界任务
         "vigilance_at_sea": "Quest 71513",                                                 // 烟海梭巡
         "radiant_sparks": "Quest 71514",                                                   // 光焰蹈跃
         "unexpected_battle": "Quest 73686",                                                // 意外争斗
@@ -2074,8 +2137,10 @@ const data = {
         "quest_73327": "Quest 73327",                                                      // (test)永恒绿洲后续璃月篇$HIDDEN
         "quest_73328": "Quest 73328",                                                      // (test)永恒绿洲后续稻妻篇$HIDDEN
         "quest_73338": "Quest 73338",                                                      // (test)隐藏任务打牌学者$HIDDEN
+        // #endregion world_quests:3.4
 
-        // 3.5 前后 · 单独世界任务
+        // #region world_quests:3.5 3.5 前后
+        // 单独世界任务
         "floral_pursuit": "Quest 70528",                                                   // 万风逐花
         "ballads_of_breeze-v3.5-0": "Quest 70529",                                         // 风物之歌
         "a_visitor_from_westward_realms_the_flavor_of_freedom": "Quest 70527",             // 西域来客・自由之味
@@ -2083,8 +2148,10 @@ const data = {
         "old_friends_new_game": "Quest 73507",                                             // 老朋友和新游戏
         "parting_arrangement": "Quest 73508",                                              // 暂别时的约定
         "vibrocrystal_reharmonization": "Quest 73689",                                     // 振晶，映射二度
+        // #endregion world_quests:3.5
 
-        // 3.6 前后 · 系列世界任务
+        // #region world_quests:3.6 3.6 前后
+        // 系列世界任务
         "the_splendorous_sky_that_day": "Quest 73238",                                     // 彼时漫天异彩 | 善恶的赫瓦雷纳
         "asipattravana_itihasa": "Quest 73231",                                            // 锋刃林游增记 | 善恶的赫瓦雷纳
         "awakenings_real_sound": "Quest 73235",                                            // 觉醒的正声 | 善恶的赫瓦雷纳
@@ -2130,7 +2197,7 @@ const data = {
         "the_recollectors_path-v3.6-4": "Quest 73701",                                     // 忆昔诸途巡历
         "the_recollectors_path-v3.6-5": "Quest 73702",                                     // 忆昔诸途巡历
 
-        // 3.6 前后 · 单独世界任务
+        // 单独世界任务
         "another_home_there_may_yet_be": "Quest 13028",                                    // 若还有另一个家
         "lightcall_resonance": "Quest 73319",                                              // 浮光鸣召
         "heart_of_amrita": "Quest 73341",                                                  // 甘露之心
@@ -2157,8 +2224,10 @@ const data = {
         "quest_73342": "Quest 73342",                                                      // (test)净觉花-花田2$HIDDEN
         "quest_73343": "Quest 73343",                                                      // (test)净觉花-花田3$HIDDEN
         "quest_73345": "Quest 73345",                                                      // (test)(隐藏)完成灵光绝唱后找毕洛对话$HIDDEN
+        // #endregion world_quests:3.6
 
-        // 3.7 前后 · 单独世界任务
+        // #region world_quests:3.7 3.7 前后
+        // 单独世界任务
         "divine_ingenuity_collectors_chapter": "Quest 70674",                              // 神工天巧·宝录之章
         "evermotion_mechanical_painting_invoker": "Quest 70533",                           // 恒动械画·七圣之篇
         "experiment_phase_uncontrolled_parameters": "Quest 71520",                         // 不受控的实验规模
@@ -2167,8 +2236,10 @@ const data = {
         "zero_hour_invokation": "Quest 70532",                                             // 零时召唤
         "heart_of_the_dice": "Quest 70534",                                                // 妙骰战法
         "a_guest_from_liyue": "Quest 70672",                                               // 璃月来客
+        // #endregion world_quests:3.7
 
-        // 3.8 前后 · 系列世界任务
+        // #region world_quests:3.8 3.8 前后
+        // 系列世界任务
         "daiyas_threeday_reverie": "Quest 79044",                                          // 黛依阿的三日遐想 | 黛依阿的三日遐想
         "the_black_nacre_and_the_alldevouring_kraken": "Quest 79045",                      // 黑水晶号与吞金海怪 | 黛依阿的三日遐想
         "petrifying_gaze": "Quest 79046",                                                  // 瞳孔里的固形魔咒 | 黛依阿的三日遐想
@@ -2180,7 +2251,7 @@ const data = {
         "quest_79049": "Quest 79049",                                                      // 壁画区阅读物3$HIDDEN
         "quest_79051": "Quest 79051",                                                      // 壁画区阅读物4$HIDDEN
 
-        // 3.8 前后 · 单独世界任务
+        // 单独世界任务
         "purbirunis_commandment": "Quest 73348",                                           // 普尔比鲁尼之诫
         "recollections_of_a_fontainian": "Quest 73350",                                    // 一个枫丹人的回忆
         "complex_cartography": "Quest 73525",                                              // 复杂地图测绘法
@@ -2198,8 +2269,10 @@ const data = {
         "quest_79057": "Quest 79057",                                                      // (test)隐藏父任务，创建奇影闲置NPC$HIDDEN
         "quest_79058": "Quest 79058",                                                      // (test)纯水片场2$HIDDEN
         "quest_79059": "Quest 79059",                                                      // (test)纯水片场3$HIDDEN
+        // #endregion world_quests:3.8
 
-        // 4.0 前后 · 系列世界任务
+        // #region world_quests:4.0 4.0 前后
+        // 系列世界任务
         "the_narzissenkreuz_adventure": "Quest 74001",                                     // 「水仙十字大冒险」 | 「水仙十字大冒险」
         "the_story_of_the_princess_and_the_adventure_team": "Quest 74002",                 // 「公主」与「冒险团」的故事 | 「水仙十字大冒险」
         "anns_story": "Quest 74003",                                                       // 安的故事 | 「镜中的王国」
@@ -2247,7 +2320,7 @@ const data = {
         "in_expert_company_i": "Quest 74051",                                              // 三人行…先寻明师·之一
         "in_expert_company_ii": "Quest 74114",                                             // 三人行…先寻明师·之二
 
-        // 4.0 前后 · 单独世界任务
+        // 单独世界任务
         "upon_a_flowery_field_of_grass": "Quest 74000",                                    // 在开满鲜花的草地上
         "aqueous_tidemarks": "Quest 74008",                                                // 水色潮痕
         "a_fontainian_message": "Quest 74009",                                             // 一条枫丹信息
@@ -2286,8 +2359,10 @@ const data = {
         "quest_74109": "Quest 74109",                                                      // （test）水族馆后续$HIDDEN
         "quest_74139": "Quest 74139",                                                      //
         "quest_74668": "Quest 74668",                                                      // (test)获得水下能力隐藏任务$HIDDEN
+        // #endregion world_quests:4.0
 
-        // 4.1 前后 · 系列世界任务
+        // #region world_quests:4.1 4.1 前后
+        // 系列世界任务
         "in_search_of_lost_time_west": "Quest 74012",                                      // 往事追迹·西
         "in_search_of_lost_time_south": "Quest 74014",                                     // 往事追迹·南
         "in_search_of_lost_time_north": "Quest 74054",                                     // 往事追迹·北
@@ -2314,7 +2389,7 @@ const data = {
         "go_to_the_institute_dormitories_and_retrieve_the_anchor": "Quest 74087",          // 前往「科学院宿舍」取回桩锚 | 枫丹科学院纪事
         "go_to_the_institute_of_clockwork_applications_and_retrieve_the_anchor": "Quest 74088", // 前往「发条应用研究院」取回桩锚 | 枫丹科学院纪事
 
-        // 4.1 前后 · 单独世界任务
+        // 单独世界任务
         "villains": "Quest 74018",                                                         // 坏蛋们
         "a_letter": "Quest 74127",                                                         // 一份信函
         "both_brains_and_brawn": "Quest 74060",                                            // 智勇双拳
@@ -2322,8 +2397,10 @@ const data = {
         "our_purpose_is_in_another_canal": "Quest 74091",                                  // 我们的目标在另一条管道
         "road_to_the_singularity": "Quest 74104",                                          // 通往奇点之路
         "a_free_lunch": "Quest 74166",                                                     // 免费的午餐 | 免费的午餐
+        // #endregion world_quests:4.1
 
-        // 4.2 前后 · 系列世界任务
+        // #region world_quests:4.2 4.2 前后
+        // 系列世界任务
         "search_in_the_algae_sea": "Quest 74072",                                          // 藻海的寻踪 | 藻海的寻踪
         "muses_mother": "Quest 74073",                                                     // 缪斯的母亲 | 藻海的寻踪
         "meteoric_lance": "Quest 74074",                                                   // 流星的投矛 | 藻海的寻踪
@@ -2353,7 +2430,7 @@ const data = {
         "an_expected_plan": "Quest 74131",                                                 // 一份预期内的计划
         "an_expected_lie": "Quest 74136",                                                  // 一场预期内的谎言
 
-        // 4.2 前后 · 单独世界任务
+        // 单独世界任务
         "happy_birthday": "Quest 74143",                                                   // 生日快乐
         "mysterious_fish_a_booming_adventure": "Quest 70535",                              // 神秘鱼鱼？轰轰奇遇！
         "crisis_relieved_a_happy_memento": "Quest 70536",                                  // 危机解除！开心留念！
@@ -2397,8 +2474,10 @@ const data = {
         "quest_74207": "Quest 74207",                                                      // (test)异种章鱼掉落$HIDDEN
         "quest_74208": "Quest 74208",                                                      // (test)异种章鱼掉落$HIDDEN
         "quest_74210": "Quest 74210",                                                      //
+        // #endregion world_quests:4.2
 
-        // 4.3 前后 · 系列世界任务
+        // #region world_quests:4.3 4.3 前后
+        // 系列世界任务
         "leroy_dying_flash": "Quest 74149",                                                // 勒鲁瓦·回光返照
         "leroy_firing_squad": "Quest 74150",                                               // 勒鲁瓦·行刑队
         "leroy_under_guard": "Quest 74151",                                                // 勒鲁瓦·押解
@@ -2407,7 +2486,7 @@ const data = {
         "leroy_queen_of_the_nights_aria": "Quest 74156",                                   // 勒鲁瓦·夜后咏叹调
         "leroy_beautiful_friends": "Quest 74157",                                          // 勒鲁瓦·漂亮朋友
 
-        // 4.3 前后 · 单独世界任务
+        // 单独世界任务
         "arataki_blazing_armor_beetle_battle_boot_camp": "Quest 71666",                    // 荒泷甲光烈烈斗虫大修行！
         "provisionally_perpetual_beetle_battle": "Quest 71528",                            // 暂无止境的斗虫之路！
         "treasures_under_the_sea": "Quest 74673",                                          // 水中秘宝
@@ -2422,8 +2501,10 @@ const data = {
         "quest_71526": "Quest 71526",                                                      // (test)斗虫二期-畅畅关卡$HIDDEN
         "quest_71527": "Quest 71527",                                                      // (test)斗虫二期-烟绯关卡$HIDDEN
         "quest_71529": "Quest 71529",                                                      // (test)斗虫二期-岚姐关卡$HIDDEN
+        // #endregion world_quests:4.3
 
-        // 4.4 前后 · 系列世界任务
+        // #region world_quests:4.4 4.4 前后
+        // 系列世界任务
         "receiver_of_friends_from_afar_part_i": "Quest 40143",                             // 有朋自远方来·其一
         "receiver_of_friends_from_afar_part_ii": "Quest 40147",                            // 有朋自远方来·其二
         "receiver_of_friends_from_afar_part_iii": "Quest 40148",                           // 有朋自远方来·其三
@@ -2438,7 +2519,7 @@ const data = {
         "scrolls_and_sword_manuals_of_guhua": "Quest 71108",                               // 古华书剑谱
         "shrouded_vale_hidden_hero": "Quest 71109",                                        // 秘谷侠隐
 
-        // 4.4 前后 · 单独世界任务
+        // 单独世界任务
         "qiaoying_the_village_of_many_tales": "Quest 70050",                               // 故事繁多的翘英庄
         "temporary_acclimatization": "Quest 71114",                                        // 水土暂服
         "hustle_and_bustle": "Quest 40142",                                                // 人来人往
@@ -2465,8 +2546,10 @@ const data = {
         "quest_71134": "Quest 71134",                                                      // (test)警察故事$HIDDEN
         "quest_71135": "Quest 71135",                                                      // （test）供奉满级监听$HIDDEN
         "quest_71139": "Quest 71139",                                                      // (test)供奉开启后闲置$HIDDEN
+        // #endregion world_quests:4.4
 
-        // 4.5 前后 · 单独世界任务
+        // #region world_quests:4.5 4.5 前后
+        // 单独世界任务
         "furball_fortresss_frightful_fix": "Quest 70539",                                  // 「猫茸茸城堡」的大大危机！
         "fight_for_academic_reputation": "Quest 73530",                                    // 为学术声誉而战
         "report_the_experimental_data": "Quest 73531",                                     // 汇报实验数据
@@ -2478,8 +2561,10 @@ const data = {
         "quest_70543": "Quest 70543",                                                      // (test)彩蛋对话3$HIDDEN
         "quest_70544": "Quest 70544",                                                      // (test)彩蛋对话4$HIDDEN
         "quest_70545": "Quest 70545",                                                      // (test)彩蛋对话2$HIDDEN
+        // #endregion world_quests:4.5
 
-        // 4.6 前后 · 系列世界任务
+        // #region world_quests:4.6 4.6 前后
+        // 系列世界任务
         "the_shadow_over_petrichor": "Quest 74184",                                        // 佩特莉可的阴霾 | 诡镇之梦
         "underwater_nocturne": "Quest 74195",                                              // 水下夜想曲 | 海魔王的宫殿
         "the_last_day_of_remuria": "Quest 74183",                                          // 雷穆利亚的最后一日 | 被缚的囚徒
@@ -2492,7 +2577,7 @@ const data = {
         "where_his_life_lies": "Quest 74118",                                              // 他的生命在那边
         "daydreams_beyond_space_and_time": "Quest 74217",                                  // 超越时空之空想
 
-        // 4.6 前后 · 单独世界任务
+        // 单独世界任务
         "vibrocrystals_its_always_vibrocrystals": "Quest 71125",                           // 振晶，归来仍是振晶
         "search_chronicle_burning_up": "Quest 71665",                                      // 参寻战记·燃起来了！
         "search_chronicle_cold_round_belly": "Quest 71667",                                // 参寻战记·冷酷圆肚皮！
@@ -2511,8 +2596,10 @@ const data = {
         "quest_74225": "Quest 74225",                                                      // (test)运输物资$HIDDEN
         "quest_74226": "Quest 74226",                                                      // (test)4.6WQ-石像埃斯特剧情后闲置$HIDDEN
         "quest_74245": "Quest 74245",                                                      // (test)4.6三级骨笛闲置对话$HIDDEN
+        // #endregion world_quests:4.6
 
-        // 4.7 前后 · 单独世界任务
+        // #region world_quests:4.7 4.7 前后
+        // 单独世界任务
         "unbegun_unending_story": "Quest 70676",                                           // 无始无终的故事
         "quest_70677": "Quest 70677",                                                      // (test)隐藏任务：4.7多角色挑战引导任务02$HIDDEN
         "quest_70678": "Quest 70678",                                                      // (test)隐藏任务：4.7多角色挑战引导任务03$HIDDEN
@@ -2521,8 +2608,10 @@ const data = {
         "imaginary_maze_of_true_heroes": "Quest 74676",                                    // 拟想！强者与迷宫！
         "we_meet_again_cannon": "Quest 74685",                                             // 炮炮，又见炮炮。
         "quest_74227": "Quest 74227",                                                      // (test)克洛琳德线完成后彩蛋交互$HIDDEN
+        // #endregion world_quests:4.7
 
-        // 4.8 前后 · 单独世界任务
+        // #region world_quests:4.8 4.8 前后
+        // 单独世界任务
         "an_odd_textual_mystery": "Quest 73532",                                           // 奇书疑云
         "finches_are_still_the_cutest-v4.8": "Quest 74513",                                // 团雀依然最可爱
         "outside_the_canvas_inside_the_lens_dewkissed_chapter": "Quest 74514",             // 画外旅照·浮露之章
@@ -2548,8 +2637,10 @@ const data = {
         "quest_79070": "Quest 79070",                                                      // (test)折纸系列WQ完成后的闲置对话$HIDDEN
         "quest_79080": "Quest 79080",                                                      // (test)摄影呀哈哈$HIDDEN
         "quest_79082": "Quest 79082",                                                      // (test)拯救矿工$HIDDEN
+        // #endregion world_quests:4.8
 
-        // 5.0 前后 · 系列世界任务
+        // #region world_quests:5.0 5.0 前后
+        // 系列世界任务
         "lost_in_the_woods": "Quest 75000",                                                // 迷林之子 | 在应许与遗忘之间
         "rite_of_the_bold": "Quest 75019",                                                 // 勇敢者的仪式 | 在应许与遗忘之间
         "revelations_from_the_past": "Quest 75002",                                        // 自过往的启示 | 在应许与遗忘之间
@@ -2577,7 +2668,7 @@ const data = {
         "someday_we_all_must_walk_alone": "Quest 75177",                                   // 终有独行之日 | 龙选者的旅迹
         "is_intensity_really_the_key": "Quest 75178",                                      // 「烈度」，有用吗 | 龙选者的旅迹
 
-        // 5.0 前后 · 单独世界任务
+        // 单独世界任务
         "an_honest_promotion": "Quest 75651",                                              // 善良促销
         "world_level_ascension": "Quest 25015",                                            // 世界等级突破
         "dodocos_boombastic_escapades": "Quest 70546",                                     // 嘟嘟可砰砰历险记！
@@ -2607,18 +2698,22 @@ const data = {
         "quest_75111": "Quest 75111",                                                      //
         "quest_75112": "Quest 75112",                                                      // test龙挑战NPC合集$HIDDEN
         "quest_75657": "Quest 75657",                                                      //
+        // #endregion world_quests:5.0
 
-        // 5.1 前后 · 系列世界任务
+        // #region world_quests:5.1 5.1 前后
+        // 系列世界任务
         "aphid_treasure": "Quest 75505",                                                   // 蜜虫之宝
         "last_ride_of_the_bugbuster_squad": "Quest 75506",                                 // 捉虫小队最后出击
 
-        // 5.1 前后 · 单独世界任务
+        // 单独世界任务
         "rocking_carriage": "Quest 73352",                                                 // 花车摇曳
         "mapping_dreams_and_reality": "Quest 73353",                                       // 梦与现实的映射
         "shadow_of_the_knights_blade": "Quest 73354",                                      // 骑士的剑影
         "quest_73534": "Quest 73534",                                                      // (test)5.1梦境玩法3隐藏任务$HIDDEN
+        // #endregion world_quests:5.1
 
-        // 5.2 前后 · 系列世界任务
+        // #region world_quests:5.2 5.2 前后
+        // 系列世界任务
         "incidents_are_ever_sudden": "Quest 75079",                                        // 事件总是突如其来 | 从一案到另一案
         "beat_the_clock_24_hours": "Quest 75014",                                          // 时限二十四小时 | 从一案到另一案
         "an_air_race_and_an_alibi": "Quest 75086",                                         // 飞行竞赛与不在场证明 | 从一案到另一案
@@ -2643,7 +2738,7 @@ const data = {
         "come_fly_with_me": "Quest 75070",                                                 // 与我一同高飞
         "stand_by_me": "Quest 75071",                                                      // 常伴相随
 
-        // 5.2 前后 · 单独世界任务
+        // 单独世界任务
         "open_your_heart_to_me": "Quest 75017",                                            // 为我敞开心扉
         "charge_forward_go_go_go": "Quest 75029",                                          // 向前冲！冲！冲！
         "molting_season": "Quest 75030",                                                   // 换羽时节
@@ -2674,8 +2769,10 @@ const data = {
         "quest_75157": "Quest 75157",                                                      // （test）怎么又是你-部落冲突$HIDDEN
         "quest_75167": "Quest 75167",                                                      // (test)test我在纳塔很想你$HIDDEN
         "quest_75173": "Quest 75173",                                                      // (test)驾校三个挑战隐藏父任务$HIDDEN
+        // #endregion world_quests:5.2
 
-        // 5.3 前后 · 单独世界任务
+        // #region world_quests:5.3 5.3 前后
+        // 单独世界任务
         "to_the_winds_of_freedom": "Quest 70684",                                          // 致自由之风
         "final_stanza_the_sanctification_of_tao_dou": "Quest 40187",                       // 终回：八奇炼桃都
         "custom_gift_envelope_no_1": "Quest 71533",                                        // 如意祝柬·之一
@@ -2694,14 +2791,18 @@ const data = {
         "quest_75662": "Quest 75662",                                                      // (test)基尼奇彩蛋$HIDDEN
         "quest_75121": "Quest 75121",                                                      // (test)茜特菈莉彩蛋任务$HIDDEN
         "quest_75101": "Quest 75101",                                                      // (test)主线后与神像交互$HIDDEN
+        // #endregion world_quests:5.3
 
-        // 5.4 前后 · 单独世界任务
+        // #region world_quests:5.4 5.4 前后
+        // 单独世界任务
         "a_very_fishy_encounter": "Quest 70046",                                           // 再遇异域鱼鱼？
         "an_invasion_on_hold": "Quest 74516",                                              // 暂时止息的生物入侵…
         "filmmaking_notes": "Quest 74683",                                                 // 映影制作札记
         "a_timetested_friendship": "Quest 74686",                                          // 友谊地久天长
+        // #endregion world_quests:5.4
 
-        // 5.5 前后 · 系列世界任务
+        // #region world_quests:5.5 5.5 前后
+        // 系列世界任务
         "nahuatzins_leap": "Quest 75148",                                                  // 纳华钦之跃 | 朝向炎崖之路
         "the_frozen_rekindling_land": "Quest 75149",                                       // 冷薪与重燃之地 | 荒落之城的记述人
         "in_search_of_a_hidden_heart": "Quest 75150",                                      // 追寻深藏之心 | 荒落之城的记述人
@@ -2716,7 +2817,7 @@ const data = {
         "where_once_there_were_arms_aplenty": "Quest 75202",                               // 昔时武备充盈之处 | 荒落之城的记述人
         "an_omen_of_annihilation_and_the_final_entreaty": "Quest 75151",                   // 毁灭预兆与最后的通牒 | 溯火而归的终局
 
-        // 5.5 前后 · 单独世界任务
+        // 单独世界任务
         "a_brief_history_of_rocks": "Quest 75146",                                         // 碎岩及其往事
         "investigator_of_ancient_ruins": "Quest 75147",                                    // 古遗迹的调查者
         "sing_ho_for_the_greatness_of_fat": "Quest 75165",                                 // 哦！伟大的脂肪！
@@ -2749,24 +2850,30 @@ const data = {
         "quest_75218": "Quest 75218",                                                      // (test)相框礼物-男主已做水神线$HIDDEN
         "quest_75219": "Quest 75219",                                                      // (test)相框礼物-女主已做水神线$HIDDEN
         "quest_75225": "Quest 75225",                                                      // (test)父任务 1$HIDDEN
+        // #endregion world_quests:5.5
 
-        // 5.6 前后 · 单独世界任务
+        // #region world_quests:5.6 5.6 前后
+        // 单独世界任务
         "the_festering_fang-v5.6": "Quest 75197",                                          // 腐殖之牙
         "operation_downpour_simulation": "Quest 74517",                                    // 雨阵奔流之述演
         "thinking_outside_every_box": "Quest 74518",                                       // 灵活调度的思考…
         "a_scrollbound_skirmish": "Quest 75510",                                           // 织卷上的挑战
         "quest_75196": "Quest 75196",                                                      // (test)隐藏$HIDDEN
+        // #endregion world_quests:5.6
 
-        // 5.7 前后 · 系列世界任务
+        // #region world_quests:5.7 5.7 前后
+        // 系列世界任务
         "the_cannon_has_ears": "Quest 74687",                                              // 重炮在聆听
         "prepackaged_solution": "Quest 74688",                                             // 打包解决方案
 
-        // 5.7 前后 · 单独世界任务
+        // 单独世界任务
         "tumult_subduer": "Quest 71670",                                                   // 肃靖险乱
         "a_defensive_strategy": "Quest 71671",                                             // 据守的规划
         "those_strange_and_intriguing_questions": "Quest 40204",                           // 那些古怪又让人思索的问题
+        // #endregion world_quests:5.7
 
-        // 5.8 前后 · 系列世界任务
+        // #region world_quests:5.8 5.8 前后
+        // 系列世界任务
         "adventure_at_wavey_bay": "Quest 75214",                                           // 游玩浪浪湾 | 夏活beta测试任务
         "begin_adventure_zone": "Quest 70054",                                             // 开始冒险区 | 夏活beta测试任务
         "bar_brawl": "Quest 70055",                                                        // 酒吧大战 | 夏活beta测试任务
@@ -2782,7 +2889,7 @@ const data = {
         "covert_investigation_dirty_money_misdeeds-v5.8-2": "Quest 40202",                 // 隐行谛勘，秽金之罪
         "an_instant_of_intoxication_a_meeting_by_moonlight": "Quest 40200",                // 余醺一瞬，月境之约
 
-        // 5.8 前后 · 单独世界任务
+        // 单独世界任务
         "traces_of_chroma": "Quest 75212",                                                 // 流彩的踪迹
         "the_last_survivor_of_tenochtzitoc": "Quest 75230",                                // 最后的特诺奇兹托克人
         "dreamy_paititi": "Quest 75232",                                                   // 美梦帕依提提
@@ -2827,8 +2934,10 @@ const data = {
         "quest_75281": "Quest 75281",                                                      // (test)隐藏$HIDDEN
         "quest_75284": "Quest 75284",                                                      // (test)隐藏$HIDDEN
         "quest_75282": "Quest 75282",                                                      // (test)隐藏$HIDDEN
+        // #endregion world_quests:5.8
 
-        // 6.0 前后 · 系列世界任务
+        // #region world_quests:6.0 6.0 前后
+        // 系列世界任务
         "the_shoemakers_children_go_barefoot": "Quest 76003",                              // 鞋匠的孩子总是光脚 | 月之东，日之西
         "the_taletelling_heart": "Quest 76016",                                            // 告密的心 | 月之东，日之西
         "whisper_beneath_the_waves": "Quest 76020",                                        // 浪底的低语 | 月之东，日之西
@@ -2851,7 +2960,7 @@ const data = {
 
         "priorities_first": "Quest 76000",                                                 // 要事优先
 
-        // 6.0 前后 · 单独世界任务
+        // 单独世界任务
         "ding_ding_dinggg_a_great_feast": "Quest 40207",                                   // 叮叮叮，大聚餐！ | 叮叮叮，大聚餐！
         "an_adventurers_woes": "Quest 40214",                                              // 冒险家的烦恼
         "a_mysterious_outsourced_contract": "Quest 40215",                                 // 外包的保密事项
@@ -2929,8 +3038,10 @@ const data = {
         "quest_76669": "Quest 76669",                                                      //
         "quest_76670": "Quest 76670",                                                      //
         "quest_76097": "Quest 76097",                                                      // (test)隐藏$HIDDEN
+        // #endregion world_quests:6.0
 
-        // 6.1 前后 · 系列世界任务
+        // #region world_quests:6.1 6.1 前后
+        // 系列世界任务
         "the_artist_by_the_moons_side_ii": "Quest 76051",                                  // 伴月的小画家·其二
         "the_artist_by_the_moons_side_iii": "Quest 76060",                                 // 伴月的小画家·其三
 
@@ -2940,7 +3051,7 @@ const data = {
         "the_suspicious_hermit": "Quest 76114",                                            // 形迹反常的隐士
         "the_dust_settles": "Quest 76115",                                                 // 尘埃落定
 
-        // 6.1 前后 · 单独世界任务
+        // 单独世界任务
         "a_small_venture": "Quest 76139",                                                  // 小生意
         "fieldwise_mastery_unyielding_progress": "Quest 73705",                            // 稳健知行，完备冲刺！
         "crisis_management_unit_fully_operational": "Quest 73706",                         // 抗险机构，全量就绪！
@@ -2954,8 +3065,10 @@ const data = {
         "dance_exchanges_a_beautiful_start": "Quest 76508",                                // 「舞力交流」的开幕
         "well_dance_together_again": "Quest 76676",                                        // 下回再舞！
         "quest_76136": "Quest 76136",                                                      // (test)隐藏$HIDDEN
+        // #endregion world_quests:6.1
 
-        // 6.2 前后 · 系列世界任务
+        // #region world_quests:6.2 6.2 前后
+        // 系列世界任务
         "unexpected_commission": "Quest 70690",                                            // 意料之外的委托 | 魔女的课业·题解
         "unexpected_commission_epilogue": "Quest 70070",                                   // 意料之外的委托·尾声
         "tales_of_time_and_wind": "Quest 10007",                                           // 时与风的故事 | 魔女的课业·风起之题
@@ -2972,7 +3085,7 @@ const data = {
         "the_law_of_boundaries": "Quest 10009",                                            // 界限的法则 | 魔女的课业·仙境花之题
         "a_proposition_beyond_refutation": "Quest 70092",                                  // 无法反驳的命题 | 魔女的课业·辩驳之题
 
-        // 6.2 前后 · 单独世界任务
+        // 单独世界任务
         "the_empty_courtyard": "Quest 76125",                                              // 无人的庭园
         "minor_commission": "Quest 76153",                                                 // 小委托
         "shifting_moonlight-v6.2-1": "Quest 76083",                                        // 月色千变
@@ -2992,8 +3105,10 @@ const data = {
         "they_who_abandoned_the_past": "Quest 76117",                                      // 曾抛弃过去的人
         "chance_commission": "Quest 76126",                                                // 偶现之委托
         "collaborative_commission": "Quest 76129",                                         // 协力之委托
+        // #endregion world_quests:6.2
 
-        // 6.3 前后 · 系列世界任务
+        // #region world_quests:6.3 6.3 前后
+        // 系列世界任务
         "bright_moon_lantern_glow": "Quest 71149",                                         // 月引明霄
         "light_the_way_of_wishes": "Quest 71168",                                          // 灯逐良愿
         "good_fortune_shared": "Quest 71166",                                              // 吉事共赏
@@ -3011,7 +3126,7 @@ const data = {
         "the_moonlit_watcher-v6.3-0": "Quest 76671",                                       // 月下的守望者
         "the_moonlit_watcher-v6.3-1": "Quest 76672",                                       // 月下的守望者
 
-        // 6.3 前后 · 单独世界任务
+        // 单独世界任务
         "a_gift_from_the_sea_spirits": "Quest 74228",                                      // 海精灵们的礼物
         "the_homebound_moon": "Quest 76118",                                               // 归家的月亮
         "where_does_the_moon_hide": "Quest 76119",                                         // 月亮藏在哪
@@ -3054,8 +3169,10 @@ const data = {
         "quest_76167": "Quest 76167",                                                      // (test)隐藏$HIDDEN
         "quest_76168": "Quest 76168",                                                      // (test)隐藏$HIDDEN
         "quest_76169": "Quest 76169",                                                      // (test)隐藏$HIDDEN
+        // #endregion world_quests:6.3
 
-        // 6.4 前后 · 系列世界任务
+        // #region world_quests:6.4 6.4 前后
+        // 系列世界任务
         "reunite_my_shroom_buddies-v6.4-1": "Quest 73708",                                 // 重逢，蕈兽伙伴！
         "reunite_my_shroom_buddies-v6.4-0": "Quest 73355",                                 // 重逢，蕈兽伙伴！
         "behold_the_grandeur_seize_the_splendor": "Quest 73709",                           // 胜地共览，亮点觅捕
@@ -3065,7 +3182,7 @@ const data = {
         "sightseeing_with_friends_scenic_highlights": "Quest 73714",                       // 灵蕈旅记：综景一览
         "a_new_day_at_the_lil_fungi_playground": "Quest 73710",                            // 小小灵蕈乐园，准备开张
 
-        // 6.4 前后 · 单独世界任务
+        // 单独世界任务
         "honorary_knights_notes_on_mixology": "Quest 70554",                               // 荣誉骑士的调饮心得
         "a_special_blend_a_timeless_masterpiece": "Quest 70555",                           // 特调佳作，列为经典
         "gliding_challenge_new_heights": "Quest 70556",                                    // 飞行挑战·全新演绎
@@ -3078,8 +3195,10 @@ const data = {
         "quest_70551": "Quest 70551",                                                      // (test)隐藏$HIDDEN
         "quest_70552": "Quest 70552",                                                      // (test)隐藏$HIDDEN
         "quest_70553": "Quest 70553",                                                      // (test)隐藏$HIDDEN
+        // #endregion world_quests:6.4
 
-        // 6.5 前后 · 系列世界任务
+        // #region world_quests:6.5 6.5 前后
+        // 系列世界任务
         // 6.0「要事优先」的后日谈；6.0–6.4 同 ID 只有隐藏占位。
         "priorities_first_afterword": "Quest 76058",                                       // 要事优先·后日谈
 
@@ -3113,7 +3232,7 @@ const data = {
         "plant_research_nocturnal_blossoms": "Quest 76201, File 76201",                    // 植物调查·宿影花
         "flora_investigation_special_lecture": "Quest 76170, File 76170",                  // 植物调查特别授课
 
-        // 6.5 前后 · 单独世界任务
+        // 单独世界任务
         "return_home_children_of_the_desert": "Quest 40239, File 40239",                   // 返乡吧，来自沙漠的孩子们
         "forest_boar_pauses_for_the_bloom": "Quest 70061, File 70061",                     // 山有林猪粗嗅花
         "winds_beneath_the_tower_of_silence": "Quest 70078, File 70078",                   // 寂静之塔下的风向
@@ -3149,21 +3268,25 @@ const data = {
         "quest_76212": "Quest 76212, File 76212",                                          // (test)隐藏$HIDDEN
         "quest_76213": "Quest 76213, File 76213",                                          // (test)隐藏$HIDDEN
         "quest_76214": "Quest 76214, File 76214",                                          // (test)隐藏$HIDDEN
+        // #endregion world_quests:6.5
 
-        // 6.6 前后 · 系列世界任务
+        // #region world_quests:6.6 6.6 前后
+        // 系列世界任务
         "the_joyous_floating_island": "Quest 76202",                                       // 欢腾浮岛 | 胜过白银与精金
         "the_silent_theater": "Quest 76203",                                               // 无声剧场 | 胜过白银与精金
         "the_lost_palace": "Quest 76204",                                                  // 遗失宫殿 | 胜过白银与精金
         "the_forgotten_lighthouse": "Quest 76205",                                         // 忘忧灯塔 | 胜过白银与精金
 
-        // 6.6 前后 · 单独世界任务
+        // 单独世界任务
         "dont_let_the_colors_escape": "Quest 75672",                                       // 斑斓色彩不许逃！
         "a_splash_of_color_on_the_plate": "Quest 75673",                                   // 斑斓色彩在盘中！
         "a_window_into_the_world": "Quest 76141",                                          // 眺望世界之窗
         "technical_martial_challenge": "Quest 76511",                                      // 「有限制冷静格斗赛」
         "final_match_concludes_champion_decided": "Quest 76512",                           // 赛事终场，冠军落定
+        // #endregion world_quests:6.6
 
-        // 6.7 前后 · 系列世界任务
+        // #region world_quests:6.7 6.7 前后
+        // 系列世界任务
         "tea_party_reinvitation_narzissenkreuz_reunion-v6.7-0": "Quest 74259",             // 茶会的再邀·水仙的重聚
         "tea_party_reinvitation_narzissenkreuz_reunion-v6.7-1": "Quest 74260",             // 茶会的再邀·水仙的重聚
         "tea_party_reinvitation_narzissenkreuz_reunion-v6.7-2": "Quest 74261",             // 茶会的再邀·水仙的重聚
@@ -3184,7 +3307,7 @@ const data = {
         "witchs_revelation_instruction_beyond_dreams": "Quest 74697",                      // 魔女的谕示·梦外之谕
         "witchs_revelation_great_youkais_instruction": "Quest 74698",                      // 魔女的谕示·大妖怪之谕
 
-        // 6.7 前后 · 单独世界任务
+        // 单独世界任务
         "whispers_by_the_hearth": "Quest 74250",                                           // 壁炉畔的絮语
         "tea_party_reinvitation_house_of_the_hearth": "Quest 74257",                       // 茶会的再邀·壁炉之家
         "somethings_wrong_with_the_water": "Quest 74713",                                  // 水域状况不太妙？
@@ -3244,8 +3367,10 @@ const data = {
         "testhiddenhidden-v6.7-0": "Quest 76208",                                          // (test)隐藏$HIDDEN
         "quest_76226": "Quest 76226",                                                      // (test)隐藏$HIDDEN
         "testhiddenhidden-v6.7-1": "Quest 76682",                                          // (test)隐藏$HIDDEN
+        // #endregion world_quests:6.7
 
-        // 7.0 前后 · 系列世界任务
+        // #region world_quests:7.0 7.0 前后
+        // 系列世界任务
         "variations_on_belyi_and_chernyi": "Quest 77000",                                  // 白与黑的变奏舞
         "variations_on_belyi_and_chernyi_schedule-v7.0-0": "Quest 77001",                  // 白与黑的变奏舞·日程
         "variations_on_belyi_and_chernyi_schedule-v7.0-1": "Quest 77002",                  // 白与黑的变奏舞·日程
@@ -3326,7 +3451,7 @@ const data = {
         "one_yet_to_take_a_bow": "Quest 77671",                                            // 未谢幕者
         "the_unbowed_ones_gratitude": "Quest 77672",                                       // 未谢幕者的答谢
 
-        // 7.0 前后 · 单独世界任务
+        // 单独世界任务
         "small_jack_frost_big_problems": "Quest 77125",                                    // 小小霜精大大烦恼
         "forested_snowfield": "Quest 77148",                                               // 林场雪原
         "just_like_a_snowball": "Quest 77185",                                             // 像一个雪球一样
@@ -3385,7 +3510,7 @@ const data = {
         "quest_77174": "Quest 77174",                                                      // (test)隐藏$HIDDEN
         "quest_77175": "Quest 77175",                                                      // (test)隐藏$HIDDEN
 
-        // 7.0 前后 · 有实际步骤或触发关系的隐藏任务
+        // 有实际步骤或触发关系的隐藏任务
         "quest_70130": "Quest 70130, File 70130",                                        // 无标题的隐藏步骤；冰原上的伟业后
         "quest_70150": "Quest 70150, File 70150",                                        // 隐藏；沉寂之地的枪声后
         "quest_77158": "Quest 77158, File 77158",                                        // 隐藏；有对白
@@ -3447,8 +3572,10 @@ const data = {
         // "quest_77517": "Quest 77517, File 77517",                                     // 源任务标注未发布
         // "quest_77800": "Quest 77800, File 77800",                                     // 源任务标注未发布
         // "quest_77193": "Quest 77193, File 77193",                                     // 无英文记录且无有效步骤
+        // #endregion world_quests:7.0
 
-        // 7.1 前后 · 系列世界任务
+        // #region world_quests:7.1 7.1 前后
+        // 系列世界任务
         // 溯流的变奏曲
         "upstream_variations": "Quest 77014",                                             // 溯流的变奏曲
 
@@ -3480,7 +3607,7 @@ const data = {
         // 风仙亦是仙，古剑通幽玄！
         "swords_and_secrets": "Quest 70100",                                              // 风仙亦是仙，古剑通幽玄！
 
-        // 7.1 前后 · 单独世界任务
+        // 单独世界任务
         "little_figure_exorcism": "Quest 71675",                                          // 小小藤人驱邪术
         "battle_beneath_the_spiritquelling_banner": "Quest 71676",                        // 幡旗除魔战记
         "sigil_barrage_kaleidoscope": "Quest 71677",                                      // 符箓弹幕万花筒
@@ -3498,8 +3625,10 @@ const data = {
         "quest_77907": "Quest 77907, File 77907",                                         // 隐藏流程；无正式标题
         "quest_77908": "Quest 77908, File 77908",                                         // 隐藏流程；无正式标题
         "quest_77909": "Quest 77909, File 77909",                                         // 隐藏流程；无正式标题
+        // #endregion world_quests:7.1
 
-        // 7.2 前后 · 系列世界任务
+        // #region world_quests:7.2 7.2 前后
+        // 系列世界任务
         // 长峡深处的晶石城
         "to_the_kristall_city": "Quest 77134, File 2956378615398261569",                  // 向晶矿之城而去 | 长峡深处的晶石城
         "citadel_of_the_ancient_fae": "Quest 77248, File 8307065997758293287",            // 古老妖精之城 | 长峡深处的晶石城
@@ -3612,7 +3741,7 @@ const data = {
         "forceful_freeze_frames": "Quest 77699, File 4870276122116418660",                // 「定格」力量
         "to_convey_cinema": "Quest 77188, File 4100073547059815483",                      // 「传递」映影
 
-        // 7.2 前后 · 单独世界任务
+        // 单独世界任务
         "better_a_finch_in_the_hand": "Quest 77304, File 6155608039160783111",            // 手中雀胜天上鹤
         "quest_77328": "Quest 77328, File 5399403162416682411",                           // (test)隐藏$HIDDEN
         "for_a_sweeter_future": "Quest 77307, File 14954852016080829201",                 // 为了更甜美的未来
@@ -3636,9 +3765,10 @@ const data = {
         "quest_77319": "Quest 77319, File 17780761603662873660",                          // (test)隐藏$HIDDEN
         "quest_77320": "Quest 77320, File 7724388937712557153",                           // (test)隐藏$HIDDEN
         "quest_77330": "Quest 77330, File 12099015108353944926",                          // (test)隐藏$HIDDEN
+        // #endregion world_quests:7.2
     },
     "commission_quests": {
-        // 1.x 时期
+        // #region commission_quests:1.x 1.x 时期
         "the_boars_are_attacking": "Quest 468",                                            // 猪突…猛进！
         "blocked-v1.x-0": "Quest 20001",                                                   // 此路不通？
         "blocked-v1.x-1": "Quest 20011",                                                   // 此路不通？
@@ -3748,8 +3878,9 @@ const data = {
         "growing_pains": "Quest 22500",                                                    // 成长的烦恼
         "the_essence_of_poetry": "Quest 22501",                                            // 诗言志辩
         "the_sparrow_studies_the_blade": "Quest 22701",                                    // 飞雀扰剑意
+        // #endregion commission_quests:1.x
 
-        // 2.x 时期
+        // #region commission_quests:2.x 2.x 时期
         "is_this_novel_amazing": "Quest 22010",                                            // 这本小说…厉害吗？
         "prayer_in_progress": "Quest 22011",                                               // 众人祈祷中…
         "this_novel_seems_problematic": "Quest 22013",                                     // 这本小说…有问题？
@@ -3805,8 +3936,9 @@ const data = {
         "the_littlest_journey_nonemergency_food": "Quest 21029",                           // 小小的远行·非应急食物
         "the_littlest_journey_means_of_selfdefense": "Quest 21030",                        // 小小的远行·防身的方法？
         "uninvited_guests-v2.4": "Quest 21031",                                            // 不速之客
+        // #endregion commission_quests:2.x
 
-        // 3.x 时期
+        // #region commission_quests:3.x 3.x 时期
         "1001_cups_of_coffee": "Quest 23000",                                              // 一千零一杯咖啡
         "gold_devouring_and_mora_gathering-v3.0-0": "Quest 23001",                         // 吞金和蓄财
         "gold_devouring_and_mora_gathering-v3.0-1": "Quest 23003",                         // 吞金和蓄财
@@ -3855,8 +3987,9 @@ const data = {
         "the_day_the_sword_departs-v3.3-1": "Quest 21036",                                 // 剑去之日
         "the_day_the_sword_departs-v3.3": "Quest 21037",                                   // 剑去之日
         "the_day_the_sword_departs-v3.3-2": "Quest 21038",                                 // 剑去之日
+        // #endregion commission_quests:3.x
 
-        // 4.x 时期
+        // #region commission_quests:4.x 4.x 时期
         "tales_from_the_court-v4.0-0": "Quest 24000",                                      // 枫丹廷，二三事
         "tales_from_the_court-v4.0-1": "Quest 24001",                                      // 枫丹廷，二三事
         "tales_from_the_court-v4.0-2": "Quest 24002",                                      // 枫丹廷，二三事
@@ -3881,8 +4014,9 @@ const data = {
         "traces_of_back_pain": "Quest 24021",                                              // 腰痛的痕迹
         "refreshing_fonta_a_font_of_refreshment": "Quest 24022",                           // 清爽枫达，畅饮世界！
         "time_to_drink": "Quest 24023",                                                    // 饮品时间
+        // #endregion commission_quests:4.x
 
-        // 5.x 时期
+        // #region commission_quests:5.x 5.x 时期
         "an_official_mission": "Quest 25018",                                              // 一场公差
         "daydream_club_thermal_hypnosis": "Quest 25019",                                   // 空想俱乐部·热能催眠
         "tending_to_a_tepetlisaurus": "Quest 25020",                                       // 洗理嵴锋
@@ -3900,6 +4034,7 @@ const data = {
         "sharpshooter_on_hand": "Quest 25032",                                             // 妙影在手
         "hey_your_letter": "Quest 25035",                                                  // 嘿！你的信！
         "hmm_natlan": "Quest 25036",                                                       // 咦？纳塔？
+        // #endregion commission_quests:5.x
     },
 };
 

@@ -129,7 +129,7 @@ test('name-based catalogues never fall back to a fuzzy result; numeric selectors
         return ({'1': {id: 1, alias: 'NPC 1'}, '2': {id: 2, alias: 'QuestItem 2'}})[id] ?? {id: 3, alias: 'NPC 1'};
     };
     const {WeaponData, NpcData, QuestItemData} = load('src/utils/data.ts', {
-        './source_alias': load('src/utils/source_alias.ts'), '@inteyvat-wiki/genshin-db': {Language: {}},
+        './source_alias': load('src/utils/source_alias.ts'), './language.cjs': {sourceLanguage: locale => locale},
         './genshin': {getRecord: (folder, file) => folder === 'weapons' && file === 'a_b' ? {id: 4} : undefined,
             npcs: readId, questitems: readId},
     });
@@ -147,7 +147,7 @@ test('task lookups verify both identities even if the provider returns a fuzzy c
     const variant = { id: 351, alias: 'Quest 351, File 16072349837766113727' };
     const { TaskData } = load('src/utils/data.ts', {
         './source_alias': load('src/utils/source_alias.ts'),
-        '@inteyvat-wiki/genshin-db': { Language: {} },
+        './language.cjs': {sourceLanguage: locale => locale},
         './genshin': { tasks: (key, options) => {
             assert.equal(options.matchNames, false);
             return key === variant.alias ? variant : canonical;
@@ -211,7 +211,8 @@ test('task subtitle entry point queries exact table shards and passes the config
     const seen = [], tables = {kind: 'subtitle_tables'};
     const source = load('src/utils/task_subtitles.ts', {
         './config': {pipeline_config: {resources: {luaRoot: '/verified'}}},
-        './genshin': {Language: {English: 'EN', ChineseSimplified: 'CHS'}, tasksubtitles(id, options) {
+        './language.cjs': localRequire('./src/utils/language.cjs'),
+        './genshin': {tasksubtitles(id, options) {
             seen.push([id, options]); return tables;
         }},
         '../assembly/subtitles/tables': {SubtitleTables: class { constructor(query) { this.read = query; } }},
@@ -221,12 +222,13 @@ test('task subtitle entry point queries exact table shards and passes the config
             return inputs.read(7, lang);
         }},
     });
-    for (const lang of ['en', 'zh_hans']) assert.equal(source.get_task_subtitles(123, new Map([[12301, 1]]), lang), tables);
+    for (const lang of ['en', 'zh_hans', 'ja']) assert.equal(source.get_task_subtitles(123, new Map([[12301, 1]]), lang), tables);
     assert.deepEqual(seen.map(([id, opts]) => [id, opts.resultLanguage, opts.queryLanguages, opts.matchIds,
         opts.matchNames, opts.matchAltNames, opts.matchCategories]), [
-        ['7', 'EN', ['EN'], true, false, false, false], ['7', 'CHS', ['CHS'], true, false, false, false],
+        ['7', 'English', ['English'], true, false, false, false],
+        ['7', 'ChineseSimplified', ['ChineseSimplified'], true, false, false, false],
+        ['7', 'Japanese', ['Japanese'], true, false, false, false],
     ]);
-    assert.throws(() => source.get_task_subtitles(123, new Map(), 'de'), /not configured/);
 });
 
 const taskConditions = load('src/utils/task_condition.ts', {'~/utils/data': {find_data_name_by_id: () => null},
@@ -622,7 +624,6 @@ test('chapter group detail and list publish the same authored name without trans
     const id = 'muskets_and_roses', child = 'chapter_one', raw = '$t("not.a.message")';
     const groups = load('src/chapter_groups.ts', {
         '~/utils/page': page,
-        '~/utils/catalogue_periods': { catalogue_periods: () => new Map([[id, '1.0']]), newest_period_first: items => items },
         '~/utils/data': { ChapterData: { get_chapter: () => ({ name: raw, taskIds: [42] }) } },
         '~/utils/convert_raw': { ConvertRaw: { get_images_url: () => '/images/chapter.png' } },
         './chapter_group_name': load('src/chapter_group_name.ts', {
@@ -644,4 +645,51 @@ test('chapter group detail and list publish the same authored name without trans
         assert.deepEqual(detail.chapters[0].tasks, ['quest_one']);
         assert.deepEqual(listEntry.items, [id]);
     }
+});
+
+test('chapter groups export lists in reverse catalogue order per type while preserving inner order', () => {
+    const groups = load('src/chapter_groups.ts', {
+        '~/utils/page': page,
+        '~/utils/data': {
+            ChapterData: {
+                get_chapter: name => ({ name, taskIds: name === 'c1' ? [1, 2] : [3] }),
+            },
+        },
+        '~/utils/convert_raw': { ConvertRaw: { get_images_url: () => null } },
+        './chapter_group_name': { chapter_group_name: entry => entry.id },
+        '~/task': { get_task_id_map: () => new Map([[1, 't1'], [2, 't2'], [3, 't3']]) },
+        '~/data/chapters': {
+            archon_quests: { a_first: ['c1', 'c2'], a_second: ['c3'] },
+            world_quests: { w_first: ['c4'], w_second: ['c5'] },
+        },
+    });
+    assert.deepEqual(groups.get_chapter_groups('en').map(entry => entry.id), ['a_second', 'a_first', 'w_second', 'w_first']);
+});
+
+test('normal food exports material.type once across suspicious, normal and delicious variants', () => {
+    const material = load('src/material.ts', {
+        '~/utils/page': page,
+        '~/utils/data': {
+            MaterialData: {
+                get_food: () => ({
+                    name: 'Almond Tofu',
+                    images: { filename_icon: 'UI_ItemIcon_Food' },
+                    rarity: 2,
+                    foodtype: 'NORMAL',
+                    filterText: 'ATK-Boosting Dish',
+                    suspicious: { description: 'Suspicious desc', effect: 'ATK +66' },
+                    normal: { description: 'Normal desc', effect: 'ATK +81' },
+                    delicious: { description: 'Delicious desc', effect: 'ATK +95' },
+                }),
+            },
+        },
+        '~/utils/convert_raw': { ConvertRaw: { get_images_url: () => '/images/food.png', food_kind: () => 'normal' } },
+        '~/utils/material_order': { sort_material_entries: entries => entries },
+        '~/data/materials': { food: ['almond_tofu'] },
+    });
+    const doc = material.get_material('almond_tofu', 'en', 'food');
+    const typeEntries = doc.info.filter(entry => entry.title && entry.title.$t === 'exported.material.type');
+    assert.equal(typeEntries.length, 1);
+    assert.equal(typeEntries[0].description, 'ATK-Boosting Dish');
+    assert.deepEqual(doc.info.map(entry => entry.type), ['description', 'description', 'normal', 'description', 'normal', 'description', 'normal']);
 });

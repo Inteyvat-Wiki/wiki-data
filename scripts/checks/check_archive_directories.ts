@@ -1,3 +1,4 @@
+import { PUBLISHED_LANGUAGE_CODES } from '@inteyvat-wiki/wiki-contracts/language';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import genshindb from '../../src/utils/genshin';
@@ -51,7 +52,7 @@ for (const category of Object.keys(archive_directories) as DirectoryCategory[]) 
         assert(!ids.get(category)!.has(old), 'an alias must not shadow a canonical ID');
         assert(ids.get(category)!.has(canonical), 'aliases must resolve directly to current IDs');
     }
-    for (const lang of ['zh_hans','en']) {
+    for (const lang of PUBLISHED_LANGUAGE_CODES) {
         const pages = JSON.parse(fs.readFileSync(`${input}/${lang}/${category}/pages.json`,'utf8'));
         assert.deepEqual(pages.map((page:any)=>page.id).sort(), entries.map(entry=>entry.id).sort());
         assert(pages.every((page: object) => !Object.hasOwn(page, 'source_id')));
@@ -66,7 +67,7 @@ for (const category of Object.keys(archive_directories) as DirectoryCategory[]) 
             for (const image of item.images) if (image.url) assert(image.url.startsWith(`/images/${category}/${entry.id}/`));
         }
     }
-    console.log(`${category}: ${entries.length} maintained IDs, bilingual files, source anchors, image paths and relation mappings passed.`);
+    console.log(`${category}: ${entries.length} maintained IDs, localized files, source anchors, image paths and relation mappings passed.`);
 }
 assert.equal(directory_id('misc','achievement_group-0'),'wonders_of_the_world');
 console.log('Explicit directory subset selection, malformed/duplicate IDs, missing source errors and source immutability passed.');

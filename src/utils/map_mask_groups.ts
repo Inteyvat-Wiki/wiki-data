@@ -1,3 +1,4 @@
+import type { LocaleCode } from '@inteyvat-wiki/wiki-contracts/language';
 import type { MapCoordinate } from '@inteyvat-wiki/wiki-contracts/map';
 import { message, type ExportMapScene as MapScene } from '@inteyvat-wiki/wiki-contracts/export';
 
@@ -6,7 +7,7 @@ function center(points: MapCoordinate[]): MapCoordinate {
 }
 
 /** Curated spatial membership does not combine the predicates of the group's members. */
-export function add_map_mask_groups(scene: MapScene, directory: Record<string, string[]>, _lang: 'zh_hans' | 'en',
+export function add_map_mask_groups(scene: MapScene, directory: Record<string, string[]>, _lang: LocaleCode,
     renameGroups: Record<string, string[]> = {}, targetsByRule: ReadonlyMap<string, string[]> = new Map()) {
     const conditions = scene.maskConditions || [], expected = new Set(conditions.flatMap(group => group.overlayIds));
     const overlays = new Map(scene.overlays.map(overlay => [overlay.id, overlay])), assigned = new Set<string>();

@@ -7,7 +7,7 @@ import { coordinate_location } from '~/utils/map_page_locations';
 import { TaskData } from "~/utils/data";
 import type { LanguageCode as Lang } from '@inteyvat-wiki/wiki-contracts/language';
 import { get_source_conditions, get_task_conditions, get_step_event_conditions } from "~/utils/task_condition";
-import { get_published_task_subtitles } from "~/utils/task_subtitles";
+import { get_published_task_subtitles, release_subtitle_locale } from "~/utils/task_subtitles";
 import { opaque_id } from "~/utils/opaque_id";
 import { get_task_item_operation } from "~/utils/task_item";
 import task_index from "~/data/tasks";
@@ -373,6 +373,13 @@ export function get_quest_item_tasks(id: number, lang: Lang): string[] {
 export function gen_task(lang: Lang, path: string) {
     const { files, list } = get_task_export(lang);
     export_category<'task'>(path, list, files);
+}
+
+/** Once the locale's dependent categories are written, discard large localized task data. */
+export function release_task_locale(lang: Lang) {
+    task_cache.delete(lang);
+    quest_item_tasks_cache.delete(lang);
+    release_subtitle_locale(lang);
 }
 
 export function get_task_step_references(lang: Lang, options: { omitHiddenText?: boolean } = {}): Map<number, TaskStepReference> {

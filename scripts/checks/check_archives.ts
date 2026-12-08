@@ -1,3 +1,4 @@
+import { PUBLISHED_LANGUAGE_CODES } from '@inteyvat-wiki/wiki-contracts/language';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -17,7 +18,7 @@ const allowed = {
     miliastra: new Set(['costume', 'suit', 'catalog', 'hall']),
 };
 const previous = new Map<string, string[]>();
-for (const lang of ['zh_hans', 'en'] as const) {
+for (const lang of PUBLISHED_LANGUAGE_CODES) {
     const results: Record<string, ReturnType<typeof get_archive_export>> = Object.fromEntries(Object.entries(generators).map(([name, get]) => [name, get(lang)]));
     for (const [category, result] of Object.entries(results)) {
         const ids = result.files.map(file => file.id);

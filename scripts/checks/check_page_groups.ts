@@ -1,3 +1,4 @@
+import { PUBLISHED_LANGUAGE_CODES } from '@inteyvat-wiki/wiki-contracts/language';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { get_output_root } from '../../src/utils/output';
@@ -35,7 +36,7 @@ assert.throws(() => apply_page_groups(halls, [...groups, ...groups]), /repeated/
 const before = JSON.stringify(halls);
 assert.equal(apply_page_groups(halls, groups).files, halls.files, 'grouping must not rewrite raw item objects');
 assert.equal(JSON.stringify(halls), before);
-for (const lang of ['zh_hans', 'en']) for (const category of ['miliastra', 'misc']) {
+for (const lang of PUBLISHED_LANGUAGE_CODES) for (const category of ['miliastra', 'misc']) {
     const pages = JSON.parse(fs.readFileSync(`${get_output_root()}/${lang}/${category}/pages.json`, 'utf8'));
     const ids = new Set(pages.map((page: any) => page.id));
     const roots = pages.filter((page: any) => page.group && page.show);
@@ -46,4 +47,4 @@ for (const lang of ['zh_hans', 'en']) for (const category of ['miliastra', 'misc
         assert([...page.items, ...page.related_items].every(id => ids.has(id)));
     }
 }
-console.log('Exported page groups: legacy grouping, closure, cycles, branches, subsets, assets, bilingual roots and immutable item records passed.');
+console.log('Exported page groups: legacy grouping, closure, cycles, branches, subsets, assets, localized roots and immutable item records passed.');

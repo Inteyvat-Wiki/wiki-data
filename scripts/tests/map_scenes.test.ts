@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
+import { PUBLISHED_LANGUAGE_CODES } from '@inteyvat-wiki/wiki-contracts/language';
 import { mapExportMessages, isExportMapScene as isMapScene, isExportMapSceneIndex, type MapExport, type ExportMapScene } from '@inteyvat-wiki/wiki-contracts/export';
 import type { MapRecord } from '@inteyvat-wiki/genshin-db';
 import { evaluateCondition } from '@inteyvat-wiki/wiki-contracts/condition';
@@ -96,7 +97,7 @@ test('standalone index writer and export checker preserve wire labels and canoni
         image_sha256:createHash('sha256').update(bytes).digest('hex'),
         display_geometry:{space:'world-xz', corners:[{x:0,y:0},{x:0,y:1},{x:1,y:1},{x:1,y:0}]}});
     const expected = { $t: 'exported.map.unnamed.scene', params: { id:555 } };
-    for (const lang of ['zh_hans', 'en'] as const) {
+    for (const lang of PUBLISHED_LANGUAGE_CODES) {
         const scene = build_map_scenes([tile], lang, () => '/images/tile.png')[0]!;
         assert.deepEqual(scene.label, expected);
         scene.maskGroups = [];
@@ -116,11 +117,17 @@ test('standalone index writer and export checker preserve wire labels and canoni
     }
     execFileSync(process.execPath, ['--import','tsx','scripts/export/generate_maps.ts',root,'--index-only']);
     execFileSync(process.execPath, ['--import','tsx','scripts/checks/check_map_export.ts',root]);
-    for (const lang of ['zh_hans', 'en']) {
+    for (const lang of PUBLISHED_LANGUAGE_CODES) {
         const index = JSON.parse(fs.readFileSync(path.join(root, lang, 'map', 'scenes.json'), 'utf8'));
         assert.deepEqual(index.scenes[0].label, expected);
         assert.equal(index.scenes[0].id, 'scene-555');
     }
+});
+
+test('the maintained Teyvat title uses client text for Japanese and Russian', () => {
+    const point = record('point', 'point-3-1', {scene_id: 3, position: {x: 1, z: 2}});
+    assert.equal(build_map_scenes([point], 'ja')[0]?.label, 'テイワット');
+    assert.equal(build_map_scenes([point], 'ru')[0]?.label, 'Тейват');
 });
 
 test('catalogue and scene use the same static line breaks but different escaping boundaries', () => {

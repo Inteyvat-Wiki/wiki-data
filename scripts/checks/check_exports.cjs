@@ -7,8 +7,8 @@ const path = require('node:path');
 const { CONTENT_CATEGORIES, DEEP_CONTENT_GUARDS, isCharacterExportDocument, mapExportMessages } = require('@inteyvat-wiki/wiki-contracts/export');
 const { isWikiId } = require('@inteyvat-wiki/wiki-contracts/ids');
 const { isPageDataTrait } = require('@inteyvat-wiki/wiki-contracts/common');
-
-const LANGUAGES = Object.freeze(['zh_hans', 'en']);
+const { PUBLISHED_LANGUAGE_CODES: LANGUAGES } = require('@inteyvat-wiki/wiki-contracts/language');
+const REFERENCE_LOCALE = 'en';
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const sameMembers = (left, right) => JSON.stringify([...left].sort()) === JSON.stringify([...right].sort());
 
@@ -41,7 +41,7 @@ function validateExports(output = 'data', options = {}) {
         errors: [],
         notes: [
             'Maps are NOT validated here (separate protocol). Run npm run check:maps:export -- <output>.',
-            `Checks cover content indexes, item files, page contracts/membership, bilingual identity, and alias targets. Deep document validation: ${Object.keys(DEEP_CONTENT_GUARDS).join(', ')}. Menus, images, and other nested document shapes are outside this check.`,
+            `Checks cover content indexes, item files, page contracts/membership, cross-locale identity, and alias targets. Deep document validation: ${Object.keys(DEEP_CONTENT_GUARDS).join(', ')}. Menus, images, and other nested document shapes are outside this check.`,
         ],
     };
     function error(code, file, message) {
@@ -165,22 +165,22 @@ function validateExports(output = 'data', options = {}) {
         }
         return pages;
     }
-    function comparePages(category, left, right) {
+    function comparePages(category, locale, left, right) {
         if (!left || !right) return;
-        const file = path.join(root, 'en', category, 'pages.json');
+        const file = path.join(root, locale, category, 'pages.json');
         for (const id of new Set([...left.keys(), ...right.keys()])) {
             const a = left.get(id), b = right.get(id);
             if (!a || !b) {
-                error('bilingual_page_ids', file, `Page ${id} is missing from ${a ? 'en' : 'zh_hans'}`);
+                error('locale_page_ids', file, `Page ${id} is missing from ${a ? locale : REFERENCE_LOCALE}`);
                 continue;
             }
             for (const field of ['items', 'related_items']) {
-                if (!sameMembers(a[field], b[field])) error('bilingual_page_membership', file, `Page ${id}.${field} differs between zh_hans and en`);
+                if (!sameMembers(a[field], b[field])) error('locale_page_membership', file, `Page ${id}.${field} differs between ${REFERENCE_LOCALE} and ${locale}`);
             }
             // Visibility and translated presentation fields can vary by locale.
             // Group identity, like item membership, is language-independent.
             if (a.group?.id !== b.group?.id || a.group?.mode !== b.group?.mode) {
-                error('bilingual_page_group', file, `Page ${id} group identity differs between zh_hans and en`);
+                error('locale_page_group', file, `Page ${id} group identity differs between ${REFERENCE_LOCALE} and ${locale}`);
             }
         }
     }
@@ -219,10 +219,14 @@ function validateExports(output = 'data', options = {}) {
             items[language] = checkItems(path.join(directory, 'items'), category, ids);
             pages[language] = checkPages(path.join(directory, 'pages.json'), category, ids, items[language].files);
         }
-        if (items.zh_hans && items.en && !sameMembers(items.zh_hans.files, items.en.files)) {
-            error('bilingual_item_ids', path.join(root, 'en', category, 'items'), 'Item file sets differ between zh_hans and en');
+        for (const locale of LANGUAGES) {
+            if (locale === REFERENCE_LOCALE) continue;
+            if (items[REFERENCE_LOCALE] && items[locale] && !sameMembers(items[REFERENCE_LOCALE].files, items[locale].files)) {
+                error('locale_item_ids', path.join(root, locale, category, 'items'),
+                    `Item file sets differ between ${REFERENCE_LOCALE} and ${locale}`);
+            }
+            comparePages(category, locale, pages[REFERENCE_LOCALE], pages[locale]);
         }
-        comparePages(category, pages.zh_hans, pages.en);
         if (hasCommon) checkAliases(common, ids, items);
         report.summaries.push({
             category, ids: ids?.size ?? null,
@@ -234,7 +238,7 @@ function validateExports(output = 'data', options = {}) {
 }
 
 const USAGE = `Usage: node scripts/checks/check_exports.cjs [output-directory] [--categories outfit,character]
-Default: ./data, all CONTENT_CATEGORIES, both zh_hans and en.
+Default: ./data, all CONTENT_CATEGORIES and all published locales.
 --categories explicitly checks a subset; it does not certify a complete export.
 Maps require the separate check:maps:export command. No files are written.
 Exit codes: 0 valid selected content; 1 validation errors; 2 invalid arguments.`;

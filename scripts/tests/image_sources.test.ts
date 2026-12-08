@@ -27,3 +27,24 @@ test('configured image directories share largest-image selection without a sourc
         (error: Error) => /Cannot export image/.test(error.message) && error.cause instanceof Error);
     assert.deepEqual([...store.failures], ['UI_Missing']);
 });
+
+test('all locales reuse a copy while changed or cleared files are restored', t => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'wiki-shared-image-'));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const source = path.join(root, 'source.png'), output = path.join(root, 'output');
+    const target = path.join(output, 'images/shared/image.png');
+    fs.writeFileSync(source, 'asset bytes');
+    const store = new ImageStore(root, output);
+    const copy = t.mock.method(fs, 'copyFileSync');
+    for (let locale = 0; locale < 15; locale++) {
+        assert.equal(store.fromPath(source, 'shared/image'), '/images/shared/image.png');
+    }
+    assert.equal(copy.mock.callCount(), 1);
+    fs.unlinkSync(target);
+    store.fromPath(source, 'shared/image');
+    assert.equal(copy.mock.callCount(), 2);
+    fs.writeFileSync(source, 'replacement bytes');
+    store.fromPath(source, 'shared/image');
+    assert.equal(fs.readFileSync(target, 'utf8'), 'replacement bytes');
+    assert.equal(copy.mock.callCount(), 3);
+});

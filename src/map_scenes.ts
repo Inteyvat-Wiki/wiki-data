@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import type { MapRecord } from '@inteyvat-wiki/genshin-db';
+import type { LocaleCode as Locale } from '@inteyvat-wiki/wiki-contracts/language';
 import type { MapCoordinate, MapOverlay, MapDisplayCondition } from '@inteyvat-wiki/wiki-contracts/map';
 import { build_map_scene_index } from './utils/map_scene_index';
 import { get_map_records } from './utils/map_source';
@@ -24,7 +25,6 @@ import mapDirectory from '~/data/maps';
 import { map_directory_entries, select_map_directory, selected_map_scenes, type MapSelection } from './utils/map_directory';
 import { map_atlas_key, map_atlas_layouts } from './utils/map_atlas_layouts';
 
-type Locale = 'zh_hans' | 'en';
 type Bounds = [MapCoordinate, MapCoordinate];
 const directory = map_directory_entries(mapDirectory);
 function sourceObject(value: unknown): Record<string, any> { if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Expected map source object'); return value as Record<string, any>; }

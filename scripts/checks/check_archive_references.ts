@@ -1,3 +1,4 @@
+import { PUBLISHED_LANGUAGE_CODES } from '@inteyvat-wiki/wiki-contracts/language';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,7 +19,7 @@ assert.equal(refs.resolve('npc', 9502, 'en'), null, 'never substitute another sa
 assert.equal(new PageReferences(path.join(output, 'empty')).resolve('npc', 9501, 'en'), null, 'publication is output-specific');
 assert.equal(refs.resolve('unknown', 9501, 'en'), null);
 
-for (const lang of ['zh_hans', 'en'] as const) {
+for (const lang of PUBLISHED_LANGUAGE_CODES) {
     const realm_ids = JSON.parse(fs.readFileSync('data/common/serenitea/source_ids.json', 'utf8'));
     for (const record of ArchiveData.get_records('serenitea', lang).filter(record => record.type === 'realm')) {
         const id = realm_ids[record.id];
