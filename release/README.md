@@ -22,4 +22,8 @@ node bin/release-lock.mjs --wiki-data DATA_CHECKOUT \
 
 ## 门禁
 
+自动排队：先将可信门禁合入 `main`。在仅允许 `main` 的 `release-dispatch` 环境配置 `WIKI_RELEASE_BUILD_APP_CLIENT_ID` 和 `WIKI_RELEASE_BUILD_APP_PRIVATE_KEY`。用专用 GitHub App，只安装到 `Inteyvat-Wiki/wiki-release`，仅需 Actions 读写。它与从预览机触发本仓验签的 App 方向相反，不共用私钥。
+
+启用仓库变量 `WIKI_RELEASE_ENABLED=true` 和 `WIKI_RELEASE_AUTO_BUILD=true`。同仓非草稿 PR 新建、重新打开、转为可审阅或更新提交时，如果改动了锁，自动向 `wiki-release/main` 发起候选构建。到该仓 `release-build` 核对 PR 编号和 HEAD 后批准，未批准不构建。既有 PR 可更新提交或手动触发。禁用自动排队只需关闭 `WIKI_RELEASE_AUTO_BUILD`，不关闭合并门禁。完整接线见 [wiki-release](https://github.com/Inteyvat-Wiki/wiki-release#readme)。
+
 [`release-gate.yml`](../.github/workflows/release-gate.yml) 默认关闭。它在受保护的 `main` 上使用管理员配置的 `wiki-release` 精确提交验证回执，不从 PR 锁解析或运行验签工具。普通 PR 只核对变更文件清单，不执行 PR 代码。门禁使用分权的 GitHub App 安装令牌，不需要个人 PAT；确认 Actions 环境及所需 App 已接通后再启用必需检查。配置、验证和正式晋升见 [wiki-release](https://github.com/Inteyvat-Wiki/wiki-release#readme)。

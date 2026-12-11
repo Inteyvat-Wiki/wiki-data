@@ -20,6 +20,8 @@ jobs:
       contents: read
       pull-requests: read
     environment: release-verify
+    outputs:
+      release: ${{ steps.classify.outputs.non_release == 'false' }}
     steps:
       # Metadata only. Never check out or run code from the PR in this job.
       - id: classify
@@ -59,6 +61,43 @@ jobs:
         run: |
           gh api -X POST "repos/$GITHUB_REPOSITORY/check-runs" -f name='release/full-verification' \
             -f head_sha="$HEAD" -f status=completed -f conclusion=success -f external_id='non-release'
+  queue-build:
+    needs: classify
+    if: >-
+      needs.classify.outputs.release == 'true' && vars.WIKI_RELEASE_AUTO_BUILD == 'true' &&
+      github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    environment: release-dispatch
+    concurrency:
+      group: queue-release-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    steps:
+      - id: builder
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+        with:
+          client-id: ${{ secrets.WIKI_RELEASE_BUILD_APP_CLIENT_ID }}
+          private-key: ${{ secrets.WIKI_RELEASE_BUILD_APP_PRIVATE_KEY }}
+          owner: Inteyvat-Wiki
+          repositories: wiki-release
+          permission-actions: write
+      - name: Queue the exact current PR for release-build approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_TOKEN: ${{ steps.builder.outputs.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ && "$PR_HEAD" =~ ^[0-9a-f]{40}$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" |
+            jq -e --arg head "$PR_HEAD" --arg repo "$GITHUB_REPOSITORY" '
+              .state == "open" and .draft == false and .base.ref == "main" and
+              .head.repo.full_name == $repo and .head.sha == $head and .changed_files <= 300' >/dev/null
+          GH_TOKEN="$BUILD_TOKEN" gh api -X POST repos/Inteyvat-Wiki/wiki-release/actions/workflows/candidate.yml/dispatches \
+            -f ref=main -f "inputs[pr]=$PR_NUMBER" -f "inputs[head]=$PR_HEAD"
   find-verified-build:
     if: vars.WIKI_RELEASE_ENABLED == 'true' && github.repository == 'Inteyvat-Wiki/wiki-data' && github.event_name == 'push'
     runs-on: ubuntu-24.04
